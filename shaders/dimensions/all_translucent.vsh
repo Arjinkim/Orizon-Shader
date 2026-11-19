@@ -1,9 +1,12 @@
 #include "/lib/settings.glsl"
 #include "/lib/res_params.glsl"
 #include "/lib/bokeh.glsl"
+#include "/lib/blocks.glsl"
 #include "/lib/items.glsl"
 
 uniform float frameTimeCounter;
+uniform float rainStrength;
+#include "/lib/waving.glsl"
 #include "/lib/Shadow_Params.glsl"
 
 /*
@@ -137,6 +140,42 @@ void main() {
     		position = mat3(gbufferModelView) * (displacedPos - cameraPosition) + gbufferModelView[3].xyz;
 		}
 	#endif
+
+	#if defined WAVY_PLANTS || defined WAVY_LEAVES
+		int blockId = int(mc_Entity.x + 0.5);
+		bool isLeaves = (blockId == BLOCK_AIR_WAVING || abs(mc_Entity.x - float(BLOCK_AIR_WAVING)) < 0.2);
+		bool isGroundPlant = (blockId == BLOCK_GRASS_TALL_LOWER || blockId == BLOCK_GROUND_WAVING || blockId == BLOCK_GRASS_SHORT || blockId == BLOCK_SAPLING || blockId == BLOCK_GROUND_WAVING_VERTICAL || mc_Entity.x == BLOCK_GRASS_TALL_LOWER || mc_Entity.x == BLOCK_GROUND_WAVING || mc_Entity.x == BLOCK_GRASS_SHORT || mc_Entity.x == BLOCK_SAPLING || mc_Entity.x == BLOCK_GROUND_WAVING_VERTICAL);
+		bool isCeilingPlant = (blockId == 17 || mc_Entity.x == 17.0);
+		bool isAirWaving = (blockId == BLOCK_GRASS_TALL_UPPER || isLeaves || mc_Entity.x == BLOCK_GRASS_TALL_UPPER);
+
+		bool shouldWave = false;
+		#ifdef WAVY_LEAVES
+		if (isLeaves) shouldWave = true;
+		#endif
+		#ifdef WAVY_PLANTS
+		if (!isLeaves && (isGroundPlant || isCeilingPlant || isAirWaving)) shouldWave = true;
+		#endif
+
+		float distToCam = length(position.xyz);
+		float maxWaveRadius = float(WAVY_RADIUS);
+
+		if (shouldWave && distToCam < maxWaveRadius) {
+			float fadeStart = maxWaveRadius * 0.70;
+			float distanceFade = 1.0 - smoothstep(fadeStart, maxWaveRadius, distToCam);
+
+			vec3 worldpos = mat3(gbufferModelViewInverse) * position + gbufferModelViewInverse[3].xyz;
+
+			vec3 worldMove = vec3(0.0);
+			if (isLeaves) {
+				worldMove = calcMoveLeaves(worldpos + cameraPosition) * (max(lmtexcoord.w, 0.65) * distanceFade);
+			} else {
+				worldMove = calcMovePlants(worldpos + cameraPosition) * (max(lmtexcoord.w, 0.50) * distanceFade);
+			}
+
+			vec3 viewMove = mat3(gbufferModelView) * worldMove;
+			position += viewMove;
+		}
+	#endif
  	gl_Position = toClipSpace3(position);
 
 	HELD_ITEM_BRIGHTNESS = 0.0;
@@ -164,7 +203,10 @@ void main() {
 	#else
 		// In gbuffers_water (terrain translucents in Horizon / Distant Horizons):
 		// Anything that is not stained glass is water (including distant LOD water meshes)
-		if (!(mc_Entity.x >= 301.0 && mc_Entity.x <= 321.0)) {
+		// Foliage/leaves must not be flagged as water!
+		int blockIdCheck = int(mc_Entity.x + 0.5);
+		bool isFoliage = (blockIdCheck == BLOCK_AIR_WAVING || blockIdCheck == BLOCK_GROUND_WAVING || blockIdCheck == BLOCK_GROUND_WAVING_VERTICAL || blockIdCheck == BLOCK_GRASS_SHORT || blockIdCheck == BLOCK_GRASS_TALL_LOWER || blockIdCheck == BLOCK_GRASS_TALL_UPPER || blockIdCheck == BLOCK_SAPLING || abs(mc_Entity.x - float(BLOCK_AIR_WAVING)) < 0.2);
+		if (!(mc_Entity.x >= 301.0 && mc_Entity.x <= 321.0) && !isFoliage) {
 			mat = 1.0;
 			gl_Position.z -= 1e-4;
 		}

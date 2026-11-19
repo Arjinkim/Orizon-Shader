@@ -103,77 +103,7 @@ vec4 toClipSpace3(vec3 viewSpacePosition) {
     return vec4(projMAD(gl_ProjectionMatrix, viewSpacePosition),-viewSpacePosition.z);
 }
 
-// Dynamic Weather Wind Simulation for Plants & Leaves
-vec3 calcMovePlants(in vec3 pos) {
-    float rainVal = clamp(rainStrength, 0.0, 1.0);
-    float rainFactor = smoothstep(0.05, 0.65, rainVal);
-    float stormFactor = smoothstep(0.65, 1.0, rainVal);
-
-    float weatherMult = mix(1.0, float(WAVY_RAIN_MULTIPLIER), rainFactor);
-    weatherMult = mix(weatherMult, float(WAVY_STORM_MULTIPLIER), stormFactor);
-
-    float weatherSpeed = mix(1.0, 1.45, rainFactor);
-    weatherSpeed = mix(weatherSpeed, 2.35, stormFactor);
-
-    float t = frameTimeCounter * WAVY_SPEED * weatherSpeed;
-    const vec2 windDir = vec2(0.85, 0.52);
-    float windCoord = dot(pos.xz, windDir);
-
-    float wave1 = sin(windCoord * 0.25 - t * 3.0 + pos.y * 0.20);
-    float wave2 = sin(windCoord * 0.55 + pos.x * 0.4 - t * 5.5);
-    float flutter = sin(dot(pos, vec3(1.2, 0.9, 1.4)) * 2.5 - t * 9.0);
-
-    float plantDisp = (wave1 * 0.70 + wave2 * 0.30 + flutter * (0.15 + 0.25 * stormFactor)) * weatherMult;
-    vec2 xzOffset = windDir * plantDisp * 0.45 * WAVY_STRENGTH;
-    float yOffset = -length(xzOffset) * 0.35;
-
-    return vec3(xzOffset.x, yOffset, xzOffset.y);
-}
-
-vec3 calcMoveLeaves(in vec3 pos) {
-    float rainVal = clamp(rainStrength, 0.0, 1.0);
-    float rainFactor = smoothstep(0.05, 0.65, rainVal);
-    float stormFactor = smoothstep(0.65, 1.0, rainVal);
-
-    float weatherMult = mix(1.0, float(WAVY_RAIN_MULTIPLIER), rainFactor);
-    weatherMult = mix(weatherMult, float(WAVY_STORM_MULTIPLIER), stormFactor);
-
-    float weatherSpeed = mix(1.0, 1.45, rainFactor);
-    weatherSpeed = mix(weatherSpeed, 2.35, stormFactor);
-
-    float t = frameTimeCounter * WAVY_SPEED * weatherSpeed;
-
-    // Macro canopy wind sway (low spatial frequency: 0.06 ensures the entire tree canopy sways together in unison without half-still artifacts)
-    const vec2 windDir = vec2(0.85, 0.52);
-    const vec2 crossWind = vec2(-0.52, 0.85);
-    float windCoord = dot(pos.xz, windDir);
-    float crossCoord = dot(pos.xz, crossWind);
-
-    float primarySway = sin(windCoord * 0.06 - t * 2.2);
-    float crossSway = cos(crossCoord * 0.08 - t * 1.6 + 0.8) * 0.55;
-    float verticalBob = -abs(primarySway + crossSway) * 0.25;
-
-    vec3 canopySway = vec3(
-        windDir.x * primarySway + crossWind.x * crossSway,
-        verticalBob,
-        windDir.y * primarySway + crossWind.y * crossSway
-    ) * 0.45;
-
-    // Organic micro leaf cluster trembling and rustling (multi-harmonic 3D flutter across individual leaves)
-    vec3 flutter = sin(t * vec3(3.8, 5.5, 4.3) + pos * 1.6) * 0.14;
-    vec3 flutter2 = sin(t * vec3(6.2, 8.4, 6.8) - pos * 2.5) * 0.08;
-
-    // Storm turbulent whipping gusts
-    float stormGust = sin(windCoord * 0.35 - t * 7.5) * stormFactor;
-    vec3 turbulence = vec3(stormGust * 0.45, -abs(stormGust) * 0.30, stormGust * 0.35);
-
-    vec3 totalMove = (canopySway + flutter + flutter2 + turbulence) * weatherMult * WAVY_STRENGTH;
-    return totalMove;
-}
-
-vec3 calcMoveLeaves(in vec3 pos, in float f0, in float f1, in float f2, in float f3, in float f4, in float f5, in vec3 amp1, in vec3 amp2) {
-    return calcMoveLeaves(pos);
-}
+#include "/lib/waving.glsl"
 vec3 srgbToLinear2(vec3 srgb){
     return mix(
         srgb / 12.92,
@@ -515,23 +445,28 @@ void main() {
 	#endif
 
 
-	#ifdef WAVY_PLANTS
+	#if defined WAVY_PLANTS || defined WAVY_LEAVES
 		// also use normal, so up/down facing geometry does not get detatched from its model parts.
 		bool InterpolateFromBase = gl_MultiTexCoord0.t < max(mc_midTexCoord.t, abs(viewToWorld(FlatNormals).y));
 
 		int blockId = int(mc_Entity.x + 0.5);
+		bool isLeaves = (blockId == BLOCK_AIR_WAVING || abs(mc_Entity.x - float(BLOCK_AIR_WAVING)) < 0.2);
 		bool isGroundPlant = (blockId == BLOCK_GRASS_TALL_LOWER || blockId == BLOCK_GROUND_WAVING || blockId == BLOCK_GRASS_SHORT || blockId == BLOCK_SAPLING || blockId == BLOCK_GROUND_WAVING_VERTICAL || mc_Entity.x == BLOCK_GRASS_TALL_LOWER || mc_Entity.x == BLOCK_GROUND_WAVING || mc_Entity.x == BLOCK_GRASS_SHORT || mc_Entity.x == BLOCK_SAPLING || mc_Entity.x == BLOCK_GROUND_WAVING_VERTICAL);
 		bool isCeilingPlant = (blockId == 17 || mc_Entity.x == 17.0);
-		bool isAirWaving = (blockId == BLOCK_GRASS_TALL_UPPER || blockId == BLOCK_AIR_WAVING || mc_Entity.x == BLOCK_GRASS_TALL_UPPER || mc_Entity.x == BLOCK_AIR_WAVING);
-		bool isLeaves = (blockId == BLOCK_AIR_WAVING || mc_Entity.x == BLOCK_AIR_WAVING);
+		bool isAirWaving = (blockId == BLOCK_GRASS_TALL_UPPER || isLeaves || mc_Entity.x == BLOCK_GRASS_TALL_UPPER);
+
+		bool shouldWave = false;
+		#ifdef WAVY_LEAVES
+		if (isLeaves) shouldWave = true;
+		#endif
+		#ifdef WAVY_PLANTS
+		if (!isLeaves && ((InterpolateFromBase && isGroundPlant) || (!InterpolateFromBase && isCeilingPlant) || isAirWaving)) shouldWave = true;
+		#endif
 
 		float distToCam = length(position.xyz);
 		float maxWaveRadius = float(WAVY_RADIUS);
 
-		if(	
-			((InterpolateFromBase && isGroundPlant) || (!InterpolateFromBase && isCeilingPlant) || isAirWaving)
-			&& distToCam < maxWaveRadius
-		){
+		if (shouldWave && distToCam < maxWaveRadius) {
 			float fadeStart = maxWaveRadius * 0.70;
 			float distanceFade = 1.0 - smoothstep(fadeStart, maxWaveRadius, distToCam);
 
