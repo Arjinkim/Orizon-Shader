@@ -22,9 +22,9 @@ void computeAutoOrePBR(
     inout vec3 normal,
     mat3 tbnMatrix
 ) {
-    // STRICT GUARD: ONLY execute for confirmed Ore, Amethyst, and End Mystic block IDs!
-    // Never touch normal stone (0), dirt (0), granite (0), diorite (0), foliage, etc.
-    bool isTargetOre = (blockID >= 600 && blockID <= 611) || (blockID >= 101 && blockID <= 103);
+    // STRICT GUARD: ONLY execute for confirmed Ore, Amethyst, End Mystic, and Polished Brick IDs!
+    // Never touch normal stone (0), dirt (0), grass (0), foliage, etc.
+    bool isTargetOre = (blockID >= 600 && blockID <= 612) || (blockID >= 101 && blockID <= 103);
     if (!isTargetOre) return;
 
     // If a LabPBR resource pack already defined specular properties, respect them
@@ -33,6 +33,10 @@ void computeAutoOrePBR(
     #if defined ENTITIES || defined BLOCKENTITIES || defined HAND
     return;
     #endif
+
+    // NOTE: In Bliss/Orizon LabPBR (SpecularTex.r), the `roughness` output channel is SMOOTHNESS
+    // (0.0 = completely matte, 1.0 = mirror smooth), because lib/specular.glsl computes:
+    //   Roughness = 1.0 - SpecularTex.r; Roughness *= Roughness;
 
     float cMax = ore_max3(albedo);
     float cMin = ore_min3(albedo);
@@ -52,7 +56,7 @@ void computeAutoOrePBR(
     if (blockID == 607) {
         // Only cyan diamond crystals, not the surrounding stone
         if (sat > 0.20 && albedo.b > albedo.r * 1.25) {
-            roughness = 0.06;
+            roughness = 0.94;
             f0 = 0.45;
             #ifdef ORE_CAVE_LUMINESCENCE
             emissive = (0.18 + 0.08 * sin(frameTimeCounter * 1.6 + dot(pBlock, vec3(0.7)))) * float(ORE_GLOW_STRENGTH);
@@ -63,7 +67,7 @@ void computeAutoOrePBR(
     // 605: EMERALD ORE / EMERALD BLOCK
     else if (blockID == 605) {
         if (sat > 0.22 && albedo.g > albedo.r * 1.25 && albedo.g > albedo.b * 1.15) {
-            roughness = 0.08;
+            roughness = 0.92;
             f0 = 0.38;
             #ifdef ORE_CAVE_LUMINESCENCE
             emissive = (0.14 + 0.06 * cos(frameTimeCounter * 1.4 + dot(pBlock, vec3(0.5)))) * float(ORE_GLOW_STRENGTH);
@@ -74,7 +78,7 @@ void computeAutoOrePBR(
     // 603: GOLD ORE / NETHER GOLD / GOLD BLOCK
     else if (blockID == 603) {
         if (sat > 0.22 && albedo.r > 0.32 && albedo.g > 0.22 && albedo.b < 0.40) {
-            roughness = 0.12;
+            roughness = 0.88;
             f0 = 0.94; // Metallic Gold
             #ifdef ORE_CAVE_LUMINESCENCE
             emissive = (0.18 + 0.07 * sin(frameTimeCounter * 1.4 + dot(pBlock, vec3(0.6)))) * float(ORE_GLOW_STRENGTH);
@@ -87,7 +91,7 @@ void computeAutoOrePBR(
         bool isCopperOrange = (sat > 0.18 && albedo.r > 0.25 && albedo.r > albedo.b * 1.25);
         bool isCopperPatina = (sat > 0.16 && albedo.g > 0.20 && albedo.g > albedo.r * 1.15);
         if (isCopperOrange || isCopperPatina) {
-            roughness = 0.16;
+            roughness = 0.84;
             f0 = 0.92; // Metallic Copper
             #ifdef ORE_CAVE_LUMINESCENCE
             emissive = (0.17 + 0.06 * sin(frameTimeCounter * 1.5 + dot(pBlock, vec3(0.6)))) * float(ORE_GLOW_STRENGTH);
@@ -98,7 +102,7 @@ void computeAutoOrePBR(
     // 604: REDSTONE ORE / REDSTONE BLOCK
     else if (blockID == 604) {
         if (sat > 0.20 && albedo.r > max(albedo.g, albedo.b) * 1.35) {
-            roughness = 0.10;
+            roughness = 0.90;
             f0 = 0.35;
             #ifdef ORE_CAVE_LUMINESCENCE
             emissive = (0.32 + 0.18 * sin(frameTimeCounter * 2.8 + dot(pBlock, vec3(1.1)))) * float(ORE_GLOW_STRENGTH);
@@ -109,7 +113,7 @@ void computeAutoOrePBR(
     // 606: LAPIS ORE / LAPIS BLOCK
     else if (blockID == 606) {
         if (sat > 0.20 && albedo.b > max(albedo.r, albedo.g) * 1.25) {
-            roughness = 0.14;
+            roughness = 0.86;
             f0 = 0.32;
             #ifdef ORE_CAVE_LUMINESCENCE
             emissive = (0.12 + 0.05 * sin(frameTimeCounter * 1.2 + dot(pBlock, vec3(0.9)))) * float(ORE_GLOW_STRENGTH);
@@ -120,7 +124,7 @@ void computeAutoOrePBR(
     // 601: IRON ORE / IRON BLOCK (warm beige/tan iron veins, leaving gray stone/deepslate untouched)
     else if (blockID == 601) {
         if (sat > 0.09 && albedo.r > 0.30 && (albedo.r - albedo.b) > 0.045) {
-            roughness = 0.20;
+            roughness = 0.82;
             f0 = 0.88; // Metallic Iron
             #ifdef ORE_CAVE_LUMINESCENCE
             emissive = (0.16 + 0.05 * sin(frameTimeCounter * 1.3 + dot(pBlock, vec3(0.5)))) * float(ORE_GLOW_STRENGTH);
@@ -131,7 +135,7 @@ void computeAutoOrePBR(
     // 608: NETHER QUARTZ ORE / QUARTZ BLOCK
     else if (blockID == 608) {
         if (lum > 0.75 && sat < 0.12) {
-            roughness = 0.07;
+            roughness = 0.92;
             f0 = 0.30;
             #ifdef ORE_CAVE_LUMINESCENCE
             emissive = 0.07 * float(ORE_GLOW_STRENGTH);
@@ -141,7 +145,7 @@ void computeAutoOrePBR(
     }
     // 609: ANCIENT DEBRIS / NETHERITE BLOCK
     else if (blockID == 609) {
-        roughness = 0.22;
+        roughness = 0.80;
         f0 = 0.90;
         #ifdef ORE_CAVE_LUMINESCENCE
         emissive = (0.10 + 0.04 * sin(frameTimeCounter * 1.5 + dot(pBlock, vec3(0.4)))) * float(ORE_GLOW_STRENGTH);
@@ -151,15 +155,15 @@ void computeAutoOrePBR(
     // 600: COAL ORE
     else if (blockID == 600) {
         if (lum < 0.22) {
-            roughness = 0.35;
-            f0 = 0.08;
+            roughness = 0.65;
+            f0 = 0.10;
             isOrePixel = true;
         }
     }
     // 101..103: AMETHYST CLUSTER & BUDS
     else if (blockID >= 101 && blockID <= 103) {
-        roughness = 0.05;
-        f0 = 0.40;
+        roughness = 0.94;
+        f0 = 0.42;
         #ifdef ORE_CAVE_LUMINESCENCE
         emissive = (0.20 + 0.10 * sin(frameTimeCounter * 1.8 + dot(pBlock, vec3(0.8)))) * float(ORE_GLOW_STRENGTH);
         #endif
@@ -168,13 +172,13 @@ void computeAutoOrePBR(
     // 610: OBSIDIAN & CRYING OBSIDIAN (volcanic glass mirror specular + glowing purple veins)
     else if (blockID == 610) {
         #ifdef END_BLOCK_MYSTIC_GLOW
-        roughness = 0.14;
-        f0 = 0.24;
+        roughness = 0.86;
+        f0 = 0.26;
         // Crying obsidian glowing purple veins
         if (sat > 0.30 && albedo.b > 0.25 && albedo.r > 0.15 && albedo.b > albedo.g * 1.45) {
-            roughness = 0.06;
-            f0 = 0.42;
-            emissive = 0.45 + 0.18 * sin(frameTimeCounter * 2.2 + dot(pBlock, vec3(0.9)));
+            roughness = 0.94;
+            f0 = 0.45;
+            emissive = 0.65 + 0.22 * sin(frameTimeCounter * 2.2 + dot(pBlock, vec3(0.9)));
             isOrePixel = true;
         }
         #endif
@@ -182,18 +186,36 @@ void computeAutoOrePBR(
     // 611: CHORUS FLOWER, END PORTAL FRAME, DRAGON EGG, PURPUR PILLAR
     else if (blockID == 611) {
         #ifdef END_BLOCK_MYSTIC_GLOW
-        roughness = 0.18;
-        f0 = 0.20;
-        // Bright purple/white chorus petals, dragon egg magenta spots, or green ender eye frame
+        roughness = 0.82;
+        f0 = 0.24;
+        // Bright purple/white chorus petals & dragon egg magenta spots
         bool isMysticViolet = (albedo.r > 0.22 && albedo.b > 0.25 && sat > 0.16);
-        bool isEnderEye = (albedo.g > 0.25 && albedo.g > albedo.r * 1.25);
-        if (isMysticViolet || isEnderEye) {
-            roughness = 0.08;
+        // End Portal Frame glowing emerald eyes & bright mint-cream pixel trims
+        bool isEnderEyeSlit = (albedo.g > 0.55 && albedo.g > albedo.r * 1.05 && albedo.b > 0.35);
+        bool isEnderTeal    = (albedo.g > 0.22 && albedo.g > albedo.r * 1.22);
+        if (isEnderEyeSlit) {
+            roughness = 0.95;
+            f0 = 0.50;
+            emissive = 1.35 + 0.20 * sin(frameTimeCounter * 2.2 + dot(pBlock, vec3(0.6)));
+            isOrePixel = true;
+        } else if (isEnderTeal) {
+            roughness = 0.90;
             f0 = 0.38;
-            emissive = 0.28 + 0.12 * sin(frameTimeCounter * 1.9 + dot(pBlock, vec3(0.7)));
+            emissive = 0.72 + 0.14 * sin(frameTimeCounter * 1.9 + dot(pBlock, vec3(0.7)));
+            isOrePixel = true;
+        } else if (isMysticViolet) {
+            roughness = 0.90;
+            f0 = 0.40;
+            emissive = 0.42 + 0.14 * sin(frameTimeCounter * 1.9 + dot(pBlock, vec3(0.7)));
             isOrePixel = true;
         }
         #endif
+    }
+    // 612: STRONGHOLD STONE BRICKS & POLISHED ARCHITECTURAL BLOCKS (subtle glossy specular reflections)
+    else if (blockID == 612) {
+        // Subtle architectural sheen so stone bricks softly reflect glowing portals & light sources
+        roughness = 0.68;
+        f0 = 0.10;
     }
 
     #ifdef ORE_CRYSTAL_FACET_SPARKLE

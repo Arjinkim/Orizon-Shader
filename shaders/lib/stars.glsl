@@ -184,93 +184,69 @@ vec3 renderMilkyWay(vec3 orbitDir) {
     return nebulaColor * finalBrightness;
 }
 
-// Photorealistic flowing Northern Lights (Aurora Borealis) with animated dancing waves & ray shimmer
+// Photorealistic flowing Northern Lights (Aurora Borealis) with vertical luminous emerald & violet curtains
 vec3 renderAuroraBorealis(vec3 viewDir, float time, float rain) {
-    if (viewDir.y <= 0.02) return vec3(0.0);
+    if (viewDir.y <= 0.008) return vec3(0.0);
 
-    // Horizon fade & smooth zenith blend
-    float horizonFade = smoothstep(0.02, 0.24, viewDir.y);
-    float zenithFade = 1.0 - smoothstep(0.85, 1.0, viewDir.y) * 0.40;
-    float weatherFade = clamp(1.0 - rain * 1.3, 0.0, 1.0);
+    // Visible right above the horizon & buildings, softly fading at extreme zenith
+    float horizonFade = smoothstep(0.008, 0.14, viewDir.y);
+    float zenithFade = 1.0 - smoothstep(0.78, 0.99, viewDir.y) * 0.45;
+    float weatherFade = clamp(1.0 - rain * 1.25, 0.0, 1.0);
 
-    // Project view direction onto aurora altitude plane
-    vec2 skyPos = viewDir.xz / max(viewDir.y + 0.06, 0.06);
-    float x = skyPos.x;         // East-West axis
-    float z = -skyPos.y;        // North-South axis (z > 0 is facing North)
-
-    // Auroral zone mask: Aurora spans an expansive northern celestial canopy
-    float northMask = smoothstep(-0.65, 0.35, z);
-    if (northMask <= 0.001) return vec3(0.0);
-
-    // Dynamic, visibly dancing animation speed
-    float auroraTime = time * 0.16;
+    float auroraTime = time * 0.14;
     vec3 auroraAccum = vec3(0.0);
 
-    // Base arc shape sweeping high across the northern sky with multi-harmonic flowing waves
-    float baseArc = 1.25 + 0.08 * (x * x);
-    float mainWave = sin(x * 0.52 + auroraTime * 1.35) * 0.58 
-                   + sin(x * 1.15 - auroraTime * 0.85) * 0.30 
-                   + auroraNoise(vec2(x * 0.40, auroraTime * 0.45)) * 0.48;
+    // Classic Nordic aurora palette: luminous emerald-teal base fading into ethereal violet-purple rays
+    const vec3 cEmerald = vec3(0.05, 1.08, 0.56);
+    const vec3 cTeal    = vec3(0.06, 0.88, 0.78);
+    const vec3 cViolet  = vec3(0.46, 0.20, 0.96);
 
-    // Soft atmospheric diffuse glow around the aurora belt
-    float beltDist = abs(z - (baseArc + mainWave * 0.5));
-    float diffuseGlow = exp(-beltDist * 0.75) * smoothstep(0.05, 0.42, viewDir.y) * 0.35;
-    vec3 diffuseCol = vec3(0.04, 0.36, 0.24);
+    // Panoramic azimuthal angle so vertical pillars/curtains drape naturally across the sky
+    float azim = atan(viewDir.x, -viewDir.z);
+    // Broad northern/panoramic sweep (strongest in northern 240 deg, gentle wrap-around)
+    float skyArcMask = mix(0.35, 1.0, smoothstep(-0.75, 0.25, -viewDir.z));
 
-    // Realistic color palette across altitude layers:
-    // Base: Pure luminous emerald green (557.7 nm atomic oxygen)
-    const vec3 cEmerald = vec3(0.06, 1.05, 0.46);
-    // Lower-mid: Vibrant aquamarine / cyan
-    const vec3 cCyan    = vec3(0.04, 0.88, 0.94);
-    // Upper-mid: Ethereal deep violet / royal purple
-    const vec3 cViolet  = vec3(0.55, 0.18, 0.98);
-    // Top crown: High-altitude crimson / magenta / rose (630.0 nm atomic oxygen)
-    const vec3 cCrimson = vec3(0.96, 0.14, 0.54);
+    // Raymarch 8 vertical altitude slices to create true tall vertical curtain pillars (like real aurora)
+    for (int i = 0; i < 8; i++) {
+        float h = float(i) / 7.0; // 0 = bright lower curtain edge, 1 = tall upper rays
+        float planeAlt = 0.26 + h * 0.95;
+        vec2 p = viewDir.xz * (planeAlt / max(viewDir.y + 0.08, 0.08));
 
-    // Raymarch through 5 vertical altitude layers (curtain folds & dancing rays)
-    for (int i = 0; i < 5; i++) {
-        float h = float(i) / 4.0; // Normalized altitude: 0 = base (~100km), 1 = crown (~250km)
+        // Flowing multi-ribbon curtain field (creates organic glowing waves & folds)
+        float warp1 = auroraNoise(p * 0.55 + vec2(auroraTime * 0.35, -auroraTime * 0.22));
+        float warp2 = auroraNoise(p * 1.15 - vec2(auroraTime * 0.25, auroraTime * 0.30));
+        vec2 warpedP = p + vec2(warp1 - 0.5, warp2 - 0.5) * 1.15;
 
-        // Curtain drift with altitude (magnetic field line inclination)
-        float drift = h * (0.38 * sin(x * 0.35 + auroraTime * 0.9) + 0.22);
+        // Primary undulating emerald-violet curtain ribbons
+        float wave1 = sin(warpedP.x * 1.35 + sin(warpedP.y * 0.95 + auroraTime * 0.8) * 1.1 + auroraTime * 0.6);
+        float ribbon1 = exp(-pow(abs(wave1) * 2.4, 2.0));
 
-        // --- PRIMARY DANCING CURTAIN ---
-        float ribbonCenter1 = baseArc + mainWave + drift;
-        float d1 = abs(z - ribbonCenter1);
+        // Secondary overlapping curtain layer for depth & layered pillars
+        float wave2 = sin(warpedP.y * 1.10 - cos(warpedP.x * 0.85 - auroraTime * 0.55) * 1.2 - auroraTime * 0.45);
+        float ribbon2 = exp(-pow(abs(wave2) * 2.6, 2.0)) * 0.75;
 
-        // Vertical rays / shimmering chiffon folds dancing horizontally
-        float rayCoord = x * 4.2 + auroraTime * 1.5;
-        float rayDetail = auroraNoise(vec2(rayCoord, h * 5.8 - auroraTime * 2.1));
-        float foldPattern = 0.35 + 0.65 * sin(rayCoord * 2.1 + rayDetail * 5.0 + sin(auroraTime * 1.6 + x) * 0.7);
-        foldPattern = pow(clamp(foldPattern, 0.0, 1.0), 2.1);
+        // Vertical luminous streaks / pillars aligned along magnetic field lines
+        float streakPhase = azim * 14.0 + warp1 * 4.5 + auroraTime * 0.9;
+        float pillars = 0.35 + 0.65 * pow(0.5 + 0.5 * sin(streakPhase), 2.2);
+        float subPillars = 0.55 + 0.45 * pow(0.5 + 0.5 * sin(azim * 27.0 - warp2 * 5.0 - auroraTime * 1.2), 1.8);
 
-        // Curtain profile: sharp, dense base transitioning to ethereal diffuse top
-        float thickness1 = 0.15 + h * 0.35;
-        float profile1 = exp(-d1 * d1 / (thickness1 * thickness1));
-        float baseIntensity1 = exp(-h * 2.0) * 1.7;
-        float bodyIntensity1 = (1.0 - h * 0.35) * (0.35 + 0.65 * foldPattern);
-        float curtainAlpha1 = profile1 * (baseIntensity1 + bodyIntensity1);
+        // Soft glowing cloud-like emerald pockets at the lower base + tall vertical rays rising up
+        float baseGlow = exp(-h * 2.8) * 1.45;
+        float upperRays = (1.0 - h * 0.55) * pillars * subPillars;
+        float sliceDensity = (ribbon1 + ribbon2) * (baseGlow * (0.55 + 0.45 * pillars) + upperRays * 0.85);
 
-        // --- SECONDARY DANCING CURTAIN (Parallel background ribbon) ---
-        float ribbonCenter2 = baseArc + 0.92 + sin(x * 0.62 - auroraTime * 1.15) * 0.44 + drift * 0.85;
-        float d2 = abs(z - ribbonCenter2);
-        float rayCoord2 = x * 3.2 - auroraTime * 1.05;
-        float foldPattern2 = pow(clamp(0.40 + 0.60 * sin(rayCoord2 * 2.5 + h * 4.2 + auroraTime * 0.8), 0.0, 1.0), 1.9);
-        float thickness2 = 0.18 + h * 0.40;
-        float profile2 = exp(-d2 * d2 / (thickness2 * thickness2));
-        float curtainAlpha2 = profile2 * (1.0 - h * 0.42) * (0.3 + 0.7 * foldPattern2) * 0.65;
+        // Altitude color gradient: vivid emerald base -> teal -> soft lavender-violet upper pillars
+        vec3 sliceCol = mix(cEmerald, cTeal, smoothstep(0.08, 0.42, h));
+        sliceCol = mix(sliceCol, cViolet, smoothstep(0.38, 0.88, h));
 
-        // Altitude color blending
-        vec3 layerCol = mix(cEmerald, cCyan, smoothstep(0.06, 0.40, h));
-        layerCol = mix(layerCol, cViolet, smoothstep(0.36, 0.74, h));
-        layerCol = mix(layerCol, cCrimson, smoothstep(0.68, 0.98, h));
-
-        auroraAccum += layerCol * (curtainAlpha1 + curtainAlpha2) * 0.28;
+        auroraAccum += sliceCol * sliceDensity * 0.16;
     }
 
-    auroraAccum += diffuseCol * diffuseGlow;
+    // Subtle soft atmospheric emerald-violet haze wrapping the aurora zone
+    float softHaze = exp(-abs(viewDir.y - 0.18) * 4.5) * (0.5 + 0.5 * auroraNoise(vec2(azim * 2.5 + auroraTime * 0.2, 1.3)));
+    auroraAccum += mix(cEmerald, cViolet, 0.25) * softHaze * 0.14;
 
-    return auroraAccum * horizonFade * zenithFade * northMask * weatherFade * AURORA_BRIGHTNESS;
+    return auroraAccum * horizonFade * zenithFade * skyArcMask * weatherFade * float(AURORA_BRIGHTNESS);
 }
 
 // Dynamic Nocturnal Shooting Stars (Meteors)

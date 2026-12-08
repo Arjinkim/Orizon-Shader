@@ -112,6 +112,7 @@ uniform vec3 previousCameraPosition;
 #ifdef OVERWORLD_SHADER
 	flat varying float Flashing;
 	#include "/lib/lightning_stuff.glsl"
+	#include "/lib/stars.glsl"
 	
 	#define CLOUDSHADOWSONLY
 	#include "/lib/volumetricClouds.glsl"
@@ -863,7 +864,16 @@ if (gl_FragCoord.x * texelSize.x < 1.0  && gl_FragCoord.y * texelSize.y < 1.0 )	
 					#endif
 				#endif
 				#ifdef WATER_BACKGROUND_SPECULAR
- 					if(isEyeInWater == 0 && !isReflectiveEntity) BackgroundReflection = skyCloudsFromTex(mat3(gbufferModelViewInverse) * reflectedVector, colortex4).rgb / 30.0 * Metals;
+ 					if(isEyeInWater == 0 && !isReflectiveEntity) {
+						vec3 reflWorldDir = normalize(mat3(gbufferModelViewInverse) * reflectedVector);
+						BackgroundReflection = skyCloudsFromTex(reflWorldDir, colortex4).rgb / 30.0 * Metals;
+						#ifdef AURORA_BOREALIS
+							float nightVisRefl = clamp(-sunElevation * 2.0, 0.0, 1.0);
+							if (nightVisRefl > 0.01 && reflWorldDir.y > 0.008) {
+								BackgroundReflection += renderAuroraBorealis(reflWorldDir, frameTimeCounter, rainStrength) * nightVisRefl * 1.15 * Metals;
+							}
+						#endif
+					}
 				#endif
 
 				if(isEyeInWater == 1 && isWater) BackgroundReflection.rgb = exp(-8.0 * vec3(Water_Absorb_R, Water_Absorb_G, Water_Absorb_B)) * clamp(WsunVec.y*lightCol.a,0,1);

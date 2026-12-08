@@ -237,7 +237,7 @@ vec4 GetVolumetricFog(
 	
 	/// -------------  COLOR/LIGHTING STUFF ------------- \\\
 
-	int SAMPLECOUNT = 16;
+	int SAMPLECOUNT = 22;
 
 	vec3 color = vec3(0.0);
 	float absorbance = 1.0;
@@ -261,7 +261,7 @@ vec4 GetVolumetricFog(
 		float dd = pow(expFactor, float(i+dither)/float(SAMPLECOUNT)) * log(expFactor) / float(SAMPLECOUNT)/(expFactor-1.0);
 
 		vec3 progressW = gbufferModelViewInverse[3].xyz+cameraPosition + d*dVWorld;
-		
+		float distFromCam = length(progressW - cameraPosition);
 
 		//------ END STORM EFFECT
 
@@ -277,7 +277,7 @@ vec4 GetVolumetricFog(
 
 			float volumeDensity = fogShape(progressW);
 			
-			float clearArea =  1.0-min(max(1.0 - length(progressW - cameraPosition) / 100,0.0),1.0);
+			float clearArea =  1.0-min(max(1.0 - distFromCam / 100,0.0),1.0);
 			float stormDensity = min(volumeDensity, clearArea*clearArea * END_STORM_DENSTIY);
 			
 			#ifdef THE_ORB
@@ -293,6 +293,34 @@ vec4 GetVolumetricFog(
 			
 			color += (stormLighting - stormLighting*volumeCoeff) * absorbance;
         	absorbance *= volumeCoeff;
+
+		//------ END ABYSS SEA OF MIST (thick billowing volumetric fog underneath the End islands)
+			if (progressW.y < 58.0 && progressW.y > -35.0) {
+				vec3 drift1 = vec3(frameTimeCounter * 0.75, 0.0, frameTimeCounter * 0.42);
+				vec3 drift2 = vec3(-frameTimeCounter * 0.45, 0.0, frameTimeCounter * 0.65);
+				float seaN1 = densityAtPosFog((progressW + drift1) * vec3(0.28, 0.45, 0.28));
+				float seaN2 = densityAtPosFog((progressW + drift2) * vec3(0.72, 0.95, 0.72));
+				float billow = seaN1 * 0.68 + seaN2 * 0.32;
+
+				// Undulating cloud top lapping right around the underside cliffs of the End islands (Y ~ 38..54)
+				float cloudTopY = 47.0 + (seaN1 - 0.5) * 16.0 + (seaN2 - 0.5) * 7.0;
+				float topMask = smoothstep(cloudTopY + 5.0, cloudTopY - 12.0, progressW.y);
+				float bottomMask = smoothstep(-32.0, 2.0, progressW.y);
+				float nearFade = smoothstep(6.0, 22.0, distFromCam);
+
+				float seaDensity = topMask * bottomMask * nearFade * smoothstep(0.16, 0.70, billow) * 0.068;
+				if (seaDensity > 0.0001) {
+					float seaCoeff = exp(-seaDensity * dd * dL);
+					// Bright pale luminous End-mist crests + moody deep twilight-violet underside shadows
+					float crestShade = clamp((progressW.y - (cloudTopY - 22.0)) / 24.0, 0.0, 1.0);
+					float puffShade = clamp(0.42 + 0.58 * crestShade * (0.55 + 0.45 * seaN2), 0.0, 1.0);
+					vec3 seaShadowCol = vec3(0.24, 0.19, 0.34);
+					vec3 seaCrestCol  = vec3(0.76, 0.72, 0.62);
+					vec3 seaLight = mix(seaShadowCol, seaCrestCol, puffShade) * (0.58 + 0.25 * skyPhase);
+					color += (seaLight - seaLight * seaCoeff) * absorbance;
+					absorbance *= seaCoeff;
+				}
+			}
 
 		//------ HAZE EFFECT
 			// dont make haze contrube to absorbance.
