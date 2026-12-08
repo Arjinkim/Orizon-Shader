@@ -24,15 +24,15 @@ uniform int worldTime;
 	vec4 dailyWeatherParams1 = vec4(CloudLayer0_density, CloudLayer1_density, CloudLayer2_density, 0.0);
 #endif
 
-float LAYER0_width = 100.0; 
+float LAYER0_width = 140.0; 
 float LAYER0_minHEIGHT = CloudLayer0_height; 
 float LAYER0_maxHEIGHT = LAYER0_width + LAYER0_minHEIGHT;
 
-float LAYER1_width = 100.0; 
-float LAYER1_minHEIGHT = max(CloudLayer1_height, LAYER0_maxHEIGHT); 
+float LAYER1_width = 140.0; 
+float LAYER1_minHEIGHT = max(CloudLayer1_height, LAYER0_maxHEIGHT + 120.0); 
 float LAYER1_maxHEIGHT = LAYER1_width + LAYER1_minHEIGHT;
 
-float LAYER2_HEIGHT = max(CloudLayer2_height, LAYER1_maxHEIGHT); 
+float LAYER2_HEIGHT = max(CloudLayer2_height, LAYER1_maxHEIGHT + 300.0); 
 
 // float LAYER0_COVERAGE = mix(pow(dailyWeatherParams0.x*2.0,0.2), 0.9, rainStrength);
 // float LAYER1_COVERAGE = mix(pow(dailyWeatherParams0.y*2.0,0.2), 0.8, rainStrength);
@@ -170,13 +170,13 @@ float cloudCov(int layer, in vec3 pos, vec3 samplePos, float minHeight, float ma
 
 	if(layer == 1){
 		
-		coverage = abs(CloudLarge-0.8) - CloudSmall;
+		coverage = abs(CloudLarge-0.8) - CloudSmall * 0.65;
 
-		float layer1 = min(min(coverage + LAYER1_COVERAGE - 0.5,clamp(LAYER1_maxHEIGHT_FOG - pos.y,0,1)), 1.0 - clamp(LAYER1_minHEIGHT_FOG - pos.y,0,1));
+		float layer1 = min(min(coverage + LAYER1_COVERAGE - 0.24,clamp(LAYER1_maxHEIGHT_FOG - pos.y,0,1)), 1.0 - clamp(LAYER1_minHEIGHT_FOG - pos.y,0,1));
 
-		Topshape = max(pos.y - (LAYER1_maxHEIGHT_FOG - 75),0.0) / 200.0;
-		Topshape += max(pos.y - (LAYER1_maxHEIGHT_FOG - 10), 0.0) / 15.0;
-		Baseshape = max(LAYER1_minHEIGHT_FOG + 15.5 - pos.y, 0.0) / 50.0;
+		Topshape = max(pos.y - (LAYER1_maxHEIGHT_FOG - 95),0.0) / 240.0;
+		Topshape += max(pos.y - (LAYER1_maxHEIGHT_FOG - 15), 0.0) / 22.0;
+		Baseshape = max(LAYER1_minHEIGHT_FOG + 18.0 - pos.y, 0.0) / 55.0;
 
 		FinalCloudCoverage = max(layer1 - Topshape*Topshape - Baseshape * (1.0-rainStrength), 0.0);
 	}
@@ -278,11 +278,12 @@ vec3 DoCloudLighting(
 	vec3 directLight = sunScatter * exp(-10.0 * sunShadows) + sunMultiScatter * exp(-3.0 * sunShadows) * powder;
 
 	vec3 indirectLight = skyLightCol * mix(1.0,  2.0 * (1.0 - sqrt((skyScatter*skyScatter*skyScatter)*density)) , pow(distantfog,1.0 - rainStrength*0.5));
+
+	// Crisp bright sunlit cloud tops & sculpted volumetric base contrast during clear midday
+	float middayCloudBoost = smoothstep(0.18, 0.55, sunElevation) * (1.0 - rainStrength);
+	directLight *= mix(1.0, 1.24, middayCloudBoost);
+	indirectLight *= mix(1.0, 0.90, middayCloudBoost * clamp(skyScatter, 0.0, 1.0));
 	
-	// return directLight;
-	// #ifndef TEST
-	// return indirectLight;
-	// #endif
 	return directLight + indirectLight;
 }
 

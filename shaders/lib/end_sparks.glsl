@@ -22,21 +22,21 @@ vec3 renderEndCosmicSparks(vec3 rayDir, float pixelDist, vec3 camPos, float time
         if (sampleDist >= maxD) break;
 
         vec3 samplePos = camPos + rayDir * sampleDist;
-        // Slow weightless upward spiral drift
-        vec3 driftShift = vec3(sin(time * 0.18) * 1.6, time * 0.42, cos(time * 0.15) * 1.6);
+        // Swirling zero-gravity storm wind carrying glowing ender motes upward
+        vec3 driftShift = vec3(sin(time * 0.32) * 2.4 + time * 0.35, time * 0.68, cos(time * 0.28) * 2.4 - time * 0.22);
         vec3 cell = floor((samplePos - driftShift) / cellSize);
 
         float seed = endSparkHash(cell * 0.163 + vec3(11.4, 27.9, 41.2));
-        if (seed < 0.79) continue;
+        if (seed < 0.74) continue;
 
         float px = endSparkHash(cell + vec3(1.9, 4.7, 7.3));
         float py = endSparkHash(cell + vec3(5.8, 2.2, 6.4));
         float pz = endSparkHash(cell + vec3(8.3, 6.1, 3.5));
 
         vec3 orbit = vec3(
-            sin(time * 0.55 + px * 6.28318) * 0.85,
-            cos(time * 0.45 + py * 6.28318) * 0.55,
-            cos(time * 0.50 + pz * 6.28318) * 0.85
+            sin(time * 0.85 + px * 6.28318) * 1.15,
+            cos(time * 0.65 + py * 6.28318) * 0.72,
+            cos(time * 0.78 + pz * 6.28318) * 1.15
         );
 
         vec3 sparkWorldPos = (cell + vec3(px, py, pz)) * cellSize + orbit + driftShift;
@@ -48,17 +48,23 @@ vec3 renderEndCosmicSparks(vec3 rayDir, float pixelDist, vec3 camPos, float time
         vec3 perp = toSpark - rayDir * projT;
         float angularDist = length(perp) / projT;
 
-        if (angularDist < 0.0045) {
-            float pulse = 0.45 + 0.55 * sin(time * (2.2 + px * 2.8) + pz * 14.0);
-            float core = exp(-angularDist * angularDist * 880000.0) * 3.0;
-            float halo = exp(-angularDist * 1050.0) * 0.38;
+        if (angularDist < 0.0068) {
+            float pulse = 0.50 + 0.50 * sin(time * (2.6 + px * 3.2) + pz * 14.0);
+            bool isLargeOrb = (seed > 0.91);
+            float core = isLargeOrb
+                ? exp(-angularDist * angularDist * 190000.0) * 2.8
+                : exp(-angularDist * angularDist * 760000.0) * 3.8;
+            float halo = isLargeOrb
+                ? exp(-angularDist * 420.0) * 0.75
+                : exp(-angularDist * 880.0) * 0.50;
 
             float nearFade = smoothstep(2.2, 5.2, projT);
             float farFade = clamp(1.0 - projT / 44.0, 0.0, 1.0);
 
-            // Royal Violet, Electric Cyan, and rare Stardust Gold motes
-            vec3 sparkCol = mix(vec3(0.85, 0.28, 1.45), vec3(0.32, 0.88, 1.45), py);
-            if (px > 0.82) sparkCol = vec3(1.45, 1.05, 0.45);
+            // Dual-layer storm motes: vivid magenta-pink, blazing electric ice-cyan, and ethereal glowing abyss orbs
+            vec3 sparkCol = mix(vec3(1.25, 0.32, 1.15), vec3(0.32, 0.98, 1.55), py);
+            if (isLargeOrb) sparkCol = mix(vec3(0.45, 1.05, 1.48), vec3(1.15, 0.48, 1.38), px);
+            else if (px > 0.84) sparkCol = vec3(0.95, 1.22, 1.52);
 
             sparkAccum += sparkCol * (core + halo) * pulse * nearFade * farFade;
         }

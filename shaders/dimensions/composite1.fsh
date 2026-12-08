@@ -928,6 +928,9 @@ void main() {
 
 		#ifdef OVERWORLD_SHADER
 			DirectLightColor = lightCol.rgb / 80.0;
+			// Crisp natural 5800K midday sunlight punch (+14%) for rich 3D terrain relief vs cool sky shadows
+			float middaySunMask = smoothstep(0.20, 0.55, unsigned_WsunVec.y) * (1.0 - rainStrength);
+			DirectLightColor *= mix(vec3(1.0), vec3(1.16, 1.14, 1.09), middaySunMask);
 			AmbientLightColor = averageSkyCol_Clouds / 30.0;
 			
 			#ifdef PER_BIOME_ENVIRONMENT
@@ -992,6 +995,14 @@ void main() {
 			#endif
 
 			vec3 Sky = skyFromTex(feetPlayerPos_normalized, colortex4)/30.0 * Sky_Brightness;
+			// Crisp midday cerulean zenith blue fading smoothly into a bright airy horizon
+			float middaySkyMask = smoothstep(0.18, 0.55, unsigned_WsunVec.y) * (1.0 - rainStrength);
+			if (middaySkyMask > 0.005) {
+				float zenithFactor = smoothstep(0.06, 0.55, feetPlayerPos_normalized.y);
+				float horizonFactor = exp(-max(feetPlayerPos_normalized.y, 0.0) * 6.5) * smoothstep(-0.15, 0.02, feetPlayerPos_normalized.y);
+				Sky *= mix(vec3(1.0), vec3(0.84, 0.96, 1.20), zenithFactor * middaySkyMask * 0.65);
+				Sky += vec3(0.14, 0.16, 0.18) * luma(Sky) * horizonFactor * middaySkyMask;
+			}
 			Background += Sky;
 			
 		#endif
@@ -1157,21 +1168,44 @@ void main() {
 	}
 
 	#ifdef END_SHADER
-		// Orizon Original End Lighting: Gargantua Black Hole Golden-Violet Key Light + Abyss Mist Under-Bounce
-		vec3 bhLightDir = normalize(vec3(0.24, 0.64, -0.73));
+		// Orizon Arctic-Abyss End Lighting: Glacial Storm Vortex Key Light + Fresnel Rim Sheen + Dynamic Lightning + Abyss Bounce
+		vec3 bhLightDir = normalize(vec3(0.24, 0.72, -0.65));
 		float bhNdotL = clamp(dot(slopednormal, bhLightDir) * 0.55 + 0.45, 0.0, 1.0);
 		bhNdotL *= bhNdotL;
 
-		vec3 bhDirectCol = vec3(1.18, 0.88, 0.62) * 0.55;
+		vec3 bhDirectCol = vec3(0.68, 0.90, 1.12) * 0.58;
 		Direct_lighting += bhDirectCol * bhNdotL;
 
-		// Subtle violet-indigo glow bouncing upward from the Abyss Sea of Mist under floating islands
-		float endWorldY = feetPlayerPos.y + cameraPosition.y;
-		float abyssHeightFade = exp(-max(endWorldY - 46.0, 0.0) / 36.0);
-		float abyssUnder = clamp(-slopednormal.y * 0.75 + 0.25, 0.0, 1.0);
-		Direct_lighting += vec3(0.28, 0.16, 0.52) * abyssHeightFade * abyssUnder * 0.45;
+		// Dramatic glacial-cyan grazing rim highlight on Obsidian pillars & End Island cliffs
+		float endFresnel = pow(clamp(1.0 - max(dot(slopednormal, -feetPlayerPos_normalized), 0.0), 0.0, 1.0), 3.4);
+		float rimUp = clamp(slopednormal.y * 0.5 + 0.55, 0.0, 1.0);
+		Direct_lighting += vec3(0.32, 0.78, 1.12) * endFresnel * rimUp * 0.46;
 
-		AmbientLightColor += vec3(0.32, 0.22, 0.44) * 0.35;
+		// Dynamic storm lightning flash briefly illuminating upward-facing terrain & pillars
+		#ifdef END_LIGHTNING
+			float terrainFlash = endStormFlash(frameTimeCounter, 0.17, 3.6) + endStormFlash(frameTimeCounter, 0.53, 4.9) * 0.75;
+			float upFacing = clamp(slopednormal.y * 0.65 + 0.35, 0.0, 1.0);
+			Direct_lighting += vec3(0.55, 0.90, 1.38) * terrainFlash * (upFacing * 0.48 + endFresnel * 0.35);
+		#endif
+
+		// Pulsing glacial-cyan illumination radiating outward from the Central Exit-Portal Superbeam at (0, Y, 0)
+		vec3 endWorldPos = feetPlayerPos + cameraPosition;
+		float distToBeamXZ = length(endWorldPos.xz);
+		if (distToBeamXZ < 72.0 && endWorldPos.y > 42.0 && endWorldPos.y < 188.0) {
+			vec3 toBeamDir = normalize(vec3(-endWorldPos.x, 12.0, -endWorldPos.z));
+			float beamNdotL = clamp(dot(slopednormal, toBeamDir) * 0.65 + 0.35, 0.0, 1.0);
+			float beamAtten = exp(-distToBeamXZ / 28.0);
+			float beamPulse = 0.85 + 0.15 * sin(frameTimeCounter * 4.2 - distToBeamXZ * 0.18);
+			Direct_lighting += vec3(0.35, 0.92, 1.48) * beamAtten * beamNdotL * beamPulse * 1.15;
+		}
+
+		// Cool abyssal cyan-blue glow bouncing upward from the swirling storm sea under floating islands
+		float endWorldY = endWorldPos.y;
+		float abyssHeightFade = exp(-max(endWorldY - 46.0, 0.0) / 38.0);
+		float abyssUnder = clamp(-slopednormal.y * 0.75 + 0.25, 0.0, 1.0);
+		Direct_lighting += vec3(0.14, 0.38, 0.58) * abyssHeightFade * abyssUnder * 0.55;
+
+		AmbientLightColor += vec3(0.18, 0.32, 0.48) * 0.40;
 	#endif
 	
 
@@ -1221,7 +1255,7 @@ void main() {
 		
 		#ifdef END_SHADER
 			float skyUp = clamp(slopednormal.y * 0.5 + 0.5, 0.0, 1.0);
-			Indirect_lighting = mix(vec3(0.28, 0.20, 0.38), vec3(0.50, 0.40, 0.62), skyUp) * 0.64;
+			Indirect_lighting = mix(vec3(0.12, 0.20, 0.30), vec3(0.34, 0.48, 0.62), skyUp) * 0.62;
 			
 			Indirect_lighting = Indirect_lighting + 0.50 * mix(-Indirect_lighting * 0.38, Indirect_lighting * clamp(dot(slopednormal, -feetPlayerPos_normalized) * 0.5 + 0.5, 0.0, 1.0), clamp(pow(1.0 - pow(1.0 - SSAO_SSS.x, 0.5), 2.0), 0.0, 1.0));
 		#endif

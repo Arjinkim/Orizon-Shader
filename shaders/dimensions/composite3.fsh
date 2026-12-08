@@ -437,7 +437,7 @@ void main() {
 ////// --------------- BLEND FOG INTO SCENE
 //////////// apply VL fog over opaque and translucents
 
-  float cloudOcc = (swappedDepth >= 1.0) ? pow(clamp(cloudAlpha, 0.0, 1.0), 1.35) : cloudAlpha;
+  float cloudOcc = clamp(cloudAlpha, 0.0, 1.0);
   color *= vl.a * cloudOcc;
   color += vl.rgb;
   bloomyFogMult *= mix(vl.a,vl.a*0.5 + 0.5, rainStrength);

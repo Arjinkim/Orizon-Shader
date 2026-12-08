@@ -435,8 +435,17 @@ void main() {
 		VolumetricClouds.a *= atmosphereAlpha;
 	#endif
 	
-	#if defined NETHER_SHADER || defined END_SHADER
+	#ifdef NETHER_SHADER
 		vec4 VolumetricFog = GetVolumetricFog(viewPos0, noise_1, noise_2);
+	#endif
+
+	#ifdef END_SHADER
+		bool isEndSkyPixel = z0 >= 1.0;
+		#ifdef DISTANT_HORIZONS
+			isEndSkyPixel = isEndSkyPixel && (DH_z0 >= 1.0);
+		#endif
+		vec3 endFogViewPos = isEndSkyPixel ? normalize(viewPos0) * 1000000.0 : viewPos0;
+		vec4 VolumetricFog = GetVolumetricFog(endFogViewPos, noise_1, noise_2);
 	#endif
 	
 	#if defined OVERWORLD_SHADER && defined CLOUDS_INTERSECT_TERRAIN

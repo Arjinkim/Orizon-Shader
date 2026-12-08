@@ -273,7 +273,8 @@ vec4 GetVolumetricFog(
 		//------ ATMOSPHERE HAZE EFFECT
 		//------------------------------------
 			#if defined CloudLayer0 && defined VOLUMETRIC_CLOUDS
-				float cloudPlaneCutoff = clamp((CloudLayer0_height +  max(eyeAltitude-(CloudLayer0_height-100),0)) - progressW.y,0.0,1.0);
+				float cutoffY = CloudLayer0_height + max(eyeAltitude - (CloudLayer0_height - 100.0), 0.0);
+				float cloudPlaneCutoff = smoothstep(cutoffY + 220.0, cutoffY - 60.0, progressW.y);
 			#else
 				float cloudPlaneCutoff = 1.0;
 			#endif
@@ -289,6 +290,12 @@ vec4 GetVolumetricFog(
 			vec3 atmosphereVolumeCoeff = exp(-(rL+m)*dd*dL_alternate);
 			
 			vec3 Atmosphere = (LightSourcePhased * sh * (rayL*rL + sunPhase*m) + AveragedAmbientColor * (rL+m) * (lightLevelZero*0.99 + 0.01)) * inACave;
+			// Keep midday distant haze & valley mist bright, clean, and airy instead of overly dusty-blue
+			float middayHazeClean = smoothstep(0.18, 0.55, WsunVec.y) * (1.0 - rainStrength);
+			if (middayHazeClean > 0.005) {
+				float atmLuma = dot(Atmosphere, vec3(0.2126, 0.7152, 0.0722));
+				Atmosphere = mix(Atmosphere, vec3(atmLuma) * vec3(0.96, 1.00, 1.06), middayHazeClean * 0.28);
+			}
 			color += (Atmosphere - Atmosphere * atmosphereVolumeCoeff) / (rL+m+1e-6) * atmosphereAbsorbance * totalAbsorbance;
 			atmosphereAbsorbance *= dot(atmosphereVolumeCoeff, vec3(0.33333));
 			
