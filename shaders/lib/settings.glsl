@@ -46,10 +46,10 @@
 
 #define WAVY_PLANTS
 #define WAVY_LEAVES // Realistic leaf fluttering and canopy wind sway
-#define WAVY_STRENGTH 1.15 // [0.1 0.25 0.5 0.75 1.0 1.25 1.5 1.75 2.0]
-#define WAVY_SPEED 1.05 // [0.001 0.01 0.1 0.2 0.3 0.4 0.5 0.6 0.7 0.8 1.0 1.25 1.5 2.0 3.0 4.0]
-#define WAVY_RAIN_MULTIPLIER 2.2 // [1.0 1.25 1.5 1.75 2.0 2.2 2.5 3.0 3.5 4.0]
-#define WAVY_STORM_MULTIPLIER 3.8 // [1.5 2.0 2.5 3.0 3.5 3.8 4.0 4.5 5.0 6.0]
+#define WAVY_STRENGTH 0.85 // [0.1 0.25 0.5 0.75 0.85 1.0 1.25 1.5 1.75 2.0]
+#define WAVY_SPEED 0.85 // [0.001 0.01 0.1 0.2 0.3 0.4 0.5 0.6 0.7 0.85 1.0 1.25 1.5 2.0 3.0 4.0]
+#define WAVY_RAIN_MULTIPLIER 2.0 // [1.0 1.25 1.5 1.75 2.0 2.2 2.5 3.0 3.5 4.0]
+#define WAVY_STORM_MULTIPLIER 2.6 // [1.5 2.0 2.5 2.6 3.0 3.5 3.8 4.0 4.5 5.0 6.0]
 #define WAVY_RADIUS 128.0 // [32.0 48.0 64.0 80.0 96.0 128.0 160.0 200.0 256.0 350.0]
 
 // #define Seasons
