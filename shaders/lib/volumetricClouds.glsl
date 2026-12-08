@@ -52,8 +52,7 @@ float overcastToday    = step(0.75, fract(sin(float(worldDay) * 127.1 + 31.7) * 
 float overcastTomorrow = step(0.75, fract(sin(float(worldDay + 1) * 127.1 + 31.7) * 43758.5453));
 float overcastDay      = mix(overcastToday, overcastTomorrow, smoothstep(21500.0, 24000.0, wt));
 
-float morningCloudBoost = clamp((wt - 22400.0) / 1600.0, 0.0, 1.0) + (1.0 - smoothstep(2000.0, 5000.0, wt));
-morningCloudBoost = clamp(morningCloudBoost, 0.0, 1.0);
+float morningCloudBoost = clamp(clamp((wt - 22400.0) / 1600.0, 0.0, 1.0) + (1.0 - smoothstep(2000.0, 5000.0, wt)), 0.0, 1.0);
 float middayClear = smoothstep(3800.0, 6000.0, wt) * (1.0 - smoothstep(8800.0, 11200.0, wt));
 float nightClearFactor = smoothstep(12300.0, 13600.0, wt) * (1.0 - smoothstep(22400.0, 23600.0, wt)) * (1.0 - clamp(rainStrength * 2.0, 0.0, 1.0));
 
