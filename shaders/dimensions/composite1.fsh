@@ -1125,9 +1125,14 @@ void main() {
 		float shallowTurquoise = (1.0 - smoothstep(0.4, 5.5, estimatedDepth)) * clamp(WsunVec.y * 2.5, 0.0, 1.0) * (1.0 - rainStrength * 0.7);
 		Absorbtion *= mix(vec3(1.0), vec3(0.84, 1.08, 1.12), shallowTurquoise);
 
-		// apply caustics to the lighting, and make sure they dont look weird
+		// Chromatic Dispersion Caustics: subtle RGB rainbow fringes along sunlit seabed light webs
 		float causticBoost = mix(1.0, 1.38, shallowTurquoise);
-		DirectLightColor *= mix(1.0, waterCaustics(feetPlayerPos + cameraPosition, WsunVec)*WATER_CAUSTICS_BRIGHTNESS*causticBoost + 0.25, clamp(estimatedDepth,0,1));
+		vec3 causticPos = feetPlayerPos + cameraPosition;
+		float cR = waterCaustics(causticPos + vec3( 0.035, 0.0,  0.020), WsunVec);
+		float cG = waterCaustics(causticPos,                             WsunVec);
+		float cB = waterCaustics(causticPos + vec3(-0.035, 0.0, -0.020), WsunVec);
+		vec3 chromaticCaustics = vec3(cR, cG, cB) * WATER_CAUSTICS_BRIGHTNESS * causticBoost + 0.25;
+		DirectLightColor *= mix(vec3(1.0), chromaticCaustics, clamp(estimatedDepth, 0.0, 1.0));
 
 		#ifdef UNDERWATER_GOD_RAYS
 			if (isEyeInWater == 1) {

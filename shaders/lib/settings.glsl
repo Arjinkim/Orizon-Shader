@@ -649,6 +649,8 @@ const vec3 HIGHLIGHTS_TARGET = length(vec3(HIGHLIGHTS_GRADE_R, HIGHLIGHTS_GRADE_
 #define Exposure_Speed 1.5 // [0.25 0.5 0.75 1.0 1.25 1.5 1.75 2.0 2.25 2.5 2.75 3.0 4.0 5.0]
 #define PHOTO_MODE_VIGNETTE
 #define VIGNETTE_STRENGTH 0.75 // [0.25 0.5 0.75 1.0 1.25 1.5 2.0]
+// #define FILM_GRAIN
+#define FILM_GRAIN_STRENGTH 1.0 // [0.25 0.5 0.75 1.0 1.25 1.5 2.0]
 // #define CINEMA_LETTERBOX
 
 #define Fake_purkinje

@@ -891,3 +891,7 @@ option.MOB_EYE_GLOW_STRENGTH = Mob Eye Glow Intensity
 option.MOB_EYE_GLOW_STRENGTH.comment = Adjust the brilliance of glowing mob eyes in darkness.
 option.FROST_LENS_VIGNETTE = Snowstorm Frost Lens Vignette
 option.FROST_LENS_VIGNETTE.comment = Adds subtle translucent ice crystals creeping around the screen edges during snowstorms.
+option.FILM_GRAIN = 35mm Analog Film Grain
+option.FILM_GRAIN.comment = Adds subtle cinematic 35mm photographic grain for atmospheric screenshots and trailers.
+option.FILM_GRAIN_STRENGTH = Film Grain Intensity
+option.FILM_GRAIN_STRENGTH.comment = Adjust the strength of the 35mm film grain effect.

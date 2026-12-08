@@ -24,7 +24,7 @@ void computeAutoOrePBR(
 ) {
     // STRICT GUARD: ONLY execute for confirmed Ore, Amethyst, End Mystic, and Polished Brick IDs!
     // Never touch normal stone (0), dirt (0), grass (0), foliage, etc.
-    bool isTargetOre = (blockID >= 600 && blockID <= 614) || (blockID >= 101 && blockID <= 103) || blockID == 215;
+    bool isTargetOre = (blockID >= 600 && blockID <= 615) || (blockID >= 101 && blockID <= 103) || blockID == 215 || blockID == 237 || blockID == 80 || blockID == 81;
     if (!isTargetOre) return;
 
     // If a LabPBR resource pack already defined specular properties, respect them
@@ -245,6 +245,40 @@ void computeAutoOrePBR(
             roughness = 0.84;
             f0 = 0.24;
             emissive = 0.62 + 0.28 * sin(frameTimeCounter * 2.4 + dot(pBlock, vec3(0.45)));
+            isOrePixel = true;
+        }
+    }
+    // 80: PACKED ICE & BLUE ICE (crystal-clear glacial ice specular sheen)
+    else if (blockID == 80) {
+        if (albedo.b > 0.55 && albedo.g > 0.50 && albedo.b >= albedo.r) {
+            roughness = 0.90;
+            f0 = 0.24;
+        }
+    }
+    // 81: SNOW & POWDER SNOW (sparkling diamond micro-crystal glint in sunlight & moonlight)
+    else if (blockID == 81) {
+        if (lum > 0.80 && sat < 0.12) {
+            vec3 snowCell = floor(worldPos * 20.0);
+            float snowSparkle = fract(sin(dot(snowCell, vec3(127.1, 311.7, 74.7))) * 43758.5453);
+            if (snowSparkle > 0.935) {
+                roughness = 0.96;
+                f0 = 0.55;
+                isOrePixel = true;
+            } else {
+                roughness = 0.52;
+                f0 = 0.05;
+            }
+        }
+    }
+    // 615 & 237: ENCHANTING TABLE & SCULK FAMILY (volcanic obsidian + diamond glint + pulsing sculk-cyan veins)
+    else if (blockID == 615 || blockID == 237) {
+        roughness = 0.78;
+        f0 = 0.18;
+        bool isSculkCyan = (albedo.b > 0.22 && albedo.g > 0.24 && albedo.b > albedo.r * 1.32);
+        if (isSculkCyan) {
+            roughness = 0.94;
+            f0 = 0.44;
+            emissive = 0.55 + 0.28 * sin(frameTimeCounter * 2.3 + dot(pBlock, vec3(0.55)));
             isOrePixel = true;
         }
     }

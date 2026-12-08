@@ -901,3 +901,7 @@ option.MOB_EYE_GLOW_STRENGTH = ความสว่างตาม็อบเ�
 option.MOB_EYE_GLOW_STRENGTH.comment = ปรับระดับความสว่างของตาของม็อบที่เรืองแสงในความมืด
 option.FROST_LENS_VIGNETTE = เกล็ดน้ำแข็งเกาะขอบจอตอนพายุหิมะ
 option.FROST_LENS_VIGNETTE.comment = เพิ่มเกล็ดน้ำแข็งใสบางๆ เกาะตามขอบหน้าจอเมื่ออยู่กลางพายุหิมะ
+option.FILM_GRAIN = เกรนฟิล์ม 35mm (Analog Film Grain)
+option.FILM_GRAIN.comment = เพิ่มเนื้อฟิล์มละเอียดสไตล์กล้องฟิล์ม 35mm สำหรับถ่ายภาพนิ่งหรือทำคลิป Showcase
+option.FILM_GRAIN_STRENGTH = ความเข้มเกรนฟิล์ม
+option.FILM_GRAIN_STRENGTH.comment = ปรับระดับความชัดของเนื้อฟิล์ม 35mm

@@ -143,6 +143,13 @@ void main() {
     COLOR *= clamp(1.0 - vigDist * 0.16 * float(VIGNETTE_STRENGTH), 0.35, 1.0);
   #endif
 
+  #ifdef FILM_GRAIN
+    float grainHash = fract(sin(dot(gl_FragCoord.xy + fract(frameTimeCounter * 17.3) * 256.0, vec2(12.9898, 78.233))) * 43758.5453);
+    float grainLuma = dot(COLOR, vec3(0.299, 0.587, 0.114));
+    float grainMask = 1.0 - smoothstep(0.65, 1.0, grainLuma) * 0.55;
+    COLOR = clamp(COLOR + (grainHash - 0.5) * 0.038 * float(FILM_GRAIN_STRENGTH) * grainMask, 0.0, 1.0);
+  #endif
+
   #ifdef CINEMA_LETTERBOX
     if (texcoord.y < 0.11 || texcoord.y > 0.89) {
       COLOR = vec3(0.0);
