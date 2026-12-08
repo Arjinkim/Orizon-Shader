@@ -857,9 +857,18 @@ if (gl_FragCoord.x * texelSize.x < 1.0  && gl_FragCoord.y * texelSize.y < 1.0 )	
 							float n2 = texture2D(noisetex, sparkleUV2 * 0.04).g;
 							vec3 microN = normalize(waterNWorld + vec3((n1 - 0.5) * 0.42, 0.0, (n2 - 0.5) * 0.42));
 							float ndh = clamp(dot(microN, halfVecW), 0.0, 1.0);
-							float glitter = pow(ndh, 320.0) * smoothstep(0.58, 0.92, n1 * n2 * 1.65);
 							float distFade = smoothstep(2.0, 10.0, length(feetPlayerPos)) * (1.0 - smoothstep(55.0, 160.0, length(feetPlayerPos)));
-							SunReflection += Direct_lighting * glitter * distFade * float(WATER_GLITTER_STRENGTH) * 9.5;
+							float isNightWater = smoothstep(0.02, -0.08, sunElevation);
+							// Daytime golden-diamond sun glitter
+							float sunGlitter = pow(ndh, 320.0) * smoothstep(0.58, 0.92, n1 * n2 * 1.65);
+							SunReflection += Direct_lighting * sunGlitter * distFade * (1.0 - isNightWater) * float(WATER_GLITTER_STRENGTH) * 9.5;
+							// Nighttime Silver Moonpath glitter across wave crests (scales with moon phase)
+							if (isNightWater > 0.01 && rainStrength < 0.7) {
+								float moonFull = mix(0.22, 1.0, abs(float(moonPhase) - 4.0) / 4.0);
+								float moonSparkle = pow(ndh, 190.0) * smoothstep(0.50, 0.90, n1 * n2 * 1.70);
+								vec3 silverMoonCol = Direct_lighting * vec3(0.82, 0.92, 1.20) * 14.0;
+								SunReflection += silverMoonCol * moonSparkle * distFade * isNightWater * moonFull * (1.0 - rainStrength) * float(WATER_GLITTER_STRENGTH);
+							}
 						}
 					#endif
 				#endif

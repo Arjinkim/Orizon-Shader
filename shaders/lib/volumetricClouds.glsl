@@ -519,8 +519,13 @@ vec4 renderClouds(
 	float mieDay = phaseg(SdotV, 0.85) + phaseg(SdotV, 0.75);
 	float mieDayMulti = (phaseg(SdotV, 0.35) + phaseg(-SdotV, 0.35) * 0.5) ;
 
-	vec3 directScattering = LightColor * mieDay * 3.14 ;
-	vec3 directMultiScattering = LightColor * mieDayMulti * 3.14 * 2.0;
+	// Lunar Silver Lining: luminous silvery-blue rim lighting along cloud edges passing near the Moon
+	float nightCloudFactor = smoothstep(0.02, -0.08, sunElevation);
+	float moonPhaseScale = mix(0.20, 1.0, abs(float(moonPhase) - 4.0) / 4.0);
+	float lunarSilverRim = (pow(clamp(SdotV, 0.0, 1.0), 14.0) * 1.85 + pow(clamp(SdotV, 0.0, 1.0), 64.0) * 3.4) * nightCloudFactor * moonPhaseScale;
+
+	vec3 directScattering = LightColor * mieDay * 3.14 + LightColor * vec3(0.76, 0.88, 1.18) * lunarSilverRim * 2.2;
+	vec3 directMultiScattering = LightColor * mieDayMulti * 3.14 * 2.0 + LightColor * vec3(0.72, 0.84, 1.12) * lunarSilverRim * 0.85;
 	vec3 sunIndirectScattering = LightColor;// * phaseg(dot(mat3(gbufferModelView)*vec3(0,1,0),normalize(FragPosition)), 0.5) * 3.14;
 
 	// use this to blend into the atmosphere's ground.
