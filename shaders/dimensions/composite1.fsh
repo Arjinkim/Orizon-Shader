@@ -1157,24 +1157,21 @@ void main() {
 	}
 
 	#ifdef END_SHADER
-		#ifdef END_LIGHTNING
-			float vortexBounds = clamp(vortexBoundRange - length(feetPlayerPos+cameraPosition), 0.0,1.0);
-		#else
-			float vortexBounds = 1.0;
-		#endif
-        vec3 lightPos = LightSourcePosition(feetPlayerPos+cameraPosition, cameraPosition,vortexBounds);
+		// Orizon Original End Lighting: Gargantua Black Hole Golden-Violet Key Light + Abyss Mist Under-Bounce
+		vec3 bhLightDir = normalize(vec3(0.24, 0.64, -0.73));
+		float bhNdotL = clamp(dot(slopednormal, bhLightDir) * 0.55 + 0.45, 0.0, 1.0);
+		bhNdotL *= bhNdotL;
 
-		float lightningflash = texelFetch2D(colortex4,ivec2(1,1),0).x/150.0;
-		vec3 lightColors = LightSourceColors(vortexBounds, lightningflash);
-		
-		float end_NdotL = clamp(dot(slopednormal, normalize(-lightPos))*0.5+0.5,0.0,1.0);
-		end_NdotL *= end_NdotL;
+		vec3 bhDirectCol = vec3(1.18, 0.88, 0.62) * 0.55;
+		Direct_lighting += bhDirectCol * bhNdotL;
 
-		float fogShadow = GetCloudShadow(feetPlayerPos+cameraPosition, lightPos);
-		float endPhase = endFogPhase(lightPos);
+		// Subtle violet-indigo glow bouncing upward from the Abyss Sea of Mist under floating islands
+		float endWorldY = feetPlayerPos.y + cameraPosition.y;
+		float abyssHeightFade = exp(-max(endWorldY - 46.0, 0.0) / 36.0);
+		float abyssUnder = clamp(-slopednormal.y * 0.75 + 0.25, 0.0, 1.0);
+		Direct_lighting += vec3(0.28, 0.16, 0.52) * abyssHeightFade * abyssUnder * 0.45;
 
-		Direct_lighting += lightColors * endPhase * end_NdotL * fogShadow;
-		AmbientLightColor += lightColors * (endPhase*endPhase) * (1.0-exp(vec3(0.6,2.0,2) * -(endPhase*0.1))) ;
+		AmbientLightColor += vec3(0.32, 0.22, 0.44) * 0.35;
 	#endif
 	
 
@@ -1223,9 +1220,10 @@ void main() {
 		#endif
 		
 		#ifdef END_SHADER
-			Indirect_lighting = vec3(0.45, 0.22, 0.82) * 0.52;
+			float skyUp = clamp(slopednormal.y * 0.5 + 0.5, 0.0, 1.0);
+			Indirect_lighting = mix(vec3(0.22, 0.14, 0.40), vec3(0.42, 0.32, 0.58), skyUp) * 0.58;
 			
-			Indirect_lighting = Indirect_lighting + 0.7*mix(-Indirect_lighting, Indirect_lighting * dot(slopednormal, feetPlayerPos_normalized), clamp(pow(1.0-pow(1.0-SSAO_SSS.x, 0.5),2.0),0.0,1.0));
+			Indirect_lighting = Indirect_lighting + 0.55 * mix(-Indirect_lighting * 0.4, Indirect_lighting * clamp(dot(slopednormal, -feetPlayerPos_normalized) * 0.5 + 0.5, 0.0, 1.0), clamp(pow(1.0 - pow(1.0 - SSAO_SSS.x, 0.5), 2.0), 0.0, 1.0));
 		#endif
 		
 		#ifdef IS_LPV_ENABLED

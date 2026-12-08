@@ -404,14 +404,7 @@ void main() {
 #endif
 
 #ifdef END_SHADER
-  // create a point that "glows" but in worldspace.
-  
-  // this is not correct but whatever
-	float CenterdotV = dot(normalize(vec3(0.0,400.0,0.0) - cameraPosition), normalize(p3 + cameraPosition));
-
-  float distanceFadeOff = pow(min(max(length(cameraPosition)-300.0,0.0)/100.0,1.0),2.0);
-
-  color.rgb += vec3(0.55, 0.18, 1.0) * (exp2(-10.0 * max(-CenterdotV*0.5+0.5,0.0)) + exp(-150.0 * max(-CenterdotV*0.5+0.5,0.0))) * distanceFadeOff;
+  // Orizon Original End: Bliss worldspace purple vortex orb removed for a pure deep-space horizon.
 #endif
 
 
