@@ -18,25 +18,28 @@ vec3 calcMovePlants(in vec3 pos) {
     float weatherMult = mix(1.0, float(WAVY_RAIN_MULTIPLIER), rainFactor);
     weatherMult = mix(weatherMult, float(WAVY_STORM_MULTIPLIER), stormFactor);
 
-    float weatherSpeed = mix(0.80, 1.35, rainFactor);
-    weatherSpeed = mix(weatherSpeed, 1.85, stormFactor);
-
-    float t = frameTimeCounter * float(WAVY_SPEED) * weatherSpeed;
+    // Keep phase time strictly monotonic (never multiply frameTimeCounter by rainStrength)
+    // so starting/stopping rain never causes time-warp jumps!
+    float t = frameTimeCounter * float(WAVY_SPEED);
     const vec2 windDir = vec2(0.85, 0.52);
     float windCoord = dot(pos.xz, windDir);
 
-    float wave1 = sin(windCoord * 0.25 - t * 2.2 + pos.y * 0.20);
-    float wave2 = sin(windCoord * 0.55 + pos.x * 0.4 - t * 4.0);
-    float flutter = sin(dot(pos, vec3(1.2, 0.9, 1.4)) * 2.5 - t * 6.8);
+    // Calm slow wave + higher-frequency rain/storm harmonics blended smoothly by amplitude
+    float calmWave  = sin(windCoord * 0.25 - t * 1.85 + pos.y * 0.20) * 0.72
+                    + sin(windCoord * 0.55 + pos.x * 0.4 - t * 3.2) * 0.28;
+    float rainWave  = sin(windCoord * 0.30 - t * 3.4 + pos.y * 0.25) * 0.65
+                    + sin(windCoord * 0.65 - t * 5.6) * 0.35;
+    float flutter   = sin(dot(pos, vec3(1.2, 0.9, 1.4)) * 2.5 - t * 7.2);
 
-    float plantDisp = (wave1 * 0.72 + wave2 * 0.28 + flutter * (0.06 + 0.14 * stormFactor)) * weatherMult;
+    float baseDisp = mix(calmWave, rainWave, rainFactor * 0.65);
+    float plantDisp = (baseDisp + flutter * (0.06 + 0.16 * stormFactor)) * weatherMult;
     vec2 xzOffset = windDir * plantDisp * 0.16 * float(WAVY_STRENGTH);
     float yOffset = -length(xzOffset) * 0.28;
 
     return vec3(xzOffset.x, yOffset, xzOffset.y);
 }
 
-// Organic leaf flutter & canopy sway (ลมพัดเบาๆ ตอนอากาศปกติ และพัดแรงขึ้นอย่างสมจริงตอนฝนตก/พายุ)
+// Organic leaf flutter & canopy sway (ลมพัดเบาๆ ตอนอากาศปกติ และพัดแรงขึ้นอย่างนุ่มนวลตอนฝนตก/พายุ โดยไม่กระตุกวาป)
 vec3 calcMoveLeaves(in vec3 pos) {
     float rainVal = clamp(rainStrength, 0.0, 1.0);
     float thunderVal = clamp(thunderStrength, 0.0, 1.0);
@@ -46,10 +49,8 @@ vec3 calcMoveLeaves(in vec3 pos) {
     float weatherMult = mix(1.0, float(WAVY_RAIN_MULTIPLIER), rainFactor);
     weatherMult = mix(weatherMult, float(WAVY_STORM_MULTIPLIER), stormFactor);
 
-    float weatherSpeed = mix(0.80, 1.35, rainFactor);
-    weatherSpeed = mix(weatherSpeed, 1.85, stormFactor);
-
-    float t = frameTimeCounter * float(WAVY_SPEED) * weatherSpeed;
+    // Strictly monotonic time prevents phase-jump warping when rain/storm fades in or out
+    float t = frameTimeCounter * float(WAVY_SPEED);
 
     // Wind axes
     const vec2 windDir = vec2(0.85, 0.52);
@@ -57,10 +58,13 @@ vec3 calcMoveLeaves(in vec3 pos) {
     float windCoord = dot(pos.xz, windDir);
     float crossCoord = dot(pos.xz, crossWind);
 
-    // 1. Macro canopy wind sway (gentle sway in calm weather, strong cohesive sway in rain/storms)
-    float gust = 0.85 + 0.25 * sin(windCoord * 0.08 - t * 0.75);
-    float primarySway = sin(windCoord * 0.05 - t * 1.7) * gust;
-    float crossSway = cos(crossCoord * 0.07 - t * 1.25 + 1.2) * 0.35;
+    // 1. Macro canopy wind sway (blend gentle calm sway with faster rain sway smoothly)
+    float gust = 0.85 + 0.25 * sin(windCoord * 0.08 - t * 0.65);
+    float calmSway = sin(windCoord * 0.05 - t * 1.40) * gust;
+    float fastSway = sin(windCoord * 0.07 - t * 2.75) * gust;
+    float primarySway = mix(calmSway, fastSway, rainFactor * 0.60);
+
+    float crossSway = cos(crossCoord * 0.07 - t * 1.10 + 1.2) * 0.35;
     float verticalBob = -abs(primarySway + crossSway) * 0.15;
 
     vec3 canopySway = vec3(
@@ -74,9 +78,9 @@ vec3 calcMoveLeaves(in vec3 pos) {
     vec3 phase2 = pos.zxy * 2.5 - pos.yzx * 1.1;
     vec3 phase3 = pos.yxz * 3.6 + pos.zxy * 1.5;
 
-    vec3 flutter1 = sin(t * vec3(3.4, 4.1, 3.8) + phase1) * 0.045;
-    vec3 flutter2 = cos(t * vec3(5.8, 6.9, 6.3) + phase2) * 0.025;
-    vec3 flutter3 = sin(t * vec3(8.5, 9.6, 8.2) + phase3) * (0.012 + 0.025 * stormFactor);
+    vec3 flutter1 = sin(t * vec3(2.8, 3.4, 3.1) + phase1) * 0.045;
+    vec3 flutter2 = cos(t * vec3(5.2, 6.1, 5.6) + phase2) * (0.025 + 0.022 * rainFactor);
+    vec3 flutter3 = sin(t * vec3(8.5, 9.6, 8.2) + phase3) * (0.012 + 0.032 * stormFactor);
 
     vec3 microFlutter = flutter1 + flutter2 + flutter3;
 
