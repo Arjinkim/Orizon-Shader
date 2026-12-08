@@ -12,8 +12,8 @@
 vec3 calcMovePlants(in vec3 pos) {
     float rainVal = clamp(rainStrength, 0.0, 1.0);
     float thunderVal = clamp(thunderStrength, 0.0, 1.0);
-    float rainFactor = smoothstep(0.05, 0.65, rainVal);
-    float stormFactor = max(smoothstep(0.75, 1.0, rainVal) * 0.35, thunderVal);
+    float rainFactor = smoothstep(0.02, 0.55, rainVal);
+    float stormFactor = max(smoothstep(0.65, 0.98, rainVal), thunderVal);
 
     float weatherMult = mix(1.0, float(WAVY_RAIN_MULTIPLIER), rainFactor);
     weatherMult = mix(weatherMult, float(WAVY_STORM_MULTIPLIER), stormFactor);
@@ -40,8 +40,8 @@ vec3 calcMovePlants(in vec3 pos) {
 vec3 calcMoveLeaves(in vec3 pos) {
     float rainVal = clamp(rainStrength, 0.0, 1.0);
     float thunderVal = clamp(thunderStrength, 0.0, 1.0);
-    float rainFactor = smoothstep(0.05, 0.65, rainVal);
-    float stormFactor = max(smoothstep(0.75, 1.0, rainVal) * 0.35, thunderVal);
+    float rainFactor = smoothstep(0.02, 0.55, rainVal);
+    float stormFactor = max(smoothstep(0.65, 0.98, rainVal), thunderVal);
 
     float weatherMult = mix(1.0, float(WAVY_RAIN_MULTIPLIER), rainFactor);
     weatherMult = mix(weatherMult, float(WAVY_STORM_MULTIPLIER), stormFactor);

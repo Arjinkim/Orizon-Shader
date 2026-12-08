@@ -386,7 +386,7 @@ if(layer == 2){
 				vec3 lighting = DoCloudLighting(CumulusWithDensity, skyLightCol * skylightOcclusion, skyScatter, directLight, sunScatter, sunMultiScatter, distantfog);
 
 				#ifdef CLOUD_LIGHTNING_FLASH
-					float stormActive = max(clamp(thunderStrength, 0.0, 1.0), smoothstep(0.75, 1.0, rainStrength) * 0.35);
+					float stormActive = max(clamp(thunderStrength, 0.0, 1.0), smoothstep(0.70, 1.0, rainStrength) * 0.75);
 					if (stormActive > 0.02) {
 						vec2 flashCell = floor((rayProgress.xz + cloud_movement * 0.25) / 650.0);
 						float cellHash = fract(sin(dot(flashCell, vec2(127.1, 311.7))) * 43758.5453);

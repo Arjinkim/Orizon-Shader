@@ -375,7 +375,23 @@ void main() {
 	#endif
 
 	#ifdef WEATHER
-		gl_FragData[1] = vec4(0.0,0.0,0.0,TEXTURE.a); // for bloomy rain and stuff
+		if (TEXTURE.a < 0.02) discard;
+
+		vec3 weatherLight = vec3(0.35, 0.42, 0.52);
+		#ifdef OVERWORLD_SHADER
+			vec3 weatherSky = (averageSkyCol_Clouds / 30.0) * 1.45;
+			vec3 weatherSun = (lightCol.rgb / 80.0) * 0.45;
+			vec3 weatherTorch = vec3(TORCH_R, TORCH_G, TORCH_B) * pow(lightmap.x, 2.2) * 1.6;
+			// Keep rain clearly visible even at midnight under overcast storm skies
+			vec3 weatherMin = vec3(0.18, 0.22, 0.30) * max(0.35, float(MIN_LIGHT_AMOUNT) * 0.55);
+			weatherLight = max(weatherSky + weatherSun, weatherMin) + weatherTorch;
+		#endif
+
+		vec3 weatherColor = Albedo * weatherLight * 1.35;
+		float weatherAlpha = clamp(TEXTURE.a * mix(0.55, 0.82, rainStrength), 0.0, 0.88);
+
+		gl_FragData[0] = vec4(weatherColor * 0.1, weatherAlpha);
+		gl_FragData[1] = vec4(0.0, 0.0, 0.0, TEXTURE.a); // for bloomy rain and stuff
 	#endif
 
 	#ifndef WEATHER
