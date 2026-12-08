@@ -97,6 +97,8 @@ flat varying int SIGN;
 
 flat varying float HELD_ITEM_BRIGHTNESS;
 uniform float noPuddleAreas;
+uniform float lingeringWetness;
+uniform float lingeringSnow;
 
 
 // float interleaved_gradientNoise(){
@@ -336,14 +338,25 @@ void main() {
 
 	float rainfall = 0.0;
 	float Puddle_shape = 0.0;
+	float snowDusting = 0.0;
 	
 	#if defined Puddles && defined WORLD && !defined ENTITIES && !defined HAND
-		rainfall = rainStrength * noPuddleAreas * lightmap;
+		float puddleWet = max(rainStrength, lingeringWetness);
+		rainfall = puddleWet * noPuddleAreas * lightmap;
 
-		Puddle_shape = clamp(lightmap - exp(-15.0 * pow(texture2D(noisetex, worldpos.xz * (0.020 * Puddle_Size)	).b,5.0)),0.0,1.0);
-		Puddle_shape *= clamp( viewToWorld(normal).y*0.5+0.5,0.0,1.0);
-		Puddle_shape *= rainStrength * noPuddleAreas ;
+		float puddleNoise = texture2D(noisetex, worldpos.xz * (0.020 * Puddle_Size)).b;
+		// Puddles naturally shrink from the edges inward as lingeringWetness evaporates after rain stops
+		Puddle_shape = clamp(lightmap - exp(-15.0 * pow(puddleNoise * mix(0.65, 1.0, puddleWet), 5.0)), 0.0, 1.0);
+		Puddle_shape *= clamp(viewToWorld(normal).y * 0.5 + 0.5, 0.0, 1.0);
+		Puddle_shape *= puddleWet * noPuddleAreas;
 
+		// In snowy biomes, snowfall leaves a powdery frost/snow coat that lingers & slowly melts after snow stops
+		if (lingeringSnow > 0.01 && int(blockID) != 199) {
+			float upFace = smoothstep(0.35, 0.85, viewToWorld(normal).y);
+			float frostNoise = texture2D(noisetex, worldpos.xz * 0.045).g * 0.65 + texture2D(noisetex, worldpos.xz * 0.14).r * 0.35;
+			float meltEdge = smoothstep(0.18, 0.82, frostNoise * 0.72 + lingeringSnow * 0.82 - 0.36);
+			snowDusting = clamp(meltEdge * lingeringSnow * upFace * lightmap, 0.0, 0.88);
+		}
 	#endif
 
 	
@@ -562,6 +575,10 @@ void main() {
 			SpecularTex.r = mix(SpecularTex.r, 0.98, puddleAmt);
 			SpecularTex.g = max(SpecularTex.g, mix(0.03, 0.065, puddleAmt));
 		}
+		if (snowDusting > 0.02) {
+			SpecularTex.r = max(SpecularTex.r, snowDusting * 0.52);
+			SpecularTex.g = max(SpecularTex.g, snowDusting * 0.05);
+		}
 
 		gl_FragData[1].rg = SpecularTex.rg;
 
@@ -619,6 +636,10 @@ void main() {
 			#endif
 
 			if(SpecularTex.g < 229.5/255.0) Albedo.rgb = mix(Albedo.rgb, vec3(0), Puddle_shape*porosity);
+			if (snowDusting > 0.01) {
+				Albedo.rgb = mix(Albedo.rgb, vec3(0.92, 0.95, 1.0), snowDusting * 0.82);
+			}
+			Albedo.rgb = clamp(Albedo.rgb, 0.0, 1.0);
 		#endif
 
 		// apply noise to lightmaps to reduce banding.
