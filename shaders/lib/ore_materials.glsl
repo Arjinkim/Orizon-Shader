@@ -24,7 +24,7 @@ void computeAutoOrePBR(
 ) {
     // STRICT GUARD: ONLY execute for confirmed Ore, Amethyst, End Mystic, and Polished Brick IDs!
     // Never touch normal stone (0), dirt (0), grass (0), foliage, etc.
-    bool isTargetOre = (blockID >= 600 && blockID <= 612) || (blockID >= 101 && blockID <= 103);
+    bool isTargetOre = (blockID >= 600 && blockID <= 613) || (blockID >= 101 && blockID <= 103);
     if (!isTargetOre) return;
 
     // If a LabPBR resource pack already defined specular properties, respect them
@@ -183,27 +183,13 @@ void computeAutoOrePBR(
         }
         #endif
     }
-    // 611: CHORUS FLOWER, END PORTAL FRAME, DRAGON EGG, PURPUR PILLAR
+    // 611: CHORUS FLOWER, DRAGON EGG, PURPUR PILLAR
     else if (blockID == 611) {
         #ifdef END_BLOCK_MYSTIC_GLOW
         roughness = 0.82;
         f0 = 0.24;
-        // Bright purple/white chorus petals & dragon egg magenta spots
         bool isMysticViolet = (albedo.r > 0.22 && albedo.b > 0.25 && sat > 0.16);
-        // End Portal Frame glowing emerald eyes & bright mint-cream pixel trims
-        bool isEnderEyeSlit = (albedo.g > 0.55 && albedo.g > albedo.r * 1.05 && albedo.b > 0.35);
-        bool isEnderTeal    = (albedo.g > 0.22 && albedo.g > albedo.r * 1.22);
-        if (isEnderEyeSlit) {
-            roughness = 0.95;
-            f0 = 0.50;
-            emissive = 1.35 + 0.20 * sin(frameTimeCounter * 2.2 + dot(pBlock, vec3(0.6)));
-            isOrePixel = true;
-        } else if (isEnderTeal) {
-            roughness = 0.90;
-            f0 = 0.38;
-            emissive = 0.72 + 0.14 * sin(frameTimeCounter * 1.9 + dot(pBlock, vec3(0.7)));
-            isOrePixel = true;
-        } else if (isMysticViolet) {
+        if (isMysticViolet) {
             roughness = 0.90;
             f0 = 0.40;
             emissive = 0.42 + 0.14 * sin(frameTimeCounter * 1.9 + dot(pBlock, vec3(0.7)));
@@ -216,6 +202,26 @@ void computeAutoOrePBR(
         // Subtle architectural sheen so stone bricks softly reflect glowing portals & light sources
         roughness = 0.68;
         f0 = 0.10;
+    }
+    // 613: END PORTAL FRAME (crisp glowing emerald eyes, bright mint pixel trims & mirror gloss)
+    else if (blockID == 613) {
+        #ifdef END_BLOCK_MYSTIC_GLOW
+        roughness = 0.86;
+        f0 = 0.28;
+        bool isEnderEyeSlit = (albedo.g > 0.55 && albedo.g > albedo.r * 1.05 && albedo.b > 0.35);
+        bool isEnderTeal    = (albedo.g > 0.22 && albedo.g > albedo.r * 1.22);
+        if (isEnderEyeSlit) {
+            roughness = 0.95;
+            f0 = 0.50;
+            emissive = 1.35 + 0.20 * sin(frameTimeCounter * 2.2 + dot(pBlock, vec3(0.6)));
+            isOrePixel = true;
+        } else if (isEnderTeal) {
+            roughness = 0.90;
+            f0 = 0.38;
+            emissive = 0.72 + 0.14 * sin(frameTimeCounter * 1.9 + dot(pBlock, vec3(0.7)));
+            isOrePixel = true;
+        }
+        #endif
     }
 
     #ifdef ORE_CRYSTAL_FACET_SPARKLE

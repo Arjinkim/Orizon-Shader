@@ -452,6 +452,28 @@ void main() {
 		}
 	#endif
 
+	#ifdef ANIMATED_LAVA_CRUST
+		float lavaVeinGlow = 0.0;
+		#if !defined ENTITIES && !defined BLOCKENTITIES && !defined HAND
+		if (int(blockID) == 199) {
+			vec2 luv1 = worldpos.xz * 0.24 + vec2(frameTimeCounter * 0.035, -frameTimeCounter * 0.022);
+			vec2 luv2 = worldpos.xz * 0.55 - vec2(frameTimeCounter * 0.028, frameTimeCounter * 0.040);
+			float ln1 = texture2D(noisetex, luv1 * 0.12).r;
+			float ln2 = texture2D(noisetex, luv2 * 0.12 + vec2(ln1 * 0.25)).g;
+			float crustPattern = ln1 * 0.60 + ln2 * 0.40;
+			// Cooling dark volcanic crust plates vs blazing white-gold molten veins
+			float crustMask = smoothstep(0.56, 0.78, crustPattern);
+			float hotVein   = smoothstep(0.46, 0.22, crustPattern);
+			float pulse = 0.88 + 0.12 * sin(frameTimeCounter * 2.4 + ln1 * 9.0);
+			vec3 crustCol = Albedo.rgb * vec3(0.32, 0.14, 0.08);
+			vec3 hotCol   = mix(Albedo.rgb * vec3(1.35, 0.85, 0.35), vec3(1.45, 1.10, 0.55), hotVein * 0.65);
+			Albedo.rgb = mix(Albedo.rgb, crustCol, crustMask * 0.72);
+			Albedo.rgb = mix(Albedo.rgb, hotCol, hotVein * 0.68 * pulse);
+			lavaVeinGlow = (0.75 + 0.70 * hotVein * pulse) * (1.0 - crustMask * 0.55);
+		}
+		#endif
+	#endif
+
 	#ifdef WORLD
 		if (Albedo.a > 0.1) Albedo.a = normalMat.a;
 		else Albedo.a = 0.0;
@@ -526,10 +548,18 @@ void main() {
 			}
 		#endif
 
-		SpecularTex.r = max(SpecularTex.r, rainfall * 0.7);
+		#ifdef ANIMATED_LAVA_CRUST
+			if (lavaVeinGlow > 0.0) {
+				currentEmissive = max(currentEmissive, lavaVeinGlow);
+			}
+		#endif
+
+		SpecularTex.r = max(SpecularTex.r, rainfall * 0.82);
+		SpecularTex.g = max(SpecularTex.g, rainfall * 0.04);
 		if (Puddle_shape > 0.02) {
-			SpecularTex.r = mix(SpecularTex.r, 0.98, clamp(Puddle_shape * 1.5, 0.0, 1.0));
-			SpecularTex.g = max(SpecularTex.g, 0.02);
+			float puddleAmt = clamp(Puddle_shape * 1.5, 0.0, 1.0);
+			SpecularTex.r = mix(SpecularTex.r, 0.98, puddleAmt);
+			SpecularTex.g = max(SpecularTex.g, mix(0.03, 0.065, puddleAmt));
 		}
 
 		gl_FragData[1].rg = SpecularTex.rg;

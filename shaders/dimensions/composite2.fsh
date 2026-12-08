@@ -233,7 +233,11 @@ void waterVolumetrics_notoverworld(inout vec3 inColor, vec3 rayStart, vec3 rayEn
 }
 
 void waterVolumetrics(inout vec3 inColor, vec3 rayStart, vec3 rayEnd, float estEyeDepth, float estSunDepth, float rayLength, float dither, vec3 waterCoefs, vec3 scatterCoef, vec3 ambient, vec3 lightSource, float VdotL){
-	int spCount = 8;
+	#ifdef UNDERWATER_GOD_RAYS
+		int spCount = 12;
+	#else
+		int spCount = 8;
+	#endif
 
 	vec3 start = toShadowSpaceProjected(rayStart);
 	vec3 end = toShadowSpaceProjected(rayEnd);
@@ -307,6 +311,9 @@ void waterVolumetrics(inout vec3 inColor, vec3 rayStart, vec3 rayEnd, float estE
 			float bubble2 = max(pow(length(d*dVWorld)/24,5)*100.0,0.0) + 1;
 
 			float sunCaustics = (waterCaustics(progressW, WsunVec)) * mix(0.25,10.0,bubble) + 0.75;
+			#ifdef UNDERWATER_GOD_RAYS
+				sunCaustics *= 1.55;
+			#endif
 
 			vec3 sunMul = exp(-1 * d * waterCoefs * 1.1);
 			vec3 Directlight = ((lightSource* sh) * phase * sunMul * sunCaustics) * lowlightlevel * pow(abs(WsunVec.y),1);

@@ -62,7 +62,13 @@ vec4 GetVolumetricFog(
 	vec3 color = vec3(0.0);
 	float absorbance = 1.0;
 
-	vec3 hazeColor = normalize(gl_Fog.color.rgb);
+	// Vivid biome-adaptive Nether palette derived from Minecraft's smooth per-biome fog color
+	// (Crimson fiery red, Warped mystic cyan, Soul Sand ghostly blue, Basalt smoky violet-ash, Wastes amber)
+	vec3 rawFog = max(gl_Fog.color.rgb, vec3(0.005));
+	vec3 normFog = normalize(rawFog);
+	float fogLuma = dot(normFog, vec3(0.299, 0.587, 0.114));
+	vec3 biomeAtmosphere = clamp(mix(vec3(fogLuma), normFog, 1.45), 0.02, 1.5);
+	vec3 hazeColor = biomeAtmosphere * 1.08;
 
 	#if defined LPV_VL_FOG_ILLUMINATION && defined EXCLUDE_WRITE_TO_LUT
     	float TorchBrightness_autoAdjust = mix(1.0, 30.0,  clamp(exp(-10.0*exposure),0.0,1.0)) / 5.0;
@@ -77,12 +83,14 @@ vec4 GetVolumetricFog(
 		float densityVol = cloudVol(progressW);
 		float clearArea = 1.0 - min(max(1.0 - length(progressW - cameraPosition) / 24.0,0.0),1.0);
 
-		//------ PLUME EFFECT
+		//------ PLUME EFFECT (biome-tinted + fiery molten glow rising from the lava sea below Y=38)
 			float plumeDensity = min(densityVol * pow(min(max(100.0-progressW.y,0.0)/30.0,1.0),4.0), pow(clamp(1.0 - length(progressW-cameraPosition)/far,0.0,1.0),5.0));
 			plumeDensity *= NETHER_PLUME_DENSITY;
 			float plumeVolumeCoeff = exp(-plumeDensity*dd*dL);
 
-			vec3 lighting = vec3(1.0,0.4,0.2) * exp(-15.0*densityVol) * (clearArea*clearArea*0.9+0.1);
+			float lavaSeaGlow = exp(-max(progressW.y - 31.0, 0.0) / 14.0);
+			vec3 plumeTint = mix(biomeAtmosphere * 1.15, vec3(1.20, 0.36, 0.08), 0.32 + 0.58 * lavaSeaGlow);
+			vec3 lighting = plumeTint * exp(-15.0*densityVol) * (clearArea*clearArea*0.9+0.1);
 
 			color += (lighting - lighting * plumeVolumeCoeff) * absorbance;
 			absorbance *= plumeVolumeCoeff;
@@ -99,12 +107,12 @@ vec4 GetVolumetricFog(
 			
 			color += (hazeLighting - hazeLighting*hazeVolumeCoeff) * absorbance;
 
-		//------ CEILING SMOKE EFFECT
+		//------ CEILING SMOKE EFFECT (softly tinted by biome atmosphere)
 			float ceilingSmokeDensity = 0.001 * pow(min(max(progressW.y-40.0,0.0)/50.0,1.0),3.0);
 			ceilingSmokeDensity *= NETHER_CEILING_SMOKE_DENSITY;
 			float ceilingSmokeVolumeCoeff = exp(-ceilingSmokeDensity*dd*dL);
 			
-			vec3 ceilingSmoke = vec3(1.0);
+			vec3 ceilingSmoke = mix(vec3(0.85), biomeAtmosphere * 1.35, 0.55);
 
 			color += (ceilingSmoke - ceilingSmoke*ceilingSmokeVolumeCoeff) * (absorbance*0.5+0.5);
 			absorbance *= ceilingSmokeVolumeCoeff;

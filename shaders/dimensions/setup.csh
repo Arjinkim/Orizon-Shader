@@ -1133,6 +1133,19 @@ void main() {
         }
 
 
+        if (blockId == 613) {
+            // End Portal Frame casts rich emerald-mint colored light onto surrounding Stronghold stone bricks
+            lightColor = vec3(0.16, 1.0, 0.56);
+            lightRange = 10.0;
+        }
+
+        if (blockId == 500) {
+            // End Portal casts subtle mystic emerald-teal light
+            lightColor = vec3(0.12, 0.85, 0.72);
+            lightRange = 8.0;
+            mixWeight = 0.5;
+        }
+
         // hack to increase light (if set)
         if (lightRange > 0.0) lightRange += 1.0;
 
