@@ -268,27 +268,29 @@ vec4 GetVolumetricFog(
 		vec3 progressW = gbufferModelViewInverse[3].xyz+cameraPosition + d*dVWorld;
 		float distFromCam = length(progressW - cameraPosition);
 
-		//------ 1. ORIZON END ABYSS SEA OF MIST (dreamy orchid-violet mist below & lapping the island cliffs)
-			if (progressW.y < 58.0 && progressW.y > -40.0) {
-				vec3 drift1 = vec3(frameTimeCounter * 0.55, 0.0, frameTimeCounter * 0.32);
-				vec3 drift2 = vec3(-frameTimeCounter * 0.35, 0.0, frameTimeCounter * 0.48);
-				float seaN1 = densityAtPosFog((progressW + drift1) * vec3(0.24, 0.45, 0.24));
-				float seaN2 = densityAtPosFog((progressW + drift2) * vec3(0.62, 0.88, 0.62));
-				float billow = seaN1 * 0.66 + seaN2 * 0.34;
+		//------ 1. ORIZON END ABYSS SEA OF CLOUDS (thick billowing cream-gold cloud ocean lapping around the floating islands)
+			if (progressW.y < 64.0 && progressW.y > -45.0) {
+				vec3 drift1 = vec3(frameTimeCounter * 0.45, 0.0, frameTimeCounter * 0.28);
+				vec3 drift2 = vec3(-frameTimeCounter * 0.26, 0.0, frameTimeCounter * 0.40);
+				float seaN1 = densityAtPosFog((progressW + drift1) * vec3(0.18, 0.38, 0.18));
+				float seaN2 = densityAtPosFog((progressW + drift2) * vec3(0.48, 0.72, 0.48));
+				float billow = seaN1 * 0.68 + seaN2 * 0.32;
 
-				float cloudTopY = 47.0 + (seaN1 - 0.5) * 12.0 + (seaN2 - 0.5) * 5.0;
-				float topMask = smoothstep(cloudTopY + 6.0, cloudTopY - 12.0, progressW.y);
-				float bottomMask = smoothstep(-36.0, 4.0, progressW.y);
-				float nearFade = smoothstep(10.0, 32.0, distFromCam);
+				// Thick undulating cloud deck rising to Y ~ 44..58 so End islands float right on top of the clouds
+				float cloudTopY = 52.0 + (seaN1 - 0.5) * 14.0 + (seaN2 - 0.5) * 6.0;
+				float topMask = smoothstep(cloudTopY + 5.5, cloudTopY - 8.5, progressW.y);
+				float bottomMask = smoothstep(-40.0, 2.0, progressW.y);
+				float nearFade = smoothstep(6.0, 22.0, distFromCam);
 
-				float seaDensity = topMask * bottomMask * nearFade * smoothstep(0.16, 0.72, billow) * 0.055;
+				float seaDensity = topMask * bottomMask * nearFade * smoothstep(0.12, 0.68, billow) * 0.135;
 				if (seaDensity > 0.0001) {
 					float seaCoeff = exp(-seaDensity * dd * dL);
-					float crestShade = clamp((progressW.y - (cloudTopY - 20.0)) / 22.0, 0.0, 1.0);
-					float puffShade = clamp(0.38 + 0.62 * crestShade * (0.55 + 0.45 * seaN2), 0.0, 1.0);
-					vec3 seaShadowCol = vec3(0.22, 0.11, 0.38);
-					vec3 seaCrestCol  = mix(vec3(0.74, 0.46, 0.92), vec3(0.95, 0.64, 0.82), bhGlow * 0.55 + 0.20);
-					vec3 seaLight = mix(seaShadowCol, seaCrestCol, puffShade) * 0.68;
+					// Sculptural 3D cloud shading: warm champagne-ivory sunlit crests & dusky taupe-plum shadow troughs
+					float crestShade = clamp((progressW.y - (cloudTopY - 14.0)) / 16.0, 0.0, 1.0);
+					float puffShade = clamp(0.24 + 0.76 * pow(crestShade, 0.85) * (0.55 + 0.45 * seaN2), 0.0, 1.0);
+					vec3 seaShadowCol = vec3(0.24, 0.20, 0.23);
+					vec3 seaCrestCol  = vec3(0.96, 0.90, 0.72);
+					vec3 seaLight = mix(seaShadowCol, seaCrestCol, puffShade) * (0.72 + 0.16 * bhGlow);
 					color += (seaLight - seaLight * seaCoeff) * absorbance;
 					absorbance *= seaCoeff;
 				}

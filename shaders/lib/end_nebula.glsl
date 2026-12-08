@@ -86,7 +86,10 @@ vec3 renderEndNebulaAndBlackHole(vec3 viewDir, float time) {
 
     sky += mix(vec3(0.46, 0.22, 0.70), vec3(0.76, 0.44, 0.84), warmPatch * 0.65) * horizonGlow * zenithFade * 0.72;
     sky += curtainCol * cShaft * curtainHeight * 0.95;
-    sky += vec3(0.28, 0.14, 0.44) * belowGlow * 0.55;
+    // Seamless distant warm champagne-gold cloud sea backdrop below the horizon
+    float belowWave = 0.65 + 0.35 * endFbm(vec3(horizDir * 3.5 + vec2(tShift * 0.4, 0.0), dir.y * 4.0));
+    vec3 cloudSeaHorizon = mix(vec3(0.32, 0.27, 0.25), vec3(0.76, 0.69, 0.54), belowWave);
+    sky = mix(sky, cloudSeaHorizon * 0.85, belowGlow * 0.82);
 
     // 3. Crisp Sparkling Starfield (bright white-lavender pinpoints visible in the upper plum sky)
     vec3 starCell = floor(dir * 240.0);
