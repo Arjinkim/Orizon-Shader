@@ -256,6 +256,11 @@ vec4 GetVolumetricFog(
     	float TorchBrightness_autoAdjust = mix(1.0, 30.0,  clamp(exp(-10.0*exposure),0.0,1.0)) / 5.0;
 	#endif
 	
+	vec3 viewDirW = normalize(dVWorld);
+	vec3 bhLightDir = normalize(vec3(0.24, 0.64, -0.73));
+	float bhDotV = clamp(dot(viewDirW, bhLightDir), -1.0, 1.0);
+	float bhGlow = pow(bhDotV * 0.5 + 0.5, 3.0);
+
 	for (int i = 0; i < SAMPLECOUNT; i++) {
 		float d = (pow(expFactor, float(i+dither)/float(SAMPLECOUNT))/expFactor - 1.0/expFactor)/(1-1.0/expFactor);
 		float dd = pow(expFactor, float(i+dither)/float(SAMPLECOUNT)) * log(expFactor) / float(SAMPLECOUNT)/(expFactor-1.0);
@@ -263,40 +268,61 @@ vec4 GetVolumetricFog(
 		vec3 progressW = gbufferModelViewInverse[3].xyz+cameraPosition + d*dVWorld;
 		float distFromCam = length(progressW - cameraPosition);
 
-		//------ ORIZON END ABYSS SEA OF MIST (billowing ocean of mist below the floating End islands)
-		// Keeps the sky & island combat space above Y=52 crystal clear so the Gargantua Black Hole,
-		// Astral Ring, Ender Dragon, and distant islands shine without Bliss's opaque tornado dome!
-			if (progressW.y < 52.0 && progressW.y > -40.0) {
+		//------ 1. ORIZON END ABYSS SEA OF MIST (billowing ocean of mist below & lapping the island cliffs)
+			if (progressW.y < 58.0 && progressW.y > -40.0) {
 				vec3 drift1 = vec3(frameTimeCounter * 0.65, 0.0, frameTimeCounter * 0.38);
 				vec3 drift2 = vec3(-frameTimeCounter * 0.40, 0.0, frameTimeCounter * 0.58);
 				float seaN1 = densityAtPosFog((progressW + drift1) * vec3(0.26, 0.45, 0.26));
 				float seaN2 = densityAtPosFog((progressW + drift2) * vec3(0.68, 0.92, 0.68));
 				float billow = seaN1 * 0.66 + seaN2 * 0.34;
 
-				// Undulating cloud tops lapping right around the underside cliffs of the End islands (Y ~ 32..48)
-				float cloudTopY = 43.0 + (seaN1 - 0.5) * 14.0 + (seaN2 - 0.5) * 6.0;
-				float topMask = smoothstep(cloudTopY + 4.5, cloudTopY - 12.0, progressW.y);
+				// Undulating cloud tops lapping right around the edges & cliffs of the End islands (Y ~ 38..54)
+				float cloudTopY = 47.0 + (seaN1 - 0.5) * 14.0 + (seaN2 - 0.5) * 6.0;
+				float topMask = smoothstep(cloudTopY + 5.0, cloudTopY - 12.0, progressW.y);
 				float bottomMask = smoothstep(-36.0, 4.0, progressW.y);
 				float nearFade = smoothstep(10.0, 30.0, distFromCam);
 
-				float seaDensity = topMask * bottomMask * nearFade * smoothstep(0.16, 0.72, billow) * 0.064;
+				float seaDensity = topMask * bottomMask * nearFade * smoothstep(0.15, 0.72, billow) * 0.068;
 				if (seaDensity > 0.0001) {
 					float seaCoeff = exp(-seaDensity * dd * dL);
-					// Warm sunlit-gold End-stone crests lit by the Black Hole + deep cosmic indigo-violet troughs
+					// Warm sunlit-gold crests lit by the Black Hole + deep cosmic indigo-violet troughs
 					float crestShade = clamp((progressW.y - (cloudTopY - 20.0)) / 22.0, 0.0, 1.0);
 					float puffShade = clamp(0.32 + 0.68 * crestShade * (0.50 + 0.50 * seaN2), 0.0, 1.0);
-					vec3 seaShadowCol = vec3(0.14, 0.07, 0.26);
-					vec3 seaCrestCol  = vec3(0.84, 0.70, 0.58);
+					vec3 seaShadowCol = vec3(0.14, 0.08, 0.28);
+					vec3 seaCrestCol  = mix(vec3(0.68, 0.52, 0.72), vec3(0.95, 0.76, 0.56), bhGlow * 0.65 + 0.25);
 					vec3 seaLight = mix(seaShadowCol, seaCrestCol, puffShade) * 0.62;
 					color += (seaLight - seaLight * seaCoeff) * absorbance;
 					absorbance *= seaCoeff;
 				}
 			}
 
-		//------ SUBTLE DISTANT COSMIC DEPTH HAZE (ultra-clean, never clouds the sky)
-			float hazeDensity = 0.00025 * END_HAZE_DENSTIY;
-			vec3 hazeLighting = vec3(0.18, 0.10, 0.32) * (0.4 + 0.6 * smoothstep(55.0, 20.0, progressW.y));
-			color += (hazeLighting - hazeLighting * exp(-hazeDensity * dd * dL)) * absorbance;
+		//------ 2. DRIFTING ASTRAL ISLAND MIST (soft wispy fog around pillars, Chorus trees & End Cities)
+			if (progressW.y > 40.0 && progressW.y < 108.0 && distFromCam > 14.0) {
+				vec3 wispDrift = vec3(frameTimeCounter * 0.90, 0.0, -frameTimeCounter * 0.55);
+				float wispN1 = densityAtPosFog((progressW + wispDrift) * vec3(0.18, 0.55, 0.18));
+				float wispN2 = densityAtPosFog((progressW - wispDrift * 0.6) * vec3(0.42, 0.85, 0.42));
+				float wispField = smoothstep(0.40, 0.80, wispN1 * 0.65 + wispN2 * 0.35);
+
+				float wispHeight = smoothstep(42.0, 58.0, progressW.y) * smoothstep(106.0, 68.0, progressW.y);
+				float wispNear = smoothstep(14.0, 48.0, distFromCam);
+				float wispDensity = wispField * wispHeight * wispNear * 0.0052;
+
+				if (wispDensity > 0.00005) {
+					float wispCoeff = exp(-wispDensity * dd * dL);
+					vec3 wispCol = mix(vec3(0.24, 0.17, 0.42), vec3(0.64, 0.48, 0.42), bhGlow * 0.65) * 0.55;
+					color += (wispCol - wispCol * wispCoeff) * absorbance;
+					absorbance *= wispCoeff;
+				}
+			}
+
+		//------ 3. ATMOSPHERIC COSMIC DEPTH FOG (soft distance depth haze, fades cleanly above Y=135 so sky stays crisp)
+			float depthHeightFade = smoothstep(138.0, 56.0, progressW.y);
+			float depthNearFade = smoothstep(12.0, 44.0, distFromCam);
+			float hazeDensity = (0.0020 * depthHeightFade + 0.00018) * depthNearFade * max(END_HAZE_DENSTIY * 5.0, 0.5);
+			float hazeCoeff = exp(-hazeDensity * dd * dL);
+			vec3 hazeLighting = mix(vec3(0.18, 0.12, 0.34), vec3(0.46, 0.34, 0.38), bhGlow * 0.55) * (0.45 + 0.55 * depthHeightFade);
+			color += (hazeLighting - hazeLighting * hazeCoeff) * absorbance;
+			absorbance *= hazeCoeff;
 
 		//------ LPV FOG EFFECT
 			#if defined LPV_VL_FOG_ILLUMINATION && defined EXCLUDE_WRITE_TO_LUT
