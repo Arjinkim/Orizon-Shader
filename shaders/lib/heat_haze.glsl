@@ -12,11 +12,11 @@ vec3 applyHeatHaze(sampler2D colorTex, vec2 uv, vec3 baseColor, float time, floa
     float wave2 = cos(uv.y * 78.0 - time * 8.1 - uv.x * 23.0) * 0.55;
     float wave3 = sin((uv.x + uv.y) * 32.0 - time * 3.8) * 0.35;
 
-    float shimmerX = (wave1 + wave2) * 0.0014 * intensity * float(HEAT_HAZE_STRENGTH);
-    float shimmerY = (wave2 + wave3) * 0.0009 * intensity * float(HEAT_HAZE_STRENGTH);
+    float shimmerX = (wave1 + wave2) * 0.00065 * intensity * float(HEAT_HAZE_STRENGTH);
+    float shimmerY = (wave2 + wave3) * 0.00040 * intensity * float(HEAT_HAZE_STRENGTH);
 
-    // Stronger in the mid-to-far distance, never distorting the player's hand/held item
-    float distWeight = smoothstep(0.62, 0.992, depth);
+    // Only shimmer in the mid-to-far distance, never warping nearby blocks or the player's hand
+    float distWeight = smoothstep(0.84, 0.996, depth);
     // Soft screen-edge fade so sampling never clamps visibly at borders
     float edgeFade = smoothstep(0.0, 0.05, uv.x) * smoothstep(1.0, 0.95, uv.x)
                    * smoothstep(0.0, 0.05, uv.y) * smoothstep(1.0, 0.95, uv.y);

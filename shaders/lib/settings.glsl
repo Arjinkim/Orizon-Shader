@@ -367,7 +367,7 @@ const float entityShadowDistanceMul = 0.50; // [0.01 0.02 0.03 0.04 0.05 0.10 0.
 #define CELESTIAL_EVENT_MODE 1 // [0 1 2 3]
 #define GOLDEN_HOUR_GOD_RAYS
 #define GOD_RAY_STRENGTH 1.0 // [0.25 0.5 0.75 1.0 1.25 1.5 2.0]
-#define HEAT_HAZE
+//#define HEAT_HAZE
 #define HEAT_HAZE_STRENGTH 1.0 // [0.25 0.5 0.75 1.0 1.25 1.5 2.0]
 #define AMBIENT_BIOME_PARTICLES
 #define BIOME_PARTICLE_DENSITY 1.0 // [0.25 0.5 0.75 1.0 1.25 1.5 2.0]
