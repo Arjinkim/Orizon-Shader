@@ -46,10 +46,12 @@ Read the terms of modification and sharing before changing something below pleas
 
 
 void main() {
+	#ifdef HORIZON_FAR_TERRAIN
 	if (uint(gl_VertexID) >= 0x20000000u) {
 		gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
 		return;
 	}
+	#endif
 	#if defined IS_LPV_ENABLED && defined MC_GL_EXT_shader_image_load_store
 		#ifdef LPV_NOSHADOW_HACK
 			vec3 playerpos = gl_Vertex.xyz;

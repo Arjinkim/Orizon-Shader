@@ -166,7 +166,7 @@ vec3 viewToWorld(vec3 viewPos) {
 //////////////////////////////VOID MAIN//////////////////////////////
 
 
-#if defined WORLD && !defined ENTITIES && !defined BLOCKENTITIES && !defined HAND
+#if defined HORIZON_FAR_TERRAIN && defined WORLD && !defined ENTITIES && !defined BLOCKENTITIES && !defined HAND
 uvec4 hz_far_corner(uvec3 lo, uvec3 hi, uint corner) {
 	uint axis = hi.z & 3u;
 	uint reversed = (hi.z >> 2u) & 1u;
@@ -302,7 +302,7 @@ void hz_fix_far_terrain() {
 #endif
 
 void main() {
-	#if defined WORLD && !defined ENTITIES && !defined BLOCKENTITIES && !defined HAND
+	#if defined HORIZON_FAR_TERRAIN && defined WORLD && !defined ENTITIES && !defined BLOCKENTITIES && !defined HAND
 		hz_fix_far_terrain();
 	#endif
 
