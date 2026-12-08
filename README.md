@@ -7,7 +7,7 @@
 [![Minecraft](https://img.shields.io/badge/Minecraft-1.20%20--%2026.3-4CAF50?style=for-the-badge&logo=minecraft&logoColor=white)](https://github.com/Arjinkim/Orizon-Shader)
 [![Iris + Sodium](https://img.shields.io/badge/Iris%20%2B%20Sodium-Recommended-6C63FF?style=for-the-badge)](https://irisshaders.dev/)
 [![Distant Horizons](https://img.shields.io/badge/Distant%20Horizons-Supported-00B4D8?style=for-the-badge)](https://modrinth.com/mod/distanthorizons)
-[![Localization](https://img.shields.io/badge/UI%20Languages-English%20%7C%20%E0%B9%84%E0%B8%97%E0%B8%A2-FF9800?style=for-the-badge)](#-localization--profiles)
+[![Localization](https://img.shields.io/badge/UI%20Languages-English%20%7C%20%E0%B9%84%E0%B8%97%E0%B8%A2-FF9800?style=for-the-badge)](#localization--profiles)
 
 <br>
 
@@ -19,7 +19,7 @@
 
 ---
 
-## 📸 Screenshot Gallery
+## Screenshot Gallery
 
 <table>
   <tr>
@@ -72,9 +72,9 @@
 
 ---
 
-## ✨ Key Features
+## Key Features
 
-### ☀️ Overworld Daytime & Atmospherics
+### Overworld Daytime & Atmospherics
 * **Dynamic Daily Cloud Rhythm**: Multi-layered 3D volumetric clouds that are thick and lush in the morning, open up into pleasant fair-weather skies by midday/afternoon, and randomly roll in as dramatic all-day overcast weather (~25% of days).
 * **Cloud-Occluded Sun & Ground Cloud Shadows**: Volumetric clouds physically dim and occlude the sun disc while casting drifting shadows across hills, forests, oceans, and Distant Horizons mountains.
 * **Morning Mountain Valley Mist**: Thick, billowing white mist settling in valleys and mountain foothills during mornings and snowy biomes.
@@ -82,35 +82,35 @@
 * **Backlit Foliage & Warm Ground Bounce**: Emerald-gold leaf subsurface scattering (SSS) and soft sunlit ground bounce light that gently lifts shaded areas.
 * **Signature Biome Atmospheres**: Enhanced fog palettes and cinematic moods for **Swamp**, **Jungle**, and **Dark Forest** with smooth 12-second transitions, plus drifting biome ambient particles (cherry petals, snowflakes, glowing spores, Golden Hour dust motes).
 
-### 🌌 Nocturnal Sky & Celestial Events
+### Nocturnal Sky & Celestial Events
 * **Sleek Vertical Aurora Borealis**: 14-slice dithered emerald-to-violet Northern Lights curtains across the northern sky with real-time **water reflections**.
 * **3 Staggered Shooting Star Streams**: Natural downward-streaking meteors with varied color temperatures and smooth burn-out fades.
 * **Milky Way, Blackbody Stars & Lunar Optics**: Subtle galactic band with dark dust rifts, twinkling stars, procedural lunar maria with phase-accurate halos & earthshine, **Lunar Silver Lining** clouds, and optional **Blood Moon / Solar Eclipse** events.
 * **Playable Moonlight & Fireflies**: Balanced silvery-blue moonlight across all moon phases paired with glowing nocturnal fireflies and **Emissive Mob Eyes** (Enderman, Spider, Phantom, Dragon, Warden).
 
-### 🌊 Water, Weather & Surface Optics
+### Water, Weather & Surface Optics
 * **Tropical Shallow Water & Caustics**: Crystal-clear turquoise coastal shallows, crisp sunlit seabed caustics, animated **Shore Foam**, and **Underwater Sun Shafts**.
 * **Day & Night Water Glitter**: Diamond sun sparkles during the day and a shimmering **Silver Moonpath** across ocean waves at night.
 * **Dynamic Weather & Wet Reflections**: Smooth, phase-continuous wind sway for plants and leaves during rain/storms, concentric **Rain Ripples** on water and puddles, wet night reflections, **Cloud Lightning Flashes**, optional **Screen-Space Raindrops**, and **Snowstorm Frost Lens Vignette**.
 
-### ⛏️ Caves, Auto-PBR & Colored Lighting (LPV)
+### Caves, Auto-PBR & Colored Lighting (LPV)
 * **FloodFill Colored Block Lighting (LPV)**: Enabled out of the box for Iris — End Portal Frames cast emerald-mint light onto Stronghold stone bricks, Soul Fire/Lanterns cast vivid cyan, and colored candles & Respawn Anchors illuminate surrounding surfaces.
 * **Dynamic Colored Handheld Lights**: Torches, Soul Lanterns, Sea Lanterns, Glowstone, Blaze Rods, and End Rods cast real-time colored light from your hand.
 * **Auto-PBR Minerals & Architectural Sheen**: Automatic LabPBR smoothness, metallic reflectance, and subtle cave luminescence for ores (Diamond, Emerald, Gold, Iron, Copper, Redstone, Lapis, Quartz, Ancient Debris, Gilded Blackstone), pulsing Magma Blocks, volcanic-glass Obsidian, and subtle glossy stone/Nether bricks.
 
-### 🔥 The Nether Overhaul
+### The Nether Overhaul
 * **Biome-Adaptive Volumetric Fog**: Plumes, haze, and ceiling smoke automatically shift across Crimson Forest, Warped Forest, Soul Sand Valley, Basalt Deltas, and Nether Wastes.
 * **Animated Flowing Magma Crust**: Procedural cooling volcanic basalt plates and pulsing molten veins across lava seas.
 * **Lava Sea Under-Lighting & Biome Particles**: Warm orange glow bouncing upward onto bridges and cliffs above `Y = 31`, paired with biome-reactive rising embers, Warped cyan spores, and Basalt volcanic ash.
 
-### 🪐 The End Overhaul
+### The End Overhaul
 * **Gargantua Supermassive Black Hole**: Gravitational lensing Einstein arcs, Doppler-beamed accretion disk, and relativistic polar jets.
 * **Giant Planetary Ring & Dimensional Space Rifts**: Sweeping ringed planet with a Cassini gap and pulsing violet-cyan space-time cracks across the End sky.
 * **End Abyss Sea of Mist & Cosmic Sparks**: Thick billowing volumetric fog ocean swirling beneath the End islands (`Y = 18..54`) with weightless floating cosmic motes.
 
 ---
 
-## ⚙️ Localization & Profiles
+## Localization & Profiles
 
 Orizon Shader ships with **100% English (`en_us`) and Thai (`th_th`)** shader menus, one-click **Color Look Presets** (`Cinematic`, `Warm Fantasy`, `Moody Atmospheric`, `Vibrant Crisp`), **Photo/Cinema Mode** (vignette & 2.35:1 letterbox), and five calibrated performance profiles:
 
@@ -124,7 +124,7 @@ Orizon Shader ships with **100% English (`en_us`) and Thai (`th_th`)** shader me
 
 ---
 
-## 🚀 Installation
+## Installation
 
 1. Install **Minecraft Java Edition** with **Fabric** (or NeoForge), **Sodium**, and **Iris Shaders**.
 2. *(Optional, Recommended)* Install **Distant Horizons** for seamless extreme view distances.
@@ -143,7 +143,7 @@ Orizon Shader ships with **100% English (`en_us`) and Thai (`th_th`)** shader me
 
 ---
 
-## 📜 Credits & License
+## Credits & License
 
 * Built upon the architectural foundation of **[Bliss Shader](https://github.com/X0nk/Bliss-Shader)** by **X0nk** and **Chocapic13 Shaders**.
 * See [CREDITS.txt](CREDITS.txt) for full upstream attributions and [LICENSE.md](LICENSE.md) for license terms.
