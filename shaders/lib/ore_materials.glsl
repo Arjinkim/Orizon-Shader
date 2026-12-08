@@ -24,7 +24,7 @@ void computeAutoOrePBR(
 ) {
     // STRICT GUARD: ONLY execute for confirmed Ore, Amethyst, End Mystic, and Polished Brick IDs!
     // Never touch normal stone (0), dirt (0), grass (0), foliage, etc.
-    bool isTargetOre = (blockID >= 600 && blockID <= 613) || (blockID >= 101 && blockID <= 103);
+    bool isTargetOre = (blockID >= 600 && blockID <= 614) || (blockID >= 101 && blockID <= 103) || blockID == 215;
     if (!isTargetOre) return;
 
     // If a LabPBR resource pack already defined specular properties, respect them
@@ -222,6 +222,31 @@ void computeAutoOrePBR(
             isOrePixel = true;
         }
         #endif
+    }
+
+    // 614: GILDED BLACKSTONE (metallic glowing gold veins inside volcanic blackstone)
+    else if (blockID == 614) {
+        roughness = 0.72;
+        f0 = 0.12;
+        if (sat > 0.22 && albedo.r > 0.30 && albedo.g > 0.20 && albedo.b < 0.38) {
+            roughness = 0.90;
+            f0 = 0.94;
+            #ifdef ORE_CAVE_LUMINESCENCE
+            emissive = (0.22 + 0.08 * sin(frameTimeCounter * 1.5 + dot(pBlock, vec3(0.6)))) * float(ORE_GLOW_STRENGTH);
+            #endif
+            isOrePixel = true;
+        }
+    }
+    // 215: MAGMA BLOCK (pulsing glowing molten cracks inside dark cooled volcanic rock)
+    else if (blockID == 215) {
+        roughness = 0.68;
+        f0 = 0.10;
+        if (albedo.r > 0.42 && albedo.r > albedo.b * 1.65) {
+            roughness = 0.84;
+            f0 = 0.24;
+            emissive = 0.62 + 0.28 * sin(frameTimeCounter * 2.4 + dot(pBlock, vec3(0.45)));
+            isOrePixel = true;
+        }
     }
 
     #ifdef ORE_CRYSTAL_FACET_SPARKLE

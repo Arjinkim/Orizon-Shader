@@ -716,7 +716,7 @@ void main() {
         #endif
 
             case BLOCK_RESPAWN_ANCHOR_4:
-                lightColor = vec3(1.0, 0.2, 1.0);
+                lightColor = vec3(0.92, 0.16, 1.0);
                 lightRange = 15.0;
                 break;
             case BLOCK_SCULK_SENSOR_ACTIVE:
@@ -756,8 +756,8 @@ void main() {
         }
 
         if (blockId == BLOCK_SOUL_FIRE) {
-            lightColor = vec3(0.1, 0.6, 1.0);
-            lightRange = 10.0;
+            lightColor = vec3(0.06, 0.78, 1.0);
+            lightRange = 13.0;
             mixWeight = 1.0;
         }
 
@@ -765,8 +765,8 @@ void main() {
             blockId == BLOCK_SOUL_TORCH || blockId == ITEM_SOUL_TORCH ||
             blockId == BLOCK_SOUL_LANTERN || blockId == ITEM_SOUL_LANTERN
         ) {
-            lightColor = vec3(0.1, 0.6, 1.0);
-            lightRange = 10.0;
+            lightColor = vec3(0.06, 0.78, 1.0);
+            lightRange = 13.0;
             mixWeight = 0.8;
         }
 

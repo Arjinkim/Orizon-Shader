@@ -1199,6 +1199,13 @@ void main() {
 			#if indirect_effect == 1
 				Indirect_lighting = mix(up, Indirect_lighting,  clamp(pow(1.0-pow(1.0-SSAO_SSS.x, 0.5),2.0),0.0,1.0));
 			#endif
+
+			// Lava Sea Under-Lighting: warm molten orange glow bouncing upward onto bridges, cliffs & overhangs above Y=31
+			float netherWorldY = feetPlayerPos.y + cameraPosition.y;
+			float lavaHeightFade = exp(-max(netherWorldY - 31.0, 0.0) / 38.0) * smoothstep(24.0, 32.0, netherWorldY);
+			float underFacing = clamp(-normal.y * 0.80 + 0.20, 0.0, 1.0);
+			float lavaShimmer = 0.92 + 0.08 * sin(frameTimeCounter * 2.1 + (feetPlayerPos.x + cameraPosition.x) * 0.15);
+			Indirect_lighting += vec3(0.36, 0.09, 0.02) * lavaHeightFade * underFacing * lavaShimmer * (0.45 + 0.55 * SSAO_SSS.x);
 			
 			AmbientLightColor = Indirect_lighting / 5.0;
 		#endif
@@ -1407,7 +1414,7 @@ void main() {
 	#endif
 
 	#if defined NETHER_EMBERS && defined NETHER_SHADER
-		gl_FragData[0].rgb += renderNetherEmbers(feetPlayerPos_normalized, length(feetPlayerPos), cameraPosition, frameTimeCounter, swappedDepth);
+		gl_FragData[0].rgb += renderNetherEmbers(feetPlayerPos_normalized, length(feetPlayerPos), cameraPosition, frameTimeCounter, swappedDepth, gl_Fog.color.rgb);
 	#endif
 
 	#if defined END_COSMIC_SPARKS && defined END_SHADER
