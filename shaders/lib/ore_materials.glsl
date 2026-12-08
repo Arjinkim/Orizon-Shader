@@ -73,22 +73,24 @@ void computeAutoOrePBR(
     }
     // 603: GOLD ORE / NETHER GOLD / GOLD BLOCK
     else if (blockID == 603) {
-        if (sat > 0.25 && albedo.r > 0.45 && albedo.g > 0.30 && albedo.b < 0.40) {
+        if (sat > 0.22 && albedo.r > 0.32 && albedo.g > 0.22 && albedo.b < 0.40) {
             roughness = 0.12;
             f0 = 0.94; // Metallic Gold
             #ifdef ORE_CAVE_LUMINESCENCE
-            emissive = (0.09 + 0.04 * sin(frameTimeCounter * 1.3 + dot(pBlock, vec3(0.6)))) * float(ORE_GLOW_STRENGTH);
+            emissive = (0.18 + 0.07 * sin(frameTimeCounter * 1.4 + dot(pBlock, vec3(0.6)))) * float(ORE_GLOW_STRENGTH);
             #endif
             isOrePixel = true;
         }
     }
-    // 602: COPPER ORE / COPPER BLOCK
+    // 602: COPPER ORE / COPPER BLOCK (matches both orange copper & oxidized teal patina veins)
     else if (blockID == 602) {
-        if (sat > 0.22 && albedo.r > 0.42 && albedo.g > 0.18 && albedo.b < 0.35) {
+        bool isCopperOrange = (sat > 0.18 && albedo.r > 0.25 && albedo.r > albedo.b * 1.25);
+        bool isCopperPatina = (sat > 0.16 && albedo.g > 0.20 && albedo.g > albedo.r * 1.15);
+        if (isCopperOrange || isCopperPatina) {
             roughness = 0.16;
             f0 = 0.92; // Metallic Copper
             #ifdef ORE_CAVE_LUMINESCENCE
-            emissive = 0.06 * float(ORE_GLOW_STRENGTH);
+            emissive = (0.17 + 0.06 * sin(frameTimeCounter * 1.5 + dot(pBlock, vec3(0.6)))) * float(ORE_GLOW_STRENGTH);
             #endif
             isOrePixel = true;
         }
@@ -115,13 +117,13 @@ void computeAutoOrePBR(
             isOrePixel = true;
         }
     }
-    // 601: IRON ORE / IRON BLOCK
+    // 601: IRON ORE / IRON BLOCK (warm beige/tan iron veins, leaving gray stone/deepslate untouched)
     else if (blockID == 601) {
-        if (sat > 0.12 && albedo.r > 0.45 && (albedo.r - albedo.b) > 0.08) {
+        if (sat > 0.09 && albedo.r > 0.30 && (albedo.r - albedo.b) > 0.045) {
             roughness = 0.20;
             f0 = 0.88; // Metallic Iron
             #ifdef ORE_CAVE_LUMINESCENCE
-            emissive = 0.045 * float(ORE_GLOW_STRENGTH);
+            emissive = (0.16 + 0.05 * sin(frameTimeCounter * 1.3 + dot(pBlock, vec3(0.5)))) * float(ORE_GLOW_STRENGTH);
             #endif
             isOrePixel = true;
         }
