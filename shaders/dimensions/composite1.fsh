@@ -1333,6 +1333,7 @@ void main() {
 				cloudShadow = GetCloudShadow(feetPlayerPos);
 				Shadows *= cloudShadow;
 				Direct_SSS *= cloudShadow;
+				Indirect_lighting *= mix(1.0, mix(0.84, 1.0, cloudShadow), lightmap.y);
 			#endif
 
 		#endif
