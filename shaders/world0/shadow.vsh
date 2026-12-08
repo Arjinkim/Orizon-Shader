@@ -67,12 +67,13 @@ uniform int entityId;
 	
     uniform int currentRenderedItemId;
 	uniform int renderStage;
-uniform float rainStrength;
 
 	#include "/lib/voxel_common.glsl"
 	#include "/lib/voxel_write.glsl"
 #endif
 
+uniform float rainStrength;
+uniform float thunderStrength;
 #include "/lib/waving.glsl"
 bool intersectCone(float coneHalfAngle, vec3 coneTip , vec3 coneAxis, vec3 rayOrig, vec3 rayDir, float maxZ)
 {

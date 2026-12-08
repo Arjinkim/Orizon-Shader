@@ -47,6 +47,9 @@ float LAYER1_DENSITY = mix(dailyWeatherParams1.y,0.0,rainStrength);
 float LAYER2_DENSITY = mix(dailyWeatherParams1.z,0.05,rainStrength);
 
 uniform int worldDay;
+#ifndef CLOUDSHADOWSONLY
+uniform float thunderStrength;
+#endif
 
 float cloud_movement = (worldTime  + mod(worldDay,100)*24000.0) / 24.0 * Cloud_Speed;
 
@@ -381,6 +384,22 @@ if(layer == 2){
 
 				float skyScatter = clamp(((maxHeight - rayProgress.y) / 100.0),0.0,1.0); // linear gradient from bottom to top of cloud layer
 				vec3 lighting = DoCloudLighting(CumulusWithDensity, skyLightCol * skylightOcclusion, skyScatter, directLight, sunScatter, sunMultiScatter, distantfog);
+
+				#ifdef CLOUD_LIGHTNING_FLASH
+					float stormActive = max(clamp(thunderStrength, 0.0, 1.0), smoothstep(0.75, 1.0, rainStrength) * 0.35);
+					if (stormActive > 0.02) {
+						vec2 flashCell = floor((rayProgress.xz + cloud_movement * 0.25) / 650.0);
+						float cellHash = fract(sin(dot(flashCell, vec2(127.1, 311.7))) * 43758.5453);
+						float flashClock = frameTimeCounter * (0.55 + cellHash * 0.45) + cellHash * 31.4;
+						float cycle = fract(flashClock * 0.14);
+						float boltPulse = exp(-pow((cycle - 0.04) / 0.014, 2.0)) + 0.65 * exp(-pow((cycle - 0.085) / 0.010, 2.0));
+						vec2 cellCenter = (flashCell + 0.5 + (vec2(cellHash, fract(cellHash * 17.3)) - 0.5) * 0.5) * 650.0 - cloud_movement * 0.25;
+						float distToBolt = length(rayProgress.xz - cellCenter);
+						float radialFalloff = exp(-distToBolt / 190.0);
+						vec3 lightningCol = vec3(0.55, 0.75, 1.25) * boltPulse * radialFalloff * stormActive * float(CLOUD_LIGHTNING_STRENGTH) * 18.0;
+						lighting += lightningCol * (0.35 + 0.65 * CumulusWithDensity);
+					}
+				#endif
 
 				COLOR += max(lighting - lighting*exp(-mult*muE),0.0) * TOTAL_EXTINCTION;
 				TOTAL_EXTINCTION *= max(exp(-mult*muE),0.0);

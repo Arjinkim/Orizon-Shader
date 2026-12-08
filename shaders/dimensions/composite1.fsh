@@ -166,6 +166,8 @@ vec3 toScreenSpace(vec3 p) {
 #include "/lib/stars.glsl"
 #include "/lib/fireflies.glsl"
 #include "/lib/rainbow.glsl"
+#include "/lib/nether_embers.glsl"
+#include "/lib/end_nebula.glsl"
 
 #ifdef OVERWORLD_SHADER
 	
@@ -984,6 +986,10 @@ void main() {
 			
 		#endif
 
+		#if defined END_SHADER && defined END_NEBULA_BLACKHOLE
+			Background += renderEndNebulaAndBlackHole(feetPlayerPos_normalized, frameTimeCounter);
+		#endif
+
 		#if RESOURCEPACK_SKY == 1 || RESOURCEPACK_SKY == 2 || RESOURCEPACK_SKY == 3
 			vec3 resourcePackskyBox = toLinear(texture2D(colortex10, texcoord).rgb * 5.0) * 15.0 * clamp(unsigned_WsunVec.y*2.0,0.1,1.0);
 
@@ -1383,6 +1389,10 @@ void main() {
 
 	#if defined NIGHT_FIREFLIES && defined OVERWORLD_SHADER
 		gl_FragData[0].rgb += renderNocturnalFireflies(feetPlayerPos_normalized, length(feetPlayerPos), cameraPosition, frameTimeCounter, clamp(-unsigned_WsunVec.y * 2.0, 0.0, 1.0), rainStrength, swappedDepth);
+	#endif
+
+	#if defined NETHER_EMBERS && defined NETHER_SHADER
+		gl_FragData[0].rgb += renderNetherEmbers(feetPlayerPos_normalized, length(feetPlayerPos), cameraPosition, frameTimeCounter, swappedDepth);
 	#endif
 
 	////// DEBUG VIEW STUFF

@@ -56,6 +56,14 @@ vec3 renderNocturnalFireflies(vec3 rayDir, float pixelDist, vec3 camPos, float t
 
         // Absolute world position
         vec3 fireflyPos = (cell + vec3(0.5)) * cellSize + drift;
+
+        // Altitude & habitat gating: keep fireflies near surface vegetation (avoid deep caves & high sky)
+        float minFireflyY = float(SEA_LEVEL) - 14.0;
+        float maxFireflyY = float(SEA_LEVEL) + 46.0;
+        float heightMask = smoothstep(minFireflyY, minFireflyY + 8.0, fireflyPos.y)
+                         * (1.0 - smoothstep(maxFireflyY - 12.0, maxFireflyY, fireflyPos.y));
+        if (heightMask <= 0.01) continue;
+
         vec3 toFirefly = fireflyPos - camPos;
 
         // Project onto view ray
@@ -87,7 +95,7 @@ vec3 renderNocturnalFireflies(vec3 rayDir, float pixelDist, vec3 camPos, float t
             // Distance attenuation towards far limit
             float distFade = clamp(1.0 - projT / 36.0, 0.0, 1.0);
 
-            fireflyAccum += fireflyBaseCol * (core + halo) * pulse * playerFade * distFade;
+            fireflyAccum += fireflyBaseCol * (core + halo) * pulse * playerFade * distFade * heightMask;
         }
     }
 

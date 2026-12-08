@@ -102,6 +102,35 @@ vec3 colorGrading(vec3 color) {
 	return saturate(graded_shadows * shadows_amount + graded_mids * mids_amount + graded_highlights * highlights_amount);
 }
 
+vec3 applyColorGradePreset(vec3 color) {
+#if COLOR_GRADE_PRESET == 1
+	// Cinematic: cool teal shadows, warm golden highlights, filmic contrast
+	float l = luma(color);
+	vec3 shadowTint = vec3(0.90, 0.98, 1.08);
+	vec3 highlightTint = vec3(1.07, 1.01, 0.93);
+	color *= mix(shadowTint, highlightTint, smoothstep(0.15, 0.85, l));
+	color = mix(color, color * color * (3.0 - 2.0 * color), 0.16);
+#elif COLOR_GRADE_PRESET == 2
+	// Warm Fantasy: golden sunlit warmth, vibrant foliage, soft shadows
+	float l = luma(color);
+	vec3 warmTint = mix(vec3(1.02, 0.98, 0.95), vec3(1.08, 1.03, 0.91), smoothstep(0.2, 0.85, l));
+	color *= warmTint;
+	color = mix(vec3(luma(color)), color, 1.14);
+#elif COLOR_GRADE_PRESET == 3
+	// Moody Atmospheric: cool Nordic shadows, restrained saturation, crisp highlights
+	float l = luma(color);
+	color = mix(vec3(l), color, 0.86);
+	color *= mix(vec3(0.88, 0.94, 1.06), vec3(1.03, 1.02, 0.99), smoothstep(0.2, 0.85, l));
+	color = mix(color, color * color * (3.0 - 2.0 * color), 0.22);
+#elif COLOR_GRADE_PRESET == 4
+	// Vibrant Crisp: punchy adventure colors with clean contrast
+	float l = luma(color);
+	color = mix(vec3(l), color, 1.22);
+	color = mix(color, color * color * (3.0 - 2.0 * color), 0.10);
+#endif
+	return saturate(color);
+}
+
 vec3 contrastAdaptiveSharpening(vec3 color, vec2 texcoord){
 
   //Weights : 1 in the center, 0.5 middle, 0.25 corners
@@ -152,6 +181,10 @@ void main() {
 
   #ifdef COLOR_GRADING_ENABLED
 	  color = colorGrading(color);
+  #endif
+
+  #if COLOR_GRADE_PRESET > 0
+	  color = applyColorGradePreset(color);
   #endif
 
 	gl_FragData[0].rgb = clamp(int8Dither(color, texcoord),0.0,1.0);

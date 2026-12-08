@@ -33,8 +33,10 @@
 #define WATER_SUN_SPECULAR
 #define SCREENSPACE_REFLECTIONS	
 #define WATER_HQ_SMOOTHNESS	
-// #define SHORE_FOAM
-// #define SHORE_FOAM_INTENSITY 1.2
+#define SHORE_FOAM
+#define SHORE_FOAM_INTENSITY 1.0 // [0.25 0.5 0.75 1.0 1.25 1.5 1.75 2.0]
+#define RAIN_RIPPLES
+#define RAIN_RIPPLE_STRENGTH 1.0 // [0.25 0.5 0.75 1.0 1.25 1.5 1.75 2.0]
 
 #define SNELLS_WINDOW
 
@@ -280,6 +282,7 @@ const float entityShadowDistanceMul = 0.50; // [0.01 0.02 0.03 0.04 0.05 0.10 0.
 #define AUTO_ORE_PBR
 #define ORE_CRYSTAL_FACET_SPARKLE
 #define ORE_CAVE_LUMINESCENCE
+#define ORE_GLOW_STRENGTH 1.0 // [0.25 0.5 0.75 1.0 1.25 1.5 2.0]
 #define TORCHLIGHT_FLICKER
 
 #ifdef Specular_Reflections
@@ -328,6 +331,14 @@ const float entityShadowDistanceMul = 0.50; // [0.01 0.02 0.03 0.04 0.05 0.10 0.
 #define STAR_TWINKLE
 
 #define NIGHT_FIREFLIES
+#define CLOUD_LIGHTNING_FLASH
+#define CLOUD_LIGHTNING_STRENGTH 1.0 // [0.25 0.5 0.75 1.0 1.25 1.5 1.75 2.0]
+#define SCREEN_RAINDROPS
+#define RAINDROP_INTENSITY 0.75 // [0.25 0.5 0.75 1.0 1.25 1.5]
+#define NETHER_EMBERS
+#define NETHER_EMBER_BRIGHTNESS 1.0 // [0.25 0.5 0.75 1.0 1.25 1.5 2.0]
+#define END_NEBULA_BLACKHOLE
+#define END_NEBULA_BRIGHTNESS 1.0 // [0.25 0.5 0.75 1.0 1.25 1.5 2.0]
 #define FIREFLY_BRIGHTNESS 1.0 // [0.4 0.6 0.8 1.0 1.2 1.4 1.6 2.0 2.5]
 
 #define SHOOTING_STARS
@@ -586,6 +597,7 @@ const float aperture = focal/fstop;
 #define LOWER_CURVE -0.1 // [-2.0 -1.9 -1.8 -1.7 -1.6 -1.5 -1.4 -1.3 -1.2 -1.1 -1.0 -0.9 -0.8 -0.7 -0.6 -0.5 -0.4 -0.3 -0.2 -0.1 0.0 0.1 0.2 0.3 0.4 0.5 0.6 0.7 0.8 0.9 1.0 1.1 1.2 1.3 1.4 1.5 1.6 1.7 1.8 1.9 2.0]
 
 #define COLOR_GRADING_ENABLED
+#define COLOR_GRADE_PRESET 0 // [0 1 2 3 4]
 #define SHADOWS_GRADE_R 0.96 // [0.0 0.1 0.2 0.3 0.4 0.5 0.6 0.7 0.8 0.9 1.0 1.1 1.2 1.3 1.4 1.5 1.6 1.7 1.8 1.9 2.0]
 #define SHADOWS_GRADE_G 0.99 // [0.0 0.1 0.2 0.3 0.4 0.5 0.6 0.7 0.8 0.9 1.0 1.1 1.2 1.3 1.4 1.5 1.6 1.7 1.8 1.9 2.0]
 #define SHADOWS_GRADE_B 1.04 // [0.0 0.1 0.2 0.3 0.4 0.5 0.6 0.7 0.8 0.9 1.0 1.1 1.2 1.3 1.4 1.5 1.6 1.7 1.8 1.9 2.0]

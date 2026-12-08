@@ -14,10 +14,14 @@ uniform float viewWidth;
 uniform float aspectRatio;
 
 uniform int hideGUI;
+uniform float rainStrength;
+uniform int isEyeInWater;
+uniform ivec2 eyeBrightnessSmooth;
 
 #include "/lib/color_transforms.glsl"
 #include "/lib/color_dither.glsl"
 #include "/lib/res_params.glsl"
+#include "/lib/raindrops.glsl"
 
 
 float interleaved_gradientNoise(){
@@ -96,6 +100,14 @@ void main() {
     vec3 COLOR = doMotionBlur(texcoord, depth, noise);
   #else
     vec3 COLOR = texture2D(colortex7,texcoord).rgb;
+  #endif
+
+  #if defined SCREEN_RAINDROPS && defined OVERWORLD_SHADER
+    if (rainStrength > 0.02 && isEyeInWater == 0) {
+      float outdoors = smoothstep(140.0, 225.0, float(eyeBrightnessSmooth.y));
+      vec3 viewForward = mat3(gbufferModelViewInverse) * vec3(0.0, 0.0, -1.0);
+      COLOR = applyScreenRaindrops(colortex7, texcoord, COLOR, frameTimeCounter, rainStrength, aspectRatio, outdoors, viewForward.y);
+    }
   #endif
 
   #if defined LOW_HEALTH_EFFECT || defined DAMAGE_TAKEN_EFFECT || defined WATER_ON_CAMERA_EFFECT  

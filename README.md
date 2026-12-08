@@ -23,26 +23,31 @@ The primary objective of Orizon Shader is to deliver a balanced, cinematic visua
 * **Animated Dancing Aurora Borealis**: Multi-harmonic flowing Northern Lights ribbons rippling across the northern celestial dome with real-time curtain flutter and physical altitude spectral emissions (557.7nm emerald base, cyan, violet, and 630.0nm crimson crown).
 * **Photorealistic Lunar Corona and Surface Maria**: Renders the lunar disc with procedurally calculated basalt seas (lunar maria) and impact crater topography, framed by multi-stage celestial halos and soft moonlight scattering.
 * **Milky Way Galactic Core and Scintillating Stars**: Detailed galactic disk structure with bright Sagittarius A* core bulge, dark cosmic dust rifts, stellar cluster formations (Pleiades), and atmospheric twinkling across blackbody stellar classifications.
-* **Procedural Nocturnal Fireflies**: Ambient bioluminescent particle simulation generating soft, flickering golden-emerald fireflies hovering over grass and forest undergrowth on clear nights.
+* **Procedural Nocturnal Fireflies**: Ambient bioluminescent particle simulation generating soft, flickering golden-emerald fireflies anchored near surface vegetation on clear nights.
+* **Dynamic Rainbows & Cinematic Lens Flare**: Physically angled primary (42°) and secondary (51°) rainbows during rain, paired with anamorphic sun streaks and optical aperture reflections.
+* **Cloud Lightning Flashes**: Localized electric blue-white storm flashes illuminating 3D volumetric cumulus clouds from within during thunderstorms.
+* **Nether Embers & End Void Black Hole**: Procedural rising glowing embers across the Nether and an animated cosmic nebula with a gravitational-lensed black hole and rotating accretion disk in The End.
 
 ### 3. Lighting, Shadows, and Surface Optics
 * **Distortion-Protected Shadow Projection**: Integrates logarithmic shadow map distortion with near-zero singularity guards to eliminate projection artifacts and geometric tearing along shadow frustum boundaries.
 * **Translucent Colored Shadows**: Full light transmission and tint attenuation through colored glass and translucent barriers.
 * **Subsurface Scattering (SSS)**: Approximates light diffusion through thin materials including foliage, grass, leaves, and organic structures.
 * **Colored Voxel Illumination**: Full compatibility with Iris-based voxel floodfill lighting for emissive blocks and handheld light sources.
-* **Configurable Night and Cave Brightness**: Adjustable minimum light illuminance slider (`MIN_LIGHT_AMOUNT`), allowing players to calibrate visibility in subterranean environments and moonless nights for comfortable survival gameplay.
+* **Configurable Night, Cave Brightness & Glowing Ores**: Adjustable minimum light illuminance (`MIN_LIGHT_AMOUNT`) paired with toggleable Auto-PBR mineral speculars and subtle cave ore luminescence (`ORE_CAVE_LUMINESCENCE`) for comfortable survival mining.
 
 ### 4. Surface Motion, Water Optics, and Precipitation
-* **Procedural Foliage Swaying**: Wind velocity vector equations applied to plants, canopy leaves, and tall grass with biome-dependent wave speed and amplitude.
-* **Dynamic Water Simulation and Biome Tinting**: Multi-octave wave generation with physically calculated refraction, specular highlights, Snell's window effect, underwater caustics, and automatic watercolor adaptation based on biome geography (e.g., swamps, rivers, warm oceans).
-* **Precipitation Wetness and Puddles**: Dynamic PBR surface puddle generation responding to active rain cycles with reflective surface pooling.
+* **Procedural Foliage Swaying**: Multi-layered 3D canopy sway and leaf fluttering with rain and thunderstorm wind multipliers (`thunderStrength` + `rainStrength`).
+* **Dynamic Water Simulation, Shore Foam & Rain Ripples**: Multi-octave wave generation with physically calculated refraction, specular highlights, Snell's window effect, underwater caustics, biome-tinted water, animated shallow-water shore foam, and concentric raindrop ripples across water and wet puddles.
+* **Precipitation Wetness, Puddles & Lens Raindrops**: Dynamic PBR surface puddle generation responding to active rain cycles, plus optional subtle refractive raindrops on the camera lens outdoors.
+* **One-Click Color Look Presets**: Built-in cinematic color grading presets (`Cinematic`, `Warm Fantasy`, `Moody Atmospheric`, `Vibrant Crisp`) layered cleanly over AgX/film tonemapping.
 
 ### 5. Configured Profile Presets
-Orizon Shader includes calibrated rendering presets accessible directly via the in-game profile selector:
-* **Quality (Cinematic Vista)**: Maximum visual fidelity featuring 2048 shadow map resolution, multi-layer volumetric clouds, biome-tinted water, and high-sample ambient occlusion.
-* **Performance (FPS Boost)**: Optimized for sustained high frame rates with reduced shadow draw distance and streamlined cloud ray-marching.
-* **Survival Balanced**: Engineered specifically for gameplay comfort, providing enhanced subterranean ambient illumination, expanded handheld torch radiance, and balanced rendering overhead.
-* **Vibrant Fantasy**: Elevated color saturation and warm chromatic balance, offering a stylized, picturesque visual presentation.
+Orizon Shader includes five calibrated rendering presets accessible directly via the in-game profile selector:
+* **Low (Fastest)**: Streamlined 1024 shadow maps, reduced ray-march steps, and heavy atmospheric FX disabled for maximum FPS.
+* **Medium (Balanced)**: Balanced 1024 shadows with Aurora, Milky Way, fireflies, puddles, shore foam, rain ripples, Nether embers, and End nebula enabled.
+* **High (Recommended)**: 2048 shadow maps, biome-tinted water, botanical leaf SSS, underwater god rays, cloud lightning flashes, and screen-space raindrops.
+* **Ultra (High-End)**: Extended 256-block shadow distance, high-sample filtering, shooting stars, and dynamic rainbows enabled.
+* **Cinematic (Maximum Quality)**: Maximum 4096 shadow resolution, 320-block shadow distance, and highest volumetric cloud quality for screenshots and trailers.
 
 ### 6. Multi-Language Localization and Packaging
 * **Complete Interface Translation**: Fully localized in native English (`en_us`) and Thai (`th_th`), covering all setting screens, parameter sliders, technical explanations, and debug menus.

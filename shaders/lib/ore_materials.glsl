@@ -55,7 +55,7 @@ void computeAutoOrePBR(
             roughness = 0.06;
             f0 = 0.45;
             #ifdef ORE_CAVE_LUMINESCENCE
-            emissive = 0.18 + 0.08 * sin(frameTimeCounter * 1.6 + dot(pBlock, vec3(0.7)));
+            emissive = (0.18 + 0.08 * sin(frameTimeCounter * 1.6 + dot(pBlock, vec3(0.7)))) * float(ORE_GLOW_STRENGTH);
             #endif
             isOrePixel = true;
         }
@@ -66,7 +66,7 @@ void computeAutoOrePBR(
             roughness = 0.08;
             f0 = 0.38;
             #ifdef ORE_CAVE_LUMINESCENCE
-            emissive = 0.14 + 0.06 * cos(frameTimeCounter * 1.4 + dot(pBlock, vec3(0.5)));
+            emissive = (0.14 + 0.06 * cos(frameTimeCounter * 1.4 + dot(pBlock, vec3(0.5)))) * float(ORE_GLOW_STRENGTH);
             #endif
             isOrePixel = true;
         }
@@ -76,6 +76,9 @@ void computeAutoOrePBR(
         if (sat > 0.25 && albedo.r > 0.45 && albedo.g > 0.30 && albedo.b < 0.40) {
             roughness = 0.12;
             f0 = 0.94; // Metallic Gold
+            #ifdef ORE_CAVE_LUMINESCENCE
+            emissive = (0.09 + 0.04 * sin(frameTimeCounter * 1.3 + dot(pBlock, vec3(0.6)))) * float(ORE_GLOW_STRENGTH);
+            #endif
             isOrePixel = true;
         }
     }
@@ -84,6 +87,9 @@ void computeAutoOrePBR(
         if (sat > 0.22 && albedo.r > 0.42 && albedo.g > 0.18 && albedo.b < 0.35) {
             roughness = 0.16;
             f0 = 0.92; // Metallic Copper
+            #ifdef ORE_CAVE_LUMINESCENCE
+            emissive = 0.06 * float(ORE_GLOW_STRENGTH);
+            #endif
             isOrePixel = true;
         }
     }
@@ -93,7 +99,7 @@ void computeAutoOrePBR(
             roughness = 0.10;
             f0 = 0.35;
             #ifdef ORE_CAVE_LUMINESCENCE
-            emissive = 0.32 + 0.18 * sin(frameTimeCounter * 2.8 + dot(pBlock, vec3(1.1)));
+            emissive = (0.32 + 0.18 * sin(frameTimeCounter * 2.8 + dot(pBlock, vec3(1.1)))) * float(ORE_GLOW_STRENGTH);
             #endif
             isOrePixel = true;
         }
@@ -104,7 +110,7 @@ void computeAutoOrePBR(
             roughness = 0.14;
             f0 = 0.32;
             #ifdef ORE_CAVE_LUMINESCENCE
-            emissive = 0.12 + 0.05 * sin(frameTimeCounter * 1.2 + dot(pBlock, vec3(0.9)));
+            emissive = (0.12 + 0.05 * sin(frameTimeCounter * 1.2 + dot(pBlock, vec3(0.9)))) * float(ORE_GLOW_STRENGTH);
             #endif
             isOrePixel = true;
         }
@@ -114,6 +120,9 @@ void computeAutoOrePBR(
         if (sat > 0.12 && albedo.r > 0.45 && (albedo.r - albedo.b) > 0.08) {
             roughness = 0.20;
             f0 = 0.88; // Metallic Iron
+            #ifdef ORE_CAVE_LUMINESCENCE
+            emissive = 0.045 * float(ORE_GLOW_STRENGTH);
+            #endif
             isOrePixel = true;
         }
     }
@@ -122,6 +131,9 @@ void computeAutoOrePBR(
         if (lum > 0.75 && sat < 0.12) {
             roughness = 0.07;
             f0 = 0.30;
+            #ifdef ORE_CAVE_LUMINESCENCE
+            emissive = 0.07 * float(ORE_GLOW_STRENGTH);
+            #endif
             isOrePixel = true;
         }
     }
@@ -129,6 +141,9 @@ void computeAutoOrePBR(
     else if (blockID == 609) {
         roughness = 0.22;
         f0 = 0.90;
+        #ifdef ORE_CAVE_LUMINESCENCE
+        emissive = (0.10 + 0.04 * sin(frameTimeCounter * 1.5 + dot(pBlock, vec3(0.4)))) * float(ORE_GLOW_STRENGTH);
+        #endif
         isOrePixel = true;
     }
     // 600: COAL ORE
@@ -144,7 +159,7 @@ void computeAutoOrePBR(
         roughness = 0.05;
         f0 = 0.40;
         #ifdef ORE_CAVE_LUMINESCENCE
-        emissive = 0.20 + 0.10 * sin(frameTimeCounter * 1.8 + dot(pBlock, vec3(0.8)));
+        emissive = (0.20 + 0.10 * sin(frameTimeCounter * 1.8 + dot(pBlock, vec3(0.8)))) * float(ORE_GLOW_STRENGTH);
         #endif
         isOrePixel = true;
     }

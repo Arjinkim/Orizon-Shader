@@ -106,6 +106,7 @@ uniform vec3 previousCameraPosition;
 #include "/lib/projections.glsl"
 #include "/lib/sky_gradient.glsl"
 #include "/lib/waterBump.glsl"
+#include "/lib/rain_ripples.glsl"
 
 
 #ifdef OVERWORLD_SHADER
@@ -556,6 +557,13 @@ if (gl_FragCoord.x * texelSize.x < 1.0  && gl_FragCoord.y * texelSize.y < 1.0 )	
 			if (abs(worldSpaceNormal.y) > 0.5) posxz.xyz = getParallaxDisplacement(posxz);
 			vec3 bump = normalize(getWaveNormal(posxz, false));
 
+			#if defined RAIN_RIPPLES && defined OVERWORLD_SHADER
+				if (abs(worldSpaceNormal.y) > 0.5 && rainStrength > 0.01 && lmtexcoord.w > 0.85) {
+					vec2 rippleN = getRainRippleNormal(posxz.xz, frameTimeCounter, rainStrength * smoothstep(0.85, 0.98, lmtexcoord.w), length(viewPos));
+					bump = normalize(bump + vec3(rippleN.x * 0.16, rippleN.y * 0.16, 0.0));
+				}
+			#endif
+
 			float bumpmult = 10.0 * WATER_WAVE_STRENGTH;
 			bump = bump * vec3(bumpmult, bumpmult, bumpmult) + vec3(0.0f, 0.0f, 1.0f - bumpmult);
 
@@ -685,6 +693,30 @@ if (gl_FragCoord.x * texelSize.x < 1.0  && gl_FragCoord.y * texelSize.y < 1.0 )	
 	Indirect_lighting += doBlockLightLighting( vec3(TORCH_R,TORCH_G,TORCH_B), lightmap.x, exposure, feetPlayerPos, lpvPos);
 	
 	vec3 FinalColor = (Indirect_lighting + Direct_lighting) * Albedo;
+
+	#if defined SHORE_FOAM && !defined HAND
+		if (isWater && isEyeInWater == 0 && abs(worldSpaceNormal.y) > 0.4) {
+			vec2 screenUV = gl_FragCoord.xy * texelSize;
+			float bgDepth = texture2D(depthtex1, screenUV).x;
+			if (bgDepth < 1.0) {
+				vec3 bgViewPos = toScreenSpace(vec3(screenUV / RENDER_SCALE, bgDepth));
+				float waterThickness = max(abs(bgViewPos.z) - abs(viewPos.z), 0.0);
+				if (waterThickness < 0.75) {
+					vec3 foamWorldPos = feetPlayerPos + cameraPosition;
+					float foamNoise1 = texture2D(noisetex, foamWorldPos.xz * 0.18 + vec2(frameTimeCounter * 0.025, -frameTimeCounter * 0.018)).r;
+					float foamNoise2 = texture2D(noisetex, foamWorldPos.xz * 0.42 - vec2(frameTimeCounter * 0.035, frameTimeCounter * 0.022)).g;
+					float foamPattern = foamNoise1 * 0.6 + foamNoise2 * 0.4;
+					float edgeWave = sin(waterThickness * 14.0 - frameTimeCounter * 2.4 + foamNoise1 * 4.0) * 0.5 + 0.5;
+					float shoreMask = pow(clamp(1.0 - waterThickness / 0.75, 0.0, 1.0), 1.8);
+					float foam = smoothstep(0.28, 0.72, shoreMask * (0.65 + foamPattern * 0.75 + edgeWave * 0.25));
+					foam *= clamp(float(SHORE_FOAM_INTENSITY), 0.0, 2.0) * (1.0 - smoothstep(32.0, 72.0, length(feetPlayerPos)));
+					vec3 foamColor = (Indirect_lighting + Direct_lighting * 1.15) * vec3(0.92, 0.96, 1.0);
+					FinalColor = mix(FinalColor, foamColor, clamp(foam * 0.78, 0.0, 0.85));
+					gl_FragData[0].a = max(gl_FragData[0].a, foam * 0.72);
+				}
+			}
+		}
+	#endif
 
 	#if defined BorderFog && defined OVERWORLD_SHADER
 	

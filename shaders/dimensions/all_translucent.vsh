@@ -6,6 +6,7 @@
 
 uniform float frameTimeCounter;
 uniform float rainStrength;
+uniform float thunderStrength;
 #include "/lib/waving.glsl"
 #include "/lib/Shadow_Params.glsl"
 

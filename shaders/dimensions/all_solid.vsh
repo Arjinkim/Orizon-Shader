@@ -73,6 +73,7 @@ uniform float viewWidth;
 uniform int hideGUI;
 uniform float screenBrightness;
 uniform float rainStrength;
+uniform float thunderStrength;
 uniform float wetness;
 uniform int isEyeInWater;
 

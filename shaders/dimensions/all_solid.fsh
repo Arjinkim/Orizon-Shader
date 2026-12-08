@@ -5,6 +5,7 @@
 #include "/lib/entities.glsl"
 #include "/lib/items.glsl"
 #include "/lib/ore_materials.glsl"
+#include "/lib/rain_ripples.glsl"
 
 flat varying int NameTags;
 
@@ -488,9 +489,14 @@ void main() {
 
 		#if defined Puddles && defined WORLD
 			if (Puddle_shape > 0.05 && rainStrength > 0.05) {
-				vec2 ripUV = worldpos.xz * 1.6 + vec2(frameTimeCounter * 0.45, frameTimeCounter * 0.38);
-				vec2 ripWave = (texture2D(noisetex, ripUV).rg - 0.5) * 0.12 * rainStrength * Puddle_shape;
-				normal = normalize(normal + vec3(ripWave.x, 0.0, ripWave.y));
+				#ifdef RAIN_RIPPLES
+					vec2 ripWave = getRainRippleNormal(worldpos.xz, frameTimeCounter, rainStrength, length(worldpos - cameraPosition)) * 0.22 * Puddle_shape;
+					normal = normalize(normal + vec3(ripWave.x, 0.0, ripWave.y));
+				#else
+					vec2 ripUV = worldpos.xz * 1.6 + vec2(frameTimeCounter * 0.45, frameTimeCounter * 0.38);
+					vec2 ripWave = (texture2D(noisetex, ripUV).rg - 0.5) * 0.12 * rainStrength * Puddle_shape;
+					normal = normalize(normal + vec3(ripWave.x, 0.0, ripWave.y));
+				#endif
 			}
 		#endif
 	#endif
