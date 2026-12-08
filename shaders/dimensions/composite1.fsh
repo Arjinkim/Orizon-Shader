@@ -936,7 +936,8 @@ void main() {
 				vec3 biomeIndirect = AmbientLightColor;
 				float inBiome = BiomeVLFogColors(biomeDirect, biomeIndirect);
 
-				float maxDistance = inBiome * min(max(1.0 -  length(feetPlayerPos)/(32*8),0.0)*2.0,1.0);
+				float biomeAltFade = 1.0 - smoothstep(float(SEA_LEVEL) + 32.0, float(SEA_LEVEL) + 85.0, cameraPosition.y);
+				float maxDistance = inBiome * biomeAltFade * min(max(1.0 -  length(feetPlayerPos)/(32*8),0.0)*2.0,1.0);
 				DirectLightColor = mix(DirectLightColor, biomeDirect, maxDistance);
 			#endif
 

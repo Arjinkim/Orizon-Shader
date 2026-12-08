@@ -20,6 +20,7 @@ uniform int hideGUI;
 uniform float isSwamps;
 uniform float isJungles;
 uniform float isDarkForests;
+uniform float eyeAltitude;
 #endif
 
 #include "/lib/color_transforms.glsl"
@@ -140,7 +141,10 @@ vec3 applyColorGradePreset(vec3 color) {
 #if defined ORIZON_BIOME_ATMOSPHERE && defined OVERWORLD_SHADER
 vec3 applyOrizonBiomeMood(vec3 color) {
 	float l = luma(color);
-	float s = float(BIOME_MOOD_STRENGTH);
+	// Fade out ground-level biome color mood cleanly when flying high above the biome
+	float altitudeFade = 1.0 - smoothstep(float(SEA_LEVEL) + 32.0, float(SEA_LEVEL) + 85.0, eyeAltitude);
+	float s = float(BIOME_MOOD_STRENGTH) * altitudeFade;
+	if (s <= 0.001) return color;
 	vec3 tint = vec3(1.0);
 	float satMod = 1.0;
 	float contrastMod = 0.0;

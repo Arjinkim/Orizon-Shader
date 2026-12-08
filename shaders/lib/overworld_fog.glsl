@@ -240,7 +240,8 @@ vec4 GetVolumetricFog(
 			#endif
 
 		#ifdef PER_BIOME_ENVIRONMENT
-			float maxDistance = inBiome * min(max(1.0 -  length(d*dVWorld.xz)/(32*8),0.0)*2.0,1.0);
+			float biomeAltFade = 1.0 - smoothstep(float(SEA_LEVEL) + 32.0, float(SEA_LEVEL) + 85.0, cameraPosition.y);
+			float maxDistance = inBiome * biomeAltFade * min(max(1.0 -  length(d*dVWorld.xz)/(32*8),0.0)*2.0,1.0);
 			float densityVol = cloudVol(progressW, maxDistance) * inACave;
 		#else
 			float densityVol = cloudVol(progressW, 0.0) * inACave;
