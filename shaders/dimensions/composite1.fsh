@@ -980,7 +980,7 @@ void main() {
 					Background += renderAuroraBorealis(feetPlayerPos_normalized, frameTimeCounter, rainStrength) * nightVisibility;
 				#endif
 				#ifdef SHOOTING_STARS
-					Background += renderShootingStars(orbitstar, frameTimeCounter) * nightVisibility * (1.0 - rainStrength);
+					Background += renderShootingStars(feetPlayerPos_normalized, frameTimeCounter) * nightVisibility * (1.0 - rainStrength);
 				#endif
 				#ifdef DYNAMIC_RAINBOWS
 					Background += renderDynamicRainbow(feetPlayerPos_normalized, WsunVec, rainStrength, frameTimeCounter);
