@@ -184,67 +184,60 @@ vec3 renderMilkyWay(vec3 orbitDir) {
     return nebulaColor * finalBrightness;
 }
 
-// Photorealistic flowing Northern Lights (Aurora Borealis) with vertical luminous emerald & violet curtains
+// Photorealistic flowing Northern Lights (Aurora Borealis) with 3D vertical emerald & violet curtains
+// Uses pure Cartesian altitude-plane projection (zero polar singularity / zero zenith pinwheel)
 vec3 renderAuroraBorealis(vec3 viewDir, float time, float rain) {
-    if (viewDir.y <= 0.008) return vec3(0.0);
+    if (viewDir.y <= 0.01) return vec3(0.0);
 
-    // Visible right above the horizon & buildings, softly fading at extreme zenith
-    float horizonFade = smoothstep(0.008, 0.14, viewDir.y);
-    float zenithFade = 1.0 - smoothstep(0.78, 0.99, viewDir.y) * 0.45;
-    float weatherFade = clamp(1.0 - rain * 1.25, 0.0, 1.0);
+    // Visible softly above the horizon, naturally fading before straight overhead (zenith)
+    float horizonFade = smoothstep(0.01, 0.14, viewDir.y);
+    float zenithFade  = 1.0 - smoothstep(0.58, 0.94, viewDir.y);
+    float weatherFade = clamp(1.0 - rain * 1.35, 0.0, 1.0);
+    if (zenithFade <= 0.001 || weatherFade <= 0.001) return vec3(0.0);
 
-    float auroraTime = time * 0.14;
+    float auroraTime = time * 0.11;
     vec3 auroraAccum = vec3(0.0);
 
-    // Classic Nordic aurora palette: luminous emerald-teal base fading into ethereal violet-purple rays
-    const vec3 cEmerald = vec3(0.05, 1.08, 0.56);
-    const vec3 cTeal    = vec3(0.06, 0.88, 0.78);
-    const vec3 cViolet  = vec3(0.46, 0.20, 0.96);
+    // Classic Nordic aurora palette: luminous emerald base fading into soft lavender-violet upper rays
+    const vec3 cEmerald = vec3(0.05, 0.96, 0.52);
+    const vec3 cTeal    = vec3(0.05, 0.78, 0.72);
+    const vec3 cViolet  = vec3(0.44, 0.18, 0.88);
 
-    // Panoramic azimuthal angle so vertical pillars/curtains drape naturally across the sky
-    float azim = atan(viewDir.x, -viewDir.z);
-    // Broad northern/panoramic sweep (strongest in northern 240 deg, gentle wrap-around)
-    float skyArcMask = mix(0.35, 1.0, smoothstep(-0.75, 0.25, -viewDir.z));
+    // Drape primarily across the northern/panoramic sky while keeping plenty of dark starry sky visible
+    float skyArcMask = mix(0.20, 1.0, smoothstep(-0.55, 0.35, -viewDir.z));
 
-    // Raymarch 8 vertical altitude slices to create true tall vertical curtain pillars (like real aurora)
+    // Raymarch 8 vertical altitude slices in pure Cartesian space -> natural 3D vertical curtains & pillars
     for (int i = 0; i < 8; i++) {
-        float h = float(i) / 7.0; // 0 = bright lower curtain edge, 1 = tall upper rays
-        float planeAlt = 0.26 + h * 0.95;
-        vec2 p = viewDir.xz * (planeAlt / max(viewDir.y + 0.08, 0.08));
+        float h = float(i) / 7.0; // 0 = bright lower curtain edge, 1 = soft fading upper rays
+        float planeAlt = 0.55 + h * 1.10;
+        vec2 p = viewDir.xz * (planeAlt / max(viewDir.y + 0.14, 0.14));
 
-        // Flowing multi-ribbon curtain field (creates organic glowing waves & folds)
-        float warp1 = auroraNoise(p * 0.55 + vec2(auroraTime * 0.35, -auroraTime * 0.22));
-        float warp2 = auroraNoise(p * 1.15 - vec2(auroraTime * 0.25, auroraTime * 0.30));
-        vec2 warpedP = p + vec2(warp1 - 0.5, warp2 - 0.5) * 1.15;
+        // Gentle horizontal wind warp
+        float w1 = auroraNoise(p * 0.42 + vec2(auroraTime * 0.28, -auroraTime * 0.16));
+        float w2 = auroraNoise(p * 0.90 - vec2(auroraTime * 0.18, auroraTime * 0.24));
+        vec2 wp = p + vec2(w1 - 0.5, w2 - 0.5) * 1.25;
 
-        // Primary undulating emerald-violet curtain ribbons
-        float wave1 = sin(warpedP.x * 1.35 + sin(warpedP.y * 0.95 + auroraTime * 0.8) * 1.1 + auroraTime * 0.6);
-        float ribbon1 = exp(-pow(abs(wave1) * 2.4, 2.0));
+        // Distinct, localized glowing aurora ribbons (leaves deep dark starry sky between curtains)
+        float bandWave1 = sin(wp.x * 0.95 + sin(wp.y * 0.72 + auroraTime * 0.55) * 1.15 + auroraTime * 0.40);
+        float ribbon1 = exp(-pow(abs(bandWave1) * 3.4, 2.0));
 
-        // Secondary overlapping curtain layer for depth & layered pillars
-        float wave2 = sin(warpedP.y * 1.10 - cos(warpedP.x * 0.85 - auroraTime * 0.55) * 1.2 - auroraTime * 0.45);
-        float ribbon2 = exp(-pow(abs(wave2) * 2.6, 2.0)) * 0.75;
+        float bandWave2 = sin(wp.y * 0.85 - cos(wp.x * 0.70 - auroraTime * 0.45) * 1.05 - auroraTime * 0.32);
+        float ribbon2 = exp(-pow(abs(bandWave2) * 3.8, 2.0)) * 0.65;
 
-        // Vertical luminous streaks / pillars aligned along magnetic field lines
-        float streakPhase = azim * 14.0 + warp1 * 4.5 + auroraTime * 0.9;
-        float pillars = 0.35 + 0.65 * pow(0.5 + 0.5 * sin(streakPhase), 2.2);
-        float subPillars = 0.55 + 0.45 * pow(0.5 + 0.5 * sin(azim * 27.0 - warp2 * 5.0 - auroraTime * 1.2), 1.8);
+        // Break ribbons into organic glowing patches & vertical shimmer folds (pure 2D Cartesian, no atan!)
+        float pocketMask = smoothstep(0.32, 0.76, auroraNoise(wp * 0.52 + vec2(3.1, -1.7 + auroraTime * 0.15)));
+        float foldShimmer = 0.45 + 0.55 * auroraNoise(wp * 2.10 + vec2(auroraTime * 0.55, -auroraTime * 0.35));
 
-        // Soft glowing cloud-like emerald pockets at the lower base + tall vertical rays rising up
-        float baseGlow = exp(-h * 2.8) * 1.45;
-        float upperRays = (1.0 - h * 0.55) * pillars * subPillars;
-        float sliceDensity = (ribbon1 + ribbon2) * (baseGlow * (0.55 + 0.45 * pillars) + upperRays * 0.85);
+        // Vertical intensity profile: luminous emerald base, ethereal fading upper curtain
+        float verticalProfile = exp(-h * 2.15) * 1.25 + (1.0 - h) * 0.45;
+        float sliceDensity = (ribbon1 + ribbon2) * pocketMask * foldShimmer * verticalProfile;
 
-        // Altitude color gradient: vivid emerald base -> teal -> soft lavender-violet upper pillars
-        vec3 sliceCol = mix(cEmerald, cTeal, smoothstep(0.08, 0.42, h));
-        sliceCol = mix(sliceCol, cViolet, smoothstep(0.38, 0.88, h));
+        // Altitude color transition: emerald green base -> teal -> soft violet upper veil
+        vec3 sliceCol = mix(cEmerald, cTeal, smoothstep(0.10, 0.45, h));
+        sliceCol = mix(sliceCol, cViolet, smoothstep(0.40, 0.88, h));
 
-        auroraAccum += sliceCol * sliceDensity * 0.16;
+        auroraAccum += sliceCol * sliceDensity * 0.085;
     }
-
-    // Subtle soft atmospheric emerald-violet haze wrapping the aurora zone
-    float softHaze = exp(-abs(viewDir.y - 0.18) * 4.5) * (0.5 + 0.5 * auroraNoise(vec2(azim * 2.5 + auroraTime * 0.2, 1.3)));
-    auroraAccum += mix(cEmerald, cViolet, 0.25) * softHaze * 0.14;
 
     return auroraAccum * horizonFade * zenithFade * skyArcMask * weatherFade * float(AURORA_BRIGHTNESS);
 }
