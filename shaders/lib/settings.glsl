@@ -767,7 +767,7 @@ const vec3 aerochrome_color = mix(vec3(1.0, 0.0, 0.0), vec3(0.715, 0.303, 0.631)
 #endif
 
 // #define DH_SHADOWPROJECTIONTWEAK
-// #define DH_OVERDRAW_PREVENTION
+#define DH_OVERDRAW_PREVENTION
 #define OVERDRAW_MAX_DISTANCE 0 // [0 32 48 64 80 96 112 128 144 160 176 192 208 224 240 256]
 
 #define DH_AMBIENT_OCCLUSION

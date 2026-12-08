@@ -292,6 +292,10 @@ vec3 applyBump(mat3 tbnMatrix, vec3 bump, float puddle_values){
 /* RENDERTARGETS:2,7 */
 void main() {
 if (gl_FragCoord.x * texelSize.x < 1.0  && gl_FragCoord.y * texelSize.y < 1.0 )	{
+    if (texture2D(depthtex0, gl_FragCoord.xy * texelSize).x < 1.0) {
+        discard;
+        return;
+    }
    
     bool iswater = isWater > 0;
    

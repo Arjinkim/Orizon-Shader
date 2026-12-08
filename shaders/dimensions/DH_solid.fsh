@@ -45,8 +45,8 @@ float encodeVec2(float x,float y){
     return encodeVec2(vec2(x,y));
 }
 
-// uniform sampler2D depthtex0;
-// uniform vec2 texelSize;
+uniform sampler2D depthtex0;
+uniform vec2 texelSize;
 
 
 #define diagonal3(m) vec3((m)[0].x, (m)[1].y, m[2].z)
@@ -155,6 +155,10 @@ vec4 applyNoise(in vec4 fragColor, const in vec3 viewPos, const in float viewDis
 
 /* RENDERTARGETS:1,7,8 */
 void main() {
+    if (texture2D(depthtex0, gl_FragCoord.xy * texelSize).x < 1.0) {
+        discard;
+        return;
+    }
     
     #ifdef DH_OVERDRAW_PREVENTION
     	#if OVERDRAW_MAX_DISTANCE == 0
