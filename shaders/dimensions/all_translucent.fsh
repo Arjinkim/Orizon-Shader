@@ -681,7 +681,7 @@ if (gl_FragCoord.x * texelSize.x < 1.0  && gl_FragCoord.y * texelSize.y < 1.0 )	
 
 		Direct_lighting = lightColors * endFogPhase(lightPos) * NdotL;
 
-		vec3 AmbientLightColor = vec3(0.3,0.6,1.0) * 0.5;
+		vec3 AmbientLightColor = vec3(0.45, 0.22, 0.82) * 0.52;
 			
 		Indirect_lighting = AmbientLightColor + 0.7 * AmbientLightColor * dot(worldSpaceNormal, normalize(feetPlayerPos));
 	#endif

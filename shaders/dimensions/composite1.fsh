@@ -168,6 +168,7 @@ vec3 toScreenSpace(vec3 p) {
 #include "/lib/rainbow.glsl"
 #include "/lib/nether_embers.glsl"
 #include "/lib/end_nebula.glsl"
+#include "/lib/end_sparks.glsl"
 #include "/lib/biome_particles.glsl"
 
 #ifdef OVERWORLD_SHADER
@@ -1203,7 +1204,7 @@ void main() {
 		#endif
 		
 		#ifdef END_SHADER
-			Indirect_lighting = vec3(0.3,0.6,1.0) * 0.5;
+			Indirect_lighting = vec3(0.45, 0.22, 0.82) * 0.52;
 			
 			Indirect_lighting = Indirect_lighting + 0.7*mix(-Indirect_lighting, Indirect_lighting * dot(slopednormal, feetPlayerPos_normalized), clamp(pow(1.0-pow(1.0-SSAO_SSS.x, 0.5),2.0),0.0,1.0));
 		#endif
@@ -1404,6 +1405,10 @@ void main() {
 
 	#if defined NETHER_EMBERS && defined NETHER_SHADER
 		gl_FragData[0].rgb += renderNetherEmbers(feetPlayerPos_normalized, length(feetPlayerPos), cameraPosition, frameTimeCounter, swappedDepth);
+	#endif
+
+	#if defined END_COSMIC_SPARKS && defined END_SHADER
+		gl_FragData[0].rgb += renderEndCosmicSparks(feetPlayerPos_normalized, length(feetPlayerPos), cameraPosition, frameTimeCounter, swappedDepth);
 	#endif
 
 	////// DEBUG VIEW STUFF

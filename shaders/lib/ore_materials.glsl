@@ -22,9 +22,9 @@ void computeAutoOrePBR(
     inout vec3 normal,
     mat3 tbnMatrix
 ) {
-    // STRICT GUARD: ONLY execute for confirmed Ore & Amethyst block IDs!
+    // STRICT GUARD: ONLY execute for confirmed Ore, Amethyst, and End Mystic block IDs!
     // Never touch normal stone (0), dirt (0), granite (0), diorite (0), foliage, etc.
-    bool isTargetOre = (blockID >= 600 && blockID <= 609) || (blockID >= 101 && blockID <= 103);
+    bool isTargetOre = (blockID >= 600 && blockID <= 611) || (blockID >= 101 && blockID <= 103);
     if (!isTargetOre) return;
 
     // If a LabPBR resource pack already defined specular properties, respect them
@@ -164,6 +164,36 @@ void computeAutoOrePBR(
         emissive = (0.20 + 0.10 * sin(frameTimeCounter * 1.8 + dot(pBlock, vec3(0.8)))) * float(ORE_GLOW_STRENGTH);
         #endif
         isOrePixel = true;
+    }
+    // 610: OBSIDIAN & CRYING OBSIDIAN (volcanic glass mirror specular + glowing purple veins)
+    else if (blockID == 610) {
+        #ifdef END_BLOCK_MYSTIC_GLOW
+        roughness = 0.14;
+        f0 = 0.24;
+        // Crying obsidian glowing purple veins
+        if (sat > 0.30 && albedo.b > 0.25 && albedo.r > 0.15 && albedo.b > albedo.g * 1.45) {
+            roughness = 0.06;
+            f0 = 0.42;
+            emissive = 0.45 + 0.18 * sin(frameTimeCounter * 2.2 + dot(pBlock, vec3(0.9)));
+            isOrePixel = true;
+        }
+        #endif
+    }
+    // 611: CHORUS FLOWER, END PORTAL FRAME, DRAGON EGG, PURPUR PILLAR
+    else if (blockID == 611) {
+        #ifdef END_BLOCK_MYSTIC_GLOW
+        roughness = 0.18;
+        f0 = 0.20;
+        // Bright purple/white chorus petals, dragon egg magenta spots, or green ender eye frame
+        bool isMysticViolet = (albedo.r > 0.22 && albedo.b > 0.25 && sat > 0.16);
+        bool isEnderEye = (albedo.g > 0.25 && albedo.g > albedo.r * 1.25);
+        if (isMysticViolet || isEnderEye) {
+            roughness = 0.08;
+            f0 = 0.38;
+            emissive = 0.28 + 0.12 * sin(frameTimeCounter * 1.9 + dot(pBlock, vec3(0.7)));
+            isOrePixel = true;
+        }
+        #endif
     }
 
     #ifdef ORE_CRYSTAL_FACET_SPARKLE

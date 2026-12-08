@@ -1,4 +1,5 @@
-// Animated Cosmic End Nebula & Gravitational-Lensed Void Black Hole
+// Orizon Signature End Sky: Gargantua Supermassive Black Hole with Relativistic Jets,
+// Giant Planetary Ring, Dimensional Space Rifts, Cosmic Nebula, and Void Abyss Glow
 #ifndef END_NEBULA_GLSL
 #define END_NEBULA_GLSL
 
@@ -48,68 +49,146 @@ float endFbm(vec3 p) {
 vec3 renderEndNebulaAndBlackHole(vec3 viewDir, float time) {
     vec3 dir = normalize(viewDir);
 
-    // 1. Deep Void Cosmic Nebula Band
+    // 1. Deep Cosmic Indigo-Violet Nebula Band
     vec3 rotDir = dir;
-    float ang = time * 0.008;
+    float ang = time * 0.006;
     float ca = cos(ang), sa = sin(ang);
     rotDir.xz = mat2(ca, -sa, sa, ca) * rotDir.xz;
 
-    float band = exp(-abs(rotDir.y * 0.85 + rotDir.x * 0.35) * 3.2);
-    float neb1 = endFbm(rotDir * 3.2 + vec3(0.0, time * 0.015, 0.0));
-    float neb2 = endFbm(rotDir * 6.5 - vec3(time * 0.01, 0.0, time * 0.012));
+    float band = exp(-abs(rotDir.y * 0.78 + rotDir.x * 0.42) * 2.8);
+    float neb1 = endFbm(rotDir * 3.0 + vec3(0.0, time * 0.012, 0.0));
+    float neb2 = endFbm(rotDir * 6.2 - vec3(time * 0.01, 0.0, time * 0.014));
 
-    vec3 nebulaCol = mix(vec3(0.08, 0.02, 0.18), vec3(0.32, 0.10, 0.55), smoothstep(0.32, 0.72, neb1));
-    nebulaCol = mix(nebulaCol, vec3(0.14, 0.42, 0.72), smoothstep(0.45, 0.82, neb2) * 0.65);
-    vec3 sky = nebulaCol * (0.28 + 0.95 * band) * (0.55 + 0.65 * neb1);
+    vec3 nebulaCol = mix(vec3(0.05, 0.01, 0.14), vec3(0.36, 0.08, 0.58), smoothstep(0.30, 0.72, neb1));
+    nebulaCol = mix(nebulaCol, vec3(0.75, 0.22, 0.65), smoothstep(0.55, 0.85, neb2) * 0.55);
+    nebulaCol = mix(nebulaCol, vec3(0.18, 0.45, 0.85), smoothstep(0.60, 0.88, neb1 * neb2 * 1.8) * 0.45);
+    vec3 sky = nebulaCol * (0.25 + 1.05 * band) * (0.50 + 0.75 * neb1);
 
-    // 2. Crisp Deep-Space End Stars
-    vec3 starCell = floor(dir * 260.0);
+    // 2. Void Abyss Up-Glow (mysterious deep-violet radiance rising from below the islands)
+    float abyssMask = smoothstep(0.18, -0.55, dir.y);
+    float abyssWave = 0.75 + 0.25 * endFbm(vec3(dir.xz * 4.5, time * 0.08));
+    vec3 abyssColor = mix(vec3(0.14, 0.03, 0.28), vec3(0.42, 0.08, 0.65), abyssWave);
+    sky += abyssColor * abyssMask * 0.65;
+
+    // 3. Crisp Deep-Space Multi-Tier Starfield
+    vec3 starCell = floor(dir * 270.0);
     float sRnd = endHash31(starCell);
-    if (sRnd > 0.992) {
+    if (sRnd > 0.990) {
         vec3 starCenter = normalize(starCell + 0.5);
-        float dStar = length(dir - starCenter) * 260.0;
-        float twinkle = 0.7 + 0.3 * sin(time * 2.4 + sRnd * 90.0);
+        float dStar = length(dir - starCenter) * 270.0;
+        float twinkle = 0.68 + 0.32 * sin(time * 2.5 + sRnd * 95.0);
         float starGlow = exp(-dStar * dStar * 42.0) * twinkle;
-        vec3 starTint = mix(vec3(0.75, 0.85, 1.0), vec3(0.95, 0.65, 1.0), fract(sRnd * 53.7));
-        sky += starTint * starGlow * 2.2;
+        vec3 starTint = mix(vec3(0.78, 0.86, 1.0), vec3(1.0, 0.68, 0.95), fract(sRnd * 53.7));
+        starTint = mix(starTint, vec3(1.0, 0.85, 0.55), step(0.82, fract(sRnd * 19.1)));
+        sky += starTint * starGlow * 2.4;
     }
 
-    // 3. Gravitational-Lensed Void Black Hole high in the End sky
-    vec3 bhDir = normalize(vec3(0.28, 0.74, -0.60));
+    // 4. Giant Planetary Ring sweeping diagonally across the End sky
+    #ifdef END_PLANETARY_RING
+        vec3 ringNormal = normalize(vec3(-0.32, 0.86, 0.39));
+        float planeDist = dot(dir, ringNormal);
+        float ringEnvelope = exp(-pow(planeDist / 0.068, 2.0));
+        if (ringEnvelope > 0.01) {
+            float ringCoord = planeDist * 45.0;
+            float azim = atan(dir.z, dir.x);
+            float ringBands = 0.55 + 0.45 * sin(ringCoord * 3.8 + endNoise3D(dir * 12.0) * 1.4);
+            // Cassini-style dark gap in the middle of the ring
+            float cassiniGap = 1.0 - 0.82 * exp(-pow((planeDist - 0.012) / 0.0085, 2.0));
+            float dustShimmer = 0.75 + 0.25 * endFbm(vec3(azim * 5.0 + time * 0.03, ringCoord * 0.4, 1.5));
+            float horizonFade = smoothstep(-0.15, 0.25, dir.y);
+            vec3 ringCol = mix(vec3(0.45, 0.25, 0.72), vec3(0.95, 0.72, 0.55), ringBands);
+            sky += ringCol * ringEnvelope * ringBands * cassiniGap * dustShimmer * horizonFade * 0.65;
+        }
+    #endif
+
+    // 5. Dimensional Space Rifts (fractured glowing violet-cyan cracks in space-time)
+    #ifdef END_SPACE_RIFTS
+        if (dir.y > 0.02) {
+            vec2 riftUV = dir.xz / (dir.y + 0.35);
+            float warp = endFbm(vec3(riftUV * 2.2, time * 0.05)) * 0.85;
+            float crackField = abs(sin(riftUV.x * 2.4 + riftUV.y * 1.6 + warp * 4.5));
+            float riftMask = smoothstep(0.05, 0.35, dir.y) * (1.0 - smoothstep(0.75, 0.98, dir.y));
+            float riftCore = exp(-crackField * 38.0);
+            float riftHalo = exp(-crackField * 9.0) * 0.30;
+            float riftPulse = 0.65 + 0.35 * sin(time * 1.4 + warp * 6.0);
+            // Keep rifts localized to specific sky pockets rather than covering the whole dome
+            float pocket = smoothstep(0.56, 0.78, endFbm(vec3(riftUV * 0.95 + vec2(4.2, -2.8), 0.5)));
+            vec3 riftCol = mix(vec3(0.48, 0.12, 1.15), vec3(0.35, 0.92, 1.25), riftCore);
+            sky += riftCol * (riftCore * 1.4 + riftHalo) * riftMask * pocket * riftPulse;
+        }
+    #endif
+
+    // 6. Gargantua Supermassive Black Hole + Gravitational Lensing + Relativistic Jets
+    vec3 bhDir = normalize(vec3(0.24, 0.64, -0.73));
     vec3 bhRight = normalize(cross(vec3(0.0, 1.0, 0.0), bhDir));
     vec3 bhUp = normalize(cross(bhDir, bhRight));
 
     float cosTheta = dot(dir, bhDir);
-    if (cosTheta > 0.75) {
+    if (cosTheta > 0.55) {
         vec2 localPos = vec2(dot(dir, bhRight), dot(dir, bhUp));
         float r = length(localPos);
 
-        const float horizonRadius = 0.072;
+        const float horizonRadius = 0.115;
 
-        // Tilted rotating accretion disk
-        vec2 diskCoord = vec2(localPos.x * 0.92 + localPos.y * 0.38, -localPos.x * 0.38 + localPos.y * 0.92);
-        vec2 squashed = vec2(diskCoord.x, diskCoord.y * 3.8);
+        // Tilted coordinate frame for the accretion disk & polar jets
+        const float tiltCos = 0.9135; // ~24 deg tilt
+        const float tiltSin = 0.4067;
+        vec2 diskCoord = vec2(
+            localPos.x * tiltCos + localPos.y * tiltSin,
+           -localPos.x * tiltSin + localPos.y * tiltCos
+        );
+
+        // Relativistic Polar Jets (collimated plasma beams shooting from north & south poles)
+        float jetAxisDist = abs(diskCoord.x);
+        float jetAlong = abs(diskCoord.y);
+        float jetWidth = 0.012 + jetAlong * 0.075;
+        float jetBeam = exp(-pow(jetAxisDist / jetWidth, 2.0))
+                      * smoothstep(horizonRadius * 0.85, horizonRadius * 1.35, jetAlong)
+                      * exp(-jetAlong * 3.8);
+        float jetFlow = 0.7 + 0.3 * endFbm(vec3(diskCoord.x * 24.0, jetAlong * 18.0 - time * 1.6, 2.0));
+        vec3 jetColor = mix(vec3(0.45, 0.18, 1.10), vec3(0.65, 0.88, 1.45), exp(-jetAxisDist * 45.0));
+        vec3 relativisticJets = jetColor * jetBeam * jetFlow * 1.65;
+
+        // Primary Equatorial Accretion Disk (flattened perspective ring)
+        vec2 squashed = vec2(diskCoord.x, diskCoord.y * 4.4);
         float diskR = length(squashed);
         float diskAngle = atan(squashed.y, squashed.x);
 
-        float swirlNoise = endFbm(vec3(cos(diskAngle * 2.0 + time * 0.45), sin(diskAngle * 2.0 + time * 0.45), diskR * 16.0));
-        float diskBand = smoothstep(horizonRadius * 0.95, horizonRadius * 1.45, diskR)
-                       * exp(-max(diskR - horizonRadius * 1.35, 0.0) * 14.0);
-        float doppler = 0.75 + 0.45 * clamp(diskCoord.x / max(diskR, 0.001), -1.0, 1.0);
-        vec3 diskColor = mix(vec3(0.45, 0.12, 0.85), vec3(0.55, 0.82, 1.35), swirlNoise * doppler);
-        vec3 accretion = diskColor * diskBand * (0.65 + 0.75 * swirlNoise) * 2.8;
+        float swirl1 = endFbm(vec3(cos(diskAngle * 2.0 + time * 0.55), sin(diskAngle * 2.0 + time * 0.55), diskR * 15.0));
+        float swirl2 = endFbm(vec3(cos(diskAngle * 4.0 - time * 0.85), sin(diskAngle * 4.0 - time * 0.85), diskR * 24.0));
+        float diskBand = smoothstep(horizonRadius * 0.92, horizonRadius * 1.32, diskR)
+                       * exp(-max(diskR - horizonRadius * 1.28, 0.0) * 9.5);
 
-        // Sharp photon ring around event horizon
-        float photonRing = exp(-pow((r - horizonRadius * 1.06) / 0.0075, 2.0)) * 2.4;
-        float outerHalo = exp(-pow(max(r - horizonRadius, 0.0) / 0.065, 2.0)) * 0.48;
-        vec3 ringColor = vec3(0.68, 0.45, 1.25) * photonRing + vec3(0.28, 0.16, 0.65) * outerHalo;
+        // Relativistic Doppler Beaming: approaching side (left/right) blazes gold-white, receding shifts violet-crimson
+        float doppler = clamp(diskCoord.x / max(diskR, 0.001), -1.0, 1.0);
+        float beaming = 0.65 + 0.65 * (doppler * 0.5 + 0.5);
+        vec3 recedingCol = vec3(0.88, 0.16, 0.58);
+        vec3 approachingCol = vec3(1.35, 0.92, 0.48);
+        vec3 diskBaseCol = mix(recedingCol, approachingCol, doppler * 0.5 + 0.5);
+        diskBaseCol = mix(diskBaseCol, vec3(0.95, 0.92, 1.25), smoothstep(0.62, 0.92, swirl1 * swirl2 * 1.9));
+        vec3 accretion = diskBaseCol * diskBand * (0.55 + 0.95 * swirl1) * beaming * 3.4;
 
-        // Event horizon blackness occludes background behind the black hole, while front disk passes in front
-        float horizonMask = smoothstep(horizonRadius * 0.92, horizonRadius * 1.04, r);
-        float frontDisk = smoothstep(-0.015, 0.015, -diskCoord.y);
+        // Gravitational Lensing Einstein Arcs (rear disk light bent OVER and UNDER the event horizon!)
+        float lensR = length(vec2(diskCoord.x, diskCoord.y * 1.04));
+        float lensArc = exp(-pow((lensR - horizonRadius * 1.14) / 0.022, 2.0))
+                      * smoothstep(0.02, 0.25, abs(diskCoord.y) / max(lensR, 0.001));
+        float lensSwirl = 0.65 + 0.55 * endFbm(vec3(diskCoord.x * 12.0 + time * 0.4, diskCoord.y * 12.0, 3.0));
+        vec3 lensedDisk = mix(vec3(1.15, 0.58, 0.28), vec3(0.92, 0.65, 1.35), 0.35 + 0.35 * sin(diskCoord.x * 8.0))
+                        * lensArc * lensSwirl * beaming * 2.2;
+
+        // Razor-sharp Photon Ring + Soft Cosmic Corona around the Shadow
+        float photonRing = exp(-pow((r - horizonRadius * 1.03) / 0.0065, 2.0)) * 3.2;
+        float outerHalo = exp(-pow(max(r - horizonRadius, 0.0) / 0.095, 2.0)) * 0.58;
+        vec3 ringColor = vec3(1.15, 0.78, 1.35) * photonRing + vec3(0.38, 0.14, 0.78) * outerHalo;
+
+        // Pure black Event Horizon occludes background + rear disk, while front equatorial disk crosses in front
+        float horizonMask = smoothstep(horizonRadius * 0.93, horizonRadius * 1.03, r);
+        float frontDisk = smoothstep(-0.018, 0.018, -diskCoord.y);
 
         sky *= horizonMask;
+        sky += relativisticJets * horizonMask;
         sky += ringColor;
+        sky += lensedDisk * horizonMask;
         sky += accretion * mix(horizonMask, 1.0, frontDisk);
     }
 
