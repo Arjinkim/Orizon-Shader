@@ -1,14 +1,31 @@
 #define ffstep(x,y) clamp((y - x) * 1e35,0.0,1.0)
 
-vec3 drawSun(float cosY, float sunInt,vec3 nsunlight,vec3 inColor){
+vec3 drawSun(float cosY, float sunInt,vec3 nsunlight,vec3 inColor, int dayNum){
 	float sunDisc = pow(smoothstep(cos(0.0093084168595*2.4),cos(0.0093084168595*1.5),cosY),3.)*0.62;
 	// Keep tight, natural solar corona & atmospheric glare outside the 1/0.000882 solid-angle divisor
 	float corona = pow(clamp(cosY, 0.0, 1.0), 256.0) * 1.2;
 	float wideGlow = pow(clamp(cosY, 0.0, 1.0), 24.0) * 0.12;
+
+	#if CELESTIAL_EVENT_MODE == 1 || CELESTIAL_EVENT_MODE == 3
+		#if CELESTIAL_EVENT_MODE == 3
+			float eclipseActive = 1.0;
+		#else
+			float eclipseActive = (mod(float(dayNum), 8.0) > 3.5 && mod(float(dayNum), 8.0) < 4.5) ? 1.0 : 0.0;
+		#endif
+		if (eclipseActive > 0.5) {
+			// Dark lunar silhouette occulting the sun disc + blazing golden diamond-ring corona
+			float occult = smoothstep(cos(0.0093084168595*2.15), cos(0.0093084168595*1.65), cosY);
+			float ring = exp(-pow((acos(clamp(cosY, -1.0, 1.0)) - 0.0175) / 0.0032, 2.0));
+			float eclipseCorona = pow(clamp(cosY, 0.0, 1.0), 180.0) * 2.2;
+			vec3 ringCol = vec3(1.4, 0.72, 0.22) * (ring * 18.0 + eclipseCorona);
+			return inColor * (1.0 - occult * 0.96) + nsunlight * (ringCol + wideGlow * 0.45);
+		}
+	#endif
+
 	return inColor + (nsunlight / 0.0008821203) * sunDisc + nsunlight * (corona + wideGlow);
 }
 
-vec3 drawMoon(vec3 PlayerPos, vec3 WorldSunVec, vec3 Color, inout vec3 occludeStars){
+vec3 drawMoon(vec3 PlayerPos, vec3 WorldSunVec, vec3 Color, inout vec3 occludeStars, int dayNum){
 	float lunarDist = dot(WorldSunVec + PlayerPos, PlayerPos);
 	float Shape = clamp((exp(1.0 + -1000.0 * lunarDist) - 1.5), 0.0, 25.0);
 	occludeStars *= max(1.0 - Shape * 6.0, 0.0);
@@ -42,6 +59,22 @@ vec3 drawMoon(vec3 PlayerPos, vec3 WorldSunVec, vec3 Color, inout vec3 occludeSt
 	float outerAura   = exp(-abs(lunarDist) * 7.5)   * 0.009;
 
 	vec3 moonGlowColor = mix(Color, vec3(0.72, 0.86, 1.08), 0.65);
+
+	#if CELESTIAL_EVENT_MODE == 1 || CELESTIAL_EVENT_MODE == 2
+		#if CELESTIAL_EVENT_MODE == 2
+			float bloodMoonActive = 1.0;
+		#else
+			float bloodMoonActive = (mod(float(dayNum), 8.0) < 0.5) ? 1.0 : 0.0;
+		#endif
+		if (bloodMoonActive > 0.5) {
+			Color = mix(Color, Color * vec3(2.4, 0.22, 0.14) + vec3(0.45, 0.04, 0.02), 0.92);
+			moonGlowColor = vec3(1.65, 0.18, 0.10);
+			innerCorona *= 2.4;
+			midHalo *= 2.8;
+			outerAura *= 3.2;
+		}
+	#endif
+
 	vec3 lunarHalo = moonGlowColor * (innerCorona + midHalo + outerAura);
 
 	float moonPhaseLighting = pow(clamp(dot(sunNormal, LightDir) / 5.0, 0.0, 1.5), 5.0);

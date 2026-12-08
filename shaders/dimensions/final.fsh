@@ -15,12 +15,15 @@ uniform float aspectRatio;
 
 uniform int hideGUI;
 uniform float rainStrength;
+uniform float sunElevation;
+uniform float isDesertBiome;
 uniform ivec2 eyeBrightnessSmooth;
 
 #include "/lib/color_transforms.glsl"
 #include "/lib/color_dither.glsl"
 #include "/lib/res_params.glsl"
 #include "/lib/raindrops.glsl"
+#include "/lib/heat_haze.glsl"
 
 
 float interleaved_gradientNoise(){
@@ -101,6 +104,17 @@ void main() {
     vec3 COLOR = texture2D(colortex7,texcoord).rgb;
   #endif
 
+  #if defined HEAT_HAZE
+    #ifdef NETHER_SHADER
+      COLOR = applyHeatHaze(colortex7, texcoord, COLOR, frameTimeCounter, depth, 0.72);
+    #elif defined OVERWORLD_SHADER
+      if (isDesertBiome > 0.05 && sunElevation > 0.08 && rainStrength < 0.25 && isEyeInWater == 0) {
+        float desertHeat = isDesertBiome * smoothstep(0.08, 0.35, sunElevation) * (1.0 - rainStrength * 4.0);
+        COLOR = applyHeatHaze(colortex7, texcoord, COLOR, frameTimeCounter, depth, desertHeat * 0.65);
+      }
+    #endif
+  #endif
+
   #if defined SCREEN_RAINDROPS && defined OVERWORLD_SHADER
     if (rainStrength > 0.02 && isEyeInWater == 0) {
       float outdoors = smoothstep(140.0, 225.0, float(eyeBrightnessSmooth.y));
@@ -112,6 +126,18 @@ void main() {
   #if defined LOW_HEALTH_EFFECT || defined DAMAGE_TAKEN_EFFECT || defined WATER_ON_CAMERA_EFFECT  
     // for making the fun, more fun
     applyGameplayEffects(COLOR, texcoord, noise);
+  #endif
+
+  #ifdef PHOTO_MODE_VIGNETTE
+    vec2 vigUV = texcoord * 2.0 - 1.0;
+    float vigDist = dot(vigUV, vigUV);
+    COLOR *= clamp(1.0 - vigDist * 0.16 * float(VIGNETTE_STRENGTH), 0.35, 1.0);
+  #endif
+
+  #ifdef CINEMA_LETTERBOX
+    if (texcoord.y < 0.11 || texcoord.y > 0.89) {
+      COLOR = vec3(0.0);
+    }
   #endif
   
   #ifdef CAMERA_GRIDLINES

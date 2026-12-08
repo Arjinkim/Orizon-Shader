@@ -20,25 +20,41 @@ vec3 GetHandLight(const in int itemId, const in vec3 playerPos, const in vec3 no
         }
     #endif
 
-    // Distinct specialized spectral colors for held items
-    if (itemId == 1022 || itemId == 1023) {
-        // Soul Lantern / Soul Torch: Spectral Ice Cyan
-        lightColor = vec3(0.12, 0.72, 1.05);
-    } else if (itemId == 1018) {
-        // Redstone Torch: Vivid Crimson Red
-        lightColor = vec3(1.05, 0.08, 0.04);
-        lightRange = min(lightRange, 8.0);
-    } else if (itemId == 1020) {
-        // Sea Lantern: Crystal Pale Aqua
-        lightColor = vec3(0.35, 0.95, 0.90);
-    } else if (itemId == 1016) {
-        // Lava Bucket: Molten Volcanic Amber
-        lightColor = vec3(1.10, 0.40, 0.05);
-    } else if (itemId == 1010) {
-        // Glow Berries: Bioluminescent Golden-Yellow
-        lightColor = vec3(1.00, 0.75, 0.20);
-        lightRange = min(lightRange, 9.0);
-    }
+    #ifdef COLORED_HANDHELD_LIGHT
+        // Distinct specialized spectral colors for held items
+        if (itemId == 1022 || itemId == 1023) {
+            // Soul Lantern / Soul Torch / Soul Campfire: Spectral Ice Cyan
+            lightColor = vec3(0.10, 0.78, 1.15);
+        } else if (itemId == 1018) {
+            // Redstone Torch: Vivid Crimson Red
+            lightColor = vec3(1.15, 0.09, 0.05);
+            lightRange = min(lightRange, 8.5);
+        } else if (itemId == 1020) {
+            // Sea Lantern / Conduit / Glow Ink: Crystal Pale Aqua
+            lightColor = vec3(0.28, 0.96, 0.92);
+        } else if (itemId == 1016 || itemId == 1017) {
+            // Lava Bucket / Magma Block: Molten Volcanic Amber
+            lightColor = vec3(1.15, 0.36, 0.05);
+        } else if (itemId == 1001 || itemId == 1002 || itemId == 1003 || itemId == 1008) {
+            // Amethyst Clusters & Pearlescent Froglight: Mystic Violet-Magenta
+            lightColor = vec3(0.85, 0.32, 1.10);
+            lightRange = min(lightRange, 9.5);
+        } else if (itemId == 1009 || itemId == 1011) {
+            // Verdant Froglight / Glow Lichen: Soft Emerald Mint
+            lightColor = vec3(0.32, 1.00, 0.55);
+            lightRange = min(lightRange, 9.5);
+        } else if (itemId == 1004 || itemId == 1006) {
+            // Beacon / End Rod: Pure Celestial White-Blue
+            lightColor = vec3(0.88, 0.96, 1.12);
+        } else if (itemId == 1019) {
+            // Sculk Catalyst: Deep Bioluminescent Teal
+            lightColor = vec3(0.06, 0.68, 0.78);
+            lightRange = min(lightRange, 8.5);
+        } else if (itemId == 1005 || itemId == 1010 || itemId == 1007 || itemId == 1012 || itemId == 1013) {
+            // Blaze Rod / Glow Berries / Ochre Froglight / Glowstone: Warm Golden Radiance
+            lightColor = vec3(1.08, 0.78, 0.24);
+        }
+    #endif
 
     float lightDist = length(playerPos);
     if (lightDist >= lightRange) return vec3(0.0);

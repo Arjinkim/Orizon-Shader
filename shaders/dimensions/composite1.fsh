@@ -168,6 +168,13 @@ vec3 toScreenSpace(vec3 p) {
 #include "/lib/rainbow.glsl"
 #include "/lib/nether_embers.glsl"
 #include "/lib/end_nebula.glsl"
+#include "/lib/biome_particles.glsl"
+
+#ifdef OVERWORLD_SHADER
+	uniform float isSnowBiome;
+	uniform float isLushOrSwamp;
+	uniform float isCherryOrForest;
+#endif
 
 #ifdef OVERWORLD_SHADER
 	
@@ -964,8 +971,8 @@ void main() {
 				#endif
 
 				#if !defined ambientLight_only && (RESOURCEPACK_SKY == 1 || RESOURCEPACK_SKY == 0)
-					Background += drawSun(dot(lightCol.a * WsunVec, feetPlayerPos_normalized),0, DirectLightColor,vec3(0.0));
-					Background += drawMoon(feetPlayerPos_normalized,  lightCol.a * WsunVec, DirectLightColor*20, Background); 
+					Background += drawSun(dot(lightCol.a * WsunVec, feetPlayerPos_normalized),0, DirectLightColor,vec3(0.0), worldDay);
+					Background += drawMoon(feetPlayerPos_normalized,  lightCol.a * WsunVec, DirectLightColor*20, Background, worldDay); 
 				#endif
 
 				#ifdef AURORA_BOREALIS
@@ -1389,6 +1396,10 @@ void main() {
 
 	#if defined NIGHT_FIREFLIES && defined OVERWORLD_SHADER
 		gl_FragData[0].rgb += renderNocturnalFireflies(feetPlayerPos_normalized, length(feetPlayerPos), cameraPosition, frameTimeCounter, clamp(-unsigned_WsunVec.y * 2.0, 0.0, 1.0), rainStrength, swappedDepth);
+	#endif
+
+	#if defined AMBIENT_BIOME_PARTICLES && defined OVERWORLD_SHADER
+		gl_FragData[0].rgb += renderBiomeAmbientParticles(feetPlayerPos_normalized, length(feetPlayerPos), cameraPosition, frameTimeCounter, swappedDepth, isSnowBiome, isLushOrSwamp, isCherryOrForest, clamp(unsigned_WsunVec.y * 2.0 + 0.15, 0.0, 1.0));
 	#endif
 
 	#if defined NETHER_EMBERS && defined NETHER_SHADER

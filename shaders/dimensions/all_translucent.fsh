@@ -709,6 +709,19 @@ if (gl_FragCoord.x * texelSize.x < 1.0  && gl_FragCoord.y * texelSize.y < 1.0 )	
 	
 	vec3 FinalColor = (Indirect_lighting + Direct_lighting) * Albedo;
 
+	#if defined ENHANCED_PORTALS && !defined HAND && !defined ENTITIES
+		// Detect Nether Portal (vivid magenta-purple translucent block) and add swirling luminous energy
+		if (!isWater && UnchangedAlpha > 0.2 && UnchangedAlpha < 0.95 && Albedo.r > Albedo.g * 1.8 && Albedo.b > Albedo.g * 2.2) {
+			vec3 portalWorld = feetPlayerPos + cameraPosition;
+			float swirl1 = sin(portalWorld.y * 4.5 + portalWorld.x * 3.5 + portalWorld.z * 3.5 - frameTimeCounter * 3.2);
+			float swirl2 = cos(portalWorld.y * 7.2 - portalWorld.x * 5.1 + frameTimeCounter * 4.5);
+			float pulse = 0.78 + 0.22 * sin(frameTimeCounter * 2.4 + swirl1 * 1.5);
+			float energy = clamp(0.55 + 0.45 * (swirl1 * 0.6 + swirl2 * 0.4), 0.2, 1.2);
+			vec3 portalGlow = mix(vec3(0.55, 0.08, 1.35), vec3(1.15, 0.28, 1.65), energy) * pulse * 2.6;
+			FinalColor += portalGlow;
+		}
+	#endif
+
 	#ifdef SHORE_FOAM
 	#ifndef HAND
 		if (isWater && isEyeInWater == 0 && abs(worldSpaceNormal.y) > 0.4) {
@@ -830,6 +843,24 @@ if (gl_FragCoord.x * texelSize.x < 1.0  && gl_FragCoord.y * texelSize.y < 1.0 )	
 			#ifdef OVERWORLD_SHADER
 				#ifdef WATER_SUN_SPECULAR
 					SunReflection = Direct_lighting * GGX(normal, -normalize(viewPos), WsunVec*mat3(gbufferModelViewInverse), max(roughness,0.035), f0) * Metals; 
+					#ifdef WATER_SUN_GLITTER
+						if (isWater && isEyeInWater == 0 && abs(worldSpaceNormal.y) > 0.4) {
+							vec3 glitterWorldPos = feetPlayerPos + cameraPosition;
+							vec3 viewDirW = normalize(-feetPlayerPos);
+							vec3 halfVecW = normalize(WsunVec + viewDirW);
+							vec3 waterNWorld = normalize(viewToWorld(normal));
+							// Micro-facet wave-crest diamond sparkle hash
+							vec2 sparkleUV1 = glitterWorldPos.xz * 2.4 + vec2(frameTimeCounter * 0.35, -frameTimeCounter * 0.28);
+							vec2 sparkleUV2 = glitterWorldPos.xz * 4.1 - vec2(frameTimeCounter * 0.42, frameTimeCounter * 0.31);
+							float n1 = texture2D(noisetex, sparkleUV1 * 0.04).r;
+							float n2 = texture2D(noisetex, sparkleUV2 * 0.04).g;
+							vec3 microN = normalize(waterNWorld + vec3((n1 - 0.5) * 0.42, 0.0, (n2 - 0.5) * 0.42));
+							float ndh = clamp(dot(microN, halfVecW), 0.0, 1.0);
+							float glitter = pow(ndh, 320.0) * smoothstep(0.58, 0.92, n1 * n2 * 1.65);
+							float distFade = smoothstep(2.0, 10.0, length(feetPlayerPos)) * (1.0 - smoothstep(55.0, 160.0, length(feetPlayerPos)));
+							SunReflection += Direct_lighting * glitter * distFade * float(WATER_GLITTER_STRENGTH) * 9.5;
+						}
+					#endif
 				#endif
 				#ifdef WATER_BACKGROUND_SPECULAR
  					if(isEyeInWater == 0 && !isReflectiveEntity) BackgroundReflection = skyCloudsFromTex(mat3(gbufferModelViewInverse) * reflectedVector, colortex4).rgb / 30.0 * Metals;
