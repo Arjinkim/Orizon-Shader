@@ -465,11 +465,12 @@ void main() {
 			float crustMask = smoothstep(0.56, 0.78, crustPattern);
 			float hotVein   = smoothstep(0.46, 0.22, crustPattern);
 			float pulse = 0.88 + 0.12 * sin(frameTimeCounter * 2.4 + ln1 * 9.0);
-			vec3 crustCol = Albedo.rgb * vec3(0.32, 0.14, 0.08);
-			vec3 hotCol   = mix(Albedo.rgb * vec3(1.35, 0.85, 0.35), vec3(1.45, 1.10, 0.55), hotVein * 0.65);
+			vec3 crustCol = Albedo.rgb * vec3(0.28, 0.10, 0.05);
+			vec3 hotCol   = mix(vec3(1.0, 0.52, 0.08), vec3(1.0, 0.86, 0.38), hotVein * 0.75);
 			Albedo.rgb = mix(Albedo.rgb, crustCol, crustMask * 0.72);
-			Albedo.rgb = mix(Albedo.rgb, hotCol, hotVein * 0.68 * pulse);
-			lavaVeinGlow = (0.75 + 0.70 * hotVein * pulse) * (1.0 - crustMask * 0.55);
+			Albedo.rgb = mix(Albedo.rgb, hotCol, hotVein * 0.65 * pulse);
+			Albedo.rgb = clamp(Albedo.rgb, 0.0, 1.0);
+			lavaVeinGlow = clamp((0.48 + 0.50 * hotVein * pulse) * (1.0 - crustMask * 0.65), 0.0, 1.0);
 		}
 		#endif
 	#endif
