@@ -38,13 +38,18 @@ float LAYER2_HEIGHT = max(CloudLayer2_height, LAYER1_maxHEIGHT);
 // float LAYER1_COVERAGE = mix(pow(dailyWeatherParams0.y*2.0,0.2), 0.8, rainStrength);
 // float LAYER2_COVERAGE = mix(pow(dailyWeatherParams0.z*2.0,0.2), 1.3, rainStrength);
 
-float LAYER0_COVERAGE = mix(dailyWeatherParams0.x, Rain_coverage, rainStrength);
-float LAYER1_COVERAGE = mix(dailyWeatherParams0.y, 0.0, rainStrength);
-float LAYER2_COVERAGE = mix(dailyWeatherParams0.z, 1.5, rainStrength);
+// Naturally thin clouds on clear nights so stars, Milky Way, and Aurora Borealis are clearly visible
+// while keeping full dramatic overcast cloud cover during rain and thunderstorms.
+float wt = float(worldTime);
+float nightClearFactor = smoothstep(12300.0, 13600.0, wt) * (1.0 - smoothstep(22400.0, 23600.0, wt)) * (1.0 - clamp(rainStrength * 2.0, 0.0, 1.0));
 
-float LAYER0_DENSITY = mix(dailyWeatherParams1.x,1.0,rainStrength);
-float LAYER1_DENSITY = mix(dailyWeatherParams1.y,0.0,rainStrength);
-float LAYER2_DENSITY = mix(dailyWeatherParams1.z,0.05,rainStrength);
+float LAYER0_COVERAGE = mix(dailyWeatherParams0.x * mix(1.0, 0.55, nightClearFactor), Rain_coverage, rainStrength);
+float LAYER1_COVERAGE = mix(dailyWeatherParams0.y * mix(1.0, 0.40, nightClearFactor), 0.0, rainStrength);
+float LAYER2_COVERAGE = mix(dailyWeatherParams0.z * mix(1.0, 0.30, nightClearFactor), 1.5, rainStrength);
+
+float LAYER0_DENSITY = mix(dailyWeatherParams1.x * mix(1.0, 0.72, nightClearFactor), 1.0, rainStrength);
+float LAYER1_DENSITY = mix(dailyWeatherParams1.y * mix(1.0, 0.65, nightClearFactor), 0.0, rainStrength);
+float LAYER2_DENSITY = mix(dailyWeatherParams1.z * mix(1.0, 0.55, nightClearFactor), 0.05, rainStrength);
 
 uniform int worldDay;
 #ifndef CLOUDSHADOWSONLY
