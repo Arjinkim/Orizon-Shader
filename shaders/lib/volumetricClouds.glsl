@@ -38,23 +38,43 @@ float LAYER2_HEIGHT = max(CloudLayer2_height, LAYER1_maxHEIGHT);
 // float LAYER1_COVERAGE = mix(pow(dailyWeatherParams0.y*2.0,0.2), 0.8, rainStrength);
 // float LAYER2_COVERAGE = mix(pow(dailyWeatherParams0.z*2.0,0.2), 1.3, rainStrength);
 
-// Naturally thin clouds on clear nights so stars, Milky Way, and Aurora Borealis are clearly visible
-// while keeping full dramatic overcast cloud cover during rain and thunderstorms.
-float wt = float(worldTime);
-float nightClearFactor = smoothstep(12300.0, 13600.0, wt) * (1.0 - smoothstep(22400.0, 23600.0, wt)) * (1.0 - clamp(rainStrength * 2.0, 0.0, 1.0));
-
-float LAYER0_COVERAGE = mix(dailyWeatherParams0.x * mix(1.0, 0.55, nightClearFactor), Rain_coverage, rainStrength);
-float LAYER1_COVERAGE = mix(dailyWeatherParams0.y * mix(1.0, 0.40, nightClearFactor), 0.0, rainStrength);
-float LAYER2_COVERAGE = mix(dailyWeatherParams0.z * mix(1.0, 0.30, nightClearFactor), 1.5, rainStrength);
-
-float LAYER0_DENSITY = mix(dailyWeatherParams1.x * mix(1.0, 0.72, nightClearFactor), 1.0, rainStrength);
-float LAYER1_DENSITY = mix(dailyWeatherParams1.y * mix(1.0, 0.65, nightClearFactor), 0.0, rainStrength);
-float LAYER2_DENSITY = mix(dailyWeatherParams1.z * mix(1.0, 0.55, nightClearFactor), 0.05, rainStrength);
-
 uniform int worldDay;
 #ifndef CLOUDSHADOWSONLY
 uniform float thunderStrength;
 #endif
+
+// Dynamic daily cloud rhythm:
+// - Plentiful, thick clouds in the morning, thinning out into crisp fair-weather skies by midday/afternoon
+// - ~25% of days randomly become cloudy/overcast all day (smoothly blended across midnight, zero popping)
+// - Clear nights naturally thin out so stars, Milky Way, and Aurora Borealis remain visible
+float wt = mod(float(worldTime), 24000.0);
+float overcastToday    = step(0.75, fract(sin(float(worldDay) * 127.1 + 31.7) * 43758.5453));
+float overcastTomorrow = step(0.75, fract(sin(float(worldDay + 1) * 127.1 + 31.7) * 43758.5453));
+float overcastDay      = mix(overcastToday, overcastTomorrow, smoothstep(21500.0, 24000.0, wt));
+
+float morningCloudBoost = clamp((wt - 22400.0) / 1600.0, 0.0, 1.0) + (1.0 - smoothstep(2000.0, 5000.0, wt));
+morningCloudBoost = clamp(morningCloudBoost, 0.0, 1.0);
+float middayClear = smoothstep(3800.0, 6000.0, wt) * (1.0 - smoothstep(8800.0, 11200.0, wt));
+float nightClearFactor = smoothstep(12300.0, 13600.0, wt) * (1.0 - smoothstep(22400.0, 23600.0, wt)) * (1.0 - clamp(rainStrength * 2.0, 0.0, 1.0));
+
+// Normal-day curve: thick morning (1.32x) -> lighter midday/afternoon (0.72x) -> scenic sunset (1.0x)
+float dayCovCurve  = 1.0 + morningCloudBoost * 0.32 - middayClear * 0.28;
+float dayDensCurve = 1.0 + morningCloudBoost * 0.25 - middayClear * 0.16;
+
+// Overcast-day override: rich, thick cloud cover all day long
+float activeCovMult  = mix(dayCovCurve,  1.34, overcastDay);
+float activeDensMult = mix(dayDensCurve, 1.26, overcastDay);
+
+float nightCovScale0 = mix(0.55, 0.72, overcastDay);
+float nightCovScale1 = mix(0.40, 0.62, overcastDay);
+
+float LAYER0_COVERAGE = mix(clamp(dailyWeatherParams0.x * activeCovMult, 0.0, 1.15) * mix(1.0, nightCovScale0, nightClearFactor), Rain_coverage, rainStrength);
+float LAYER1_COVERAGE = mix(clamp(dailyWeatherParams0.y * activeCovMult, 0.0, 1.10) * mix(1.0, nightCovScale1, nightClearFactor), 0.0, rainStrength);
+float LAYER2_COVERAGE = mix(clamp(dailyWeatherParams0.z * mix(1.0, 1.45, overcastDay), 0.0, 1.20) * mix(1.0, 0.35, nightClearFactor), 1.5, rainStrength);
+
+float LAYER0_DENSITY = mix(clamp(dailyWeatherParams1.x * activeDensMult, 0.0, 1.0) * mix(1.0, 0.75, nightClearFactor), 1.0, rainStrength);
+float LAYER1_DENSITY = mix(clamp(dailyWeatherParams1.y * activeDensMult, 0.0, 1.0) * mix(1.0, 0.68, nightClearFactor), 0.0, rainStrength);
+float LAYER2_DENSITY = mix(clamp(dailyWeatherParams1.z * activeDensMult, 0.0, 1.0) * mix(1.0, 0.55, nightClearFactor), 0.05, rainStrength);
 
 float cloud_movement = (worldTime  + mod(worldDay,100)*24000.0) / 24.0 * Cloud_Speed;
 
