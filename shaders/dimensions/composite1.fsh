@@ -172,7 +172,6 @@ vec3 toScreenSpace(vec3 p) {
 #include "/lib/biome_particles.glsl"
 
 #ifdef OVERWORLD_SHADER
-	uniform float isSnowBiome;
 	uniform float isLushOrSwamp;
 	uniform float isCherryOrForest;
 #endif
