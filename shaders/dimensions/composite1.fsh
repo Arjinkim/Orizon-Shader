@@ -1330,7 +1330,7 @@ void main() {
 			#endif
 
 			#ifdef CLOUDS_SHADOWS
-				if (lightmap.y > 0.05 && sunElevation > -0.05) {
+				if (lightmap.y > 0.05 && unsigned_WsunVec.y > -0.05) {
 					cloudShadow = GetCloudShadow(feetPlayerPos);
 					Shadows *= cloudShadow;
 					Direct_SSS *= cloudShadow;
