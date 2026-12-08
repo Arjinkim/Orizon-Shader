@@ -47,20 +47,22 @@ float cloudVol(in vec3 pos, float maxDistance ){
 
 	float valleyMist = 0.0;
 	#ifdef MOUNTAIN_VALLEY_MIST
-		float wTime = mod(float(worldTime), 24000.0);
-		float morningFactor = clamp((wTime - 22000.0) / 2000.0, 0.0, 1.0) + (1.0 - smoothstep(1800.0, 5200.0, wTime));
-		float mistEnv = clamp(0.18 + morningFactor * 0.72 + isSnowBiome * 0.65, 0.0, 1.15);
-		float camDist = length(pos - cameraPosition);
-		float nearClear = smoothstep(18.0, 54.0, camDist);
-		if (nearClear > 0.01 && pos.y > float(SEA_LEVEL) - 8.0 && pos.y < float(SEA_LEVEL) + 46.0) {
-			vec3 mistDrift = vec3(frameTimeCounter * 0.35, 0.0, -frameTimeCounter * 0.22);
-			float mNoise1 = densityAtPosFog((pos + mistDrift) * vec3(0.32, 0.55, 0.32));
-			float mNoise2 = densityAtPosFog((pos - mistDrift * 0.6) * vec3(0.85, 1.1, 0.85));
-			float mistTop = float(SEA_LEVEL) + 26.0 + (mNoise1 - 0.5) * 18.0 + (mNoise2 - 0.5) * 7.0;
-			float topBand = smoothstep(mistTop + 7.0, mistTop - 10.0, pos.y);
-			float botBand = smoothstep(float(SEA_LEVEL) - 8.0, float(SEA_LEVEL) + 4.0, pos.y);
-			float billow = smoothstep(0.24, 0.74, mNoise1 * 0.68 + mNoise2 * 0.32);
-			valleyMist = topBand * botBand * billow * nearClear * mistEnv * 0.28 * float(VALLEY_MIST_DENSITY);
+		if (pos.y > float(SEA_LEVEL) - 8.0 && pos.y < float(SEA_LEVEL) + 46.0) {
+			float camDist = length(pos - cameraPosition);
+			float nearClear = smoothstep(18.0, 54.0, camDist);
+			if (nearClear > 0.01) {
+				float wTime = mod(float(worldTime), 24000.0);
+				float morningFactor = clamp((wTime - 22000.0) / 2000.0, 0.0, 1.0) + (1.0 - smoothstep(1800.0, 5200.0, wTime));
+				float mistEnv = clamp(0.18 + morningFactor * 0.72 + isSnowBiome * 0.65, 0.0, 1.15);
+				vec3 mistDrift = vec3(frameTimeCounter * 0.35, 0.0, -frameTimeCounter * 0.22);
+				float mNoise1 = densityAtPosFog((pos + mistDrift) * vec3(0.32, 0.55, 0.32));
+				float mNoise2 = densityAtPosFog((pos - mistDrift * 0.6) * vec3(0.85, 1.1, 0.85));
+				float mistTop = float(SEA_LEVEL) + 26.0 + (mNoise1 - 0.5) * 18.0 + (mNoise2 - 0.5) * 7.0;
+				float topBand = smoothstep(mistTop + 7.0, mistTop - 10.0, pos.y);
+				float botBand = smoothstep(float(SEA_LEVEL) - 8.0, float(SEA_LEVEL) + 4.0, pos.y);
+				float billow = smoothstep(0.24, 0.74, mNoise1 * 0.68 + mNoise2 * 0.32);
+				valleyMist = topBand * botBand * billow * nearClear * mistEnv * 0.28 * float(VALLEY_MIST_DENSITY);
+			}
 		}
 	#endif
 

@@ -648,11 +648,8 @@ float GetCloudShadow(vec3 feetPlayerPos){
 		shadow += (max(s0A, s0B) * 0.72 + (s0A + s0B) * 0.28) * LAYER0_DENSITY;
 	#endif
 	#ifdef CloudLayer1
-		vec3 highStartA = playerPos + sunStep * max((CloudLayer1_height + 25.0) - playerPos.y, 0.0);
-		vec3 highStartB = playerPos + sunStep * max((CloudLayer1_height + 55.0) - playerPos.y, 0.0);
-		float s1A = GetCumulusDensity(1, highStartA, 0, CloudLayer1_height, CloudLayer1_height + 100.0);
-		float s1B = GetCumulusDensity(1, highStartB, 0, CloudLayer1_height, CloudLayer1_height + 100.0);
-		shadow += (max(s1A, s1B) * 0.72 + (s1A + s1B) * 0.28) * LAYER1_DENSITY;
+		vec3 highStart = playerPos + sunStep * max((CloudLayer1_height + 38.0) - playerPos.y, 0.0);
+		shadow += GetCumulusDensity(1, highStart, 0, CloudLayer1_height, CloudLayer1_height + 100.0) * LAYER1_DENSITY;
 	#endif
 	#ifdef CloudLayer2 
 		vec3 highShadowStart = playerPos + sunStep * max(CloudLayer2_height - playerPos.y, 0.0);

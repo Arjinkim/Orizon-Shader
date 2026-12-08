@@ -1330,10 +1330,12 @@ void main() {
 			#endif
 
 			#ifdef CLOUDS_SHADOWS
-				cloudShadow = GetCloudShadow(feetPlayerPos);
-				Shadows *= cloudShadow;
-				Direct_SSS *= cloudShadow;
-				Indirect_lighting *= mix(1.0, mix(0.84, 1.0, cloudShadow), lightmap.y);
+				if (lightmap.y > 0.05 && sunElevation > -0.05) {
+					cloudShadow = GetCloudShadow(feetPlayerPos);
+					Shadows *= cloudShadow;
+					Direct_SSS *= cloudShadow;
+					Indirect_lighting *= mix(1.0, mix(0.84, 1.0, cloudShadow), lightmap.y);
+				}
 			#endif
 
 		#endif
