@@ -206,8 +206,8 @@ vec3 renderAuroraBorealis(vec3 viewDir, float time, float rain) {
     float auroraTime = time * 0.16;
     vec3 auroraAccum = vec3(0.0);
 
-    // Base arc shape across northern sky with multi-harmonic flowing waves
-    float baseArc = 1.90 + 0.10 * (x * x);
+    // Base arc shape sweeping high across the northern sky with multi-harmonic flowing waves
+    float baseArc = 1.25 + 0.08 * (x * x);
     float mainWave = sin(x * 0.52 + auroraTime * 1.35) * 0.58 
                    + sin(x * 1.15 - auroraTime * 0.85) * 0.30 
                    + auroraNoise(vec2(x * 0.40, auroraTime * 0.45)) * 0.48;

@@ -7,7 +7,7 @@
 
 flat varying int NameTags;
 
-#ifdef HAND
+#if defined HAND || defined ENTITIES
 #undef POM
 #endif
 

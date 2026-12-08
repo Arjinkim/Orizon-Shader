@@ -830,3 +830,5 @@ option.COLOR_GRADE_PRESET.comment = Quick one-click filmic color grading look pr
     value.COLOR_GRADE_PRESET.2 = Warm Fantasy
     value.COLOR_GRADE_PRESET.3 = Moody Atmospheric
     value.COLOR_GRADE_PRESET.4 = Vibrant Crisp
+option.HORIZON_FAR_TERRAIN = Rust Horizon Far Terrain Decoder
+option.HORIZON_FAR_TERRAIN.comment = Enable ONLY when running on the Rust Horizon engine. Keep OFF on Minecraft Java Edition (Iris/OptiFine).

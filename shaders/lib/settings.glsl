@@ -755,6 +755,7 @@ const vec3 aerochrome_color = mix(vec3(1.0, 0.0, 0.0), vec3(0.715, 0.303, 0.631)
 // ----- DISTANT HORIZONS SETTINGS ----- //
 ///////////////////////////////////////////
 
+// #define HORIZON_FAR_TERRAIN // Enable ONLY on Rust Horizon engine (keep OFF for Java Iris/OptiFine)
 /// distant horizons stuff
 #define DISTORT_SHADOWMAP
 // #define DISTANT_HORIZONS_SHADOWMAP

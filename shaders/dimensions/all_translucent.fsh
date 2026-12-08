@@ -476,7 +476,11 @@ if (gl_FragCoord.x * texelSize.x < 1.0  && gl_FragCoord.y * texelSize.y < 1.0 )	
 	// bool isHand = abs(MATERIALS - 0.1) < 0.01;
 	bool isReflectiveEntity = abs(MATERIALS - 0.8) < 0.01;
 	bool isEntity = abs(MATERIALS - 0.9) < 0.01 || isReflectiveEntity;
-	bool isWater = (MATERIALS > 0.99) || (!isEntity && abs(MATERIALS - 0.7) > 0.05 && MATERIALS < 0.05);
+	#ifdef ENTITIES
+		isEntity = true;
+		if (!isReflectiveEntity) MATERIALS = 0.9;
+	#endif
+	bool isWater = !isEntity && ((MATERIALS > 0.99) || (abs(MATERIALS - 0.7) > 0.05 && MATERIALS < 0.05));
 	bool isReflective = abs(MATERIALS - 0.7) < 0.01 || isWater || isReflectiveEntity;
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -486,6 +490,9 @@ if (gl_FragCoord.x * texelSize.x < 1.0  && gl_FragCoord.y * texelSize.y < 1.0 )	
 	gl_FragData[0] = texture2D(texture, lmtexcoord.xy, Texture_MipMap_Bias) * color;
 
 	float UnchangedAlpha = gl_FragData[0].a;
+	#ifdef ENTITIES
+		if (UnchangedAlpha < 0.01) discard;
+	#endif
 	
 	#ifdef WhiteWorld
 		gl_FragData[0].rgb = vec3(0.5);

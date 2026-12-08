@@ -840,3 +840,5 @@ option.COLOR_GRADE_PRESET.comment = สลับมู้ดโทนสีภ�
     value.COLOR_GRADE_PRESET.2 = แฟนตาซีอบอุ่น (Warm Fantasy)
     value.COLOR_GRADE_PRESET.3 = หม่นมีมิติ (Moody)
     value.COLOR_GRADE_PRESET.4 = สดใสคมชัด (Vibrant Crisp)
+option.HORIZON_FAR_TERRAIN = ตัวถอดรหัสระยะไกล (เฉพาะ Rust Horizon)
+option.HORIZON_FAR_TERRAIN.comment = เปิดใช้งานเฉพาะเมื่อเล่นบนเอนจิน Rust Horizon เท่านั้น หากเล่นบน Minecraft Java (Iris/OptiFine) ให้ปิดไว้ครับ

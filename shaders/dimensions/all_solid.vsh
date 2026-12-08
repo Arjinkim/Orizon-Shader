@@ -14,7 +14,7 @@ Read the terms of modification and sharing before changing something below pleas
 */
 
 
-#ifdef HAND
+#if defined HAND || defined ENTITIES
 #undef POM
 #endif
 

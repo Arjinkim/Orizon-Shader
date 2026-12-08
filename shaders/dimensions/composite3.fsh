@@ -329,7 +329,7 @@ void main() {
   vec2 refractedCoord = texcoord;
 
   #ifdef Refraction
-    ApplyDistortion(refractedCoord, tangentNormals, linearDistance, isEntity);
+    if (!isEntity) ApplyDistortion(refractedCoord, tangentNormals, linearDistance, isEntity);
   #endif
   
   ////// --------------- MAIN COLOR BUFFER
@@ -367,7 +367,7 @@ void main() {
 
   if (TranslucentShader.a > 0.0){
     #ifdef Glass_Tint
-      if(!isWater) color *= mix(normalize(albedo.rgb+0.0001)*0.9+0.1, vec3(1.0), max(fog, min(max(0.1-albedo.a,0.0) * 1000.0,1.0))) ;
+      if(!isWater && !isEntity) color *= mix(normalize(albedo.rgb+0.0001)*0.9+0.1, vec3(1.0), max(fog, min(max(0.1-albedo.a,0.0) * 1000.0,1.0))) ;
     #endif
 
     #ifdef BorderFog
