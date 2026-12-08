@@ -17,6 +17,7 @@ uniform int hideGUI;
 uniform float rainStrength;
 uniform float sunElevation;
 uniform float isDesertBiome;
+uniform float snowStorm;
 uniform ivec2 eyeBrightnessSmooth;
 
 #include "/lib/color_transforms.glsl"
@@ -24,6 +25,7 @@ uniform ivec2 eyeBrightnessSmooth;
 #include "/lib/res_params.glsl"
 #include "/lib/raindrops.glsl"
 #include "/lib/heat_haze.glsl"
+#include "/lib/frost_vignette.glsl"
 
 
 float interleaved_gradientNoise(){
@@ -120,6 +122,13 @@ void main() {
       float outdoors = smoothstep(140.0, 225.0, float(eyeBrightnessSmooth.y));
       vec3 viewForward = mat3(gbufferModelViewInverse) * vec3(0.0, 0.0, -1.0);
       COLOR = applyScreenRaindrops(colortex7, texcoord, COLOR, frameTimeCounter, rainStrength, aspectRatio, outdoors, viewForward.y);
+    }
+  #endif
+
+  #if defined FROST_LENS_VIGNETTE && defined OVERWORLD_SHADER
+    if (snowStorm > 0.02 && isEyeInWater == 0) {
+      float frostOutdoors = smoothstep(120.0, 220.0, float(eyeBrightnessSmooth.y));
+      COLOR = applyFrostLensVignette(colortex7, noisetex, texcoord, COLOR, snowStorm * frostOutdoors, aspectRatio);
     }
   #endif
 

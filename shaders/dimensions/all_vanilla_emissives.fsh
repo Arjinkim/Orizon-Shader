@@ -69,6 +69,13 @@ void main() {
             minimumBrightness = 10.0;
         #endif
 
+        #if defined SPIDER_EYES && defined EMISSIVE_MOB_EYES
+            minimumBrightness = 3.6 * float(MOB_EYE_GLOW_STRENGTH);
+            float eyeLuma = dot(Albedo.rgb, vec3(0.299, 0.587, 0.114));
+            Albedo.rgb = max(mix(vec3(eyeLuma), Albedo.rgb, 1.38), vec3(0.0));
+            Albedo.rgb *= (0.90 + 0.10 * sin(frameTimeCounter * 2.6));
+        #endif
+
 	    float autoBrightnessAdjust = mix(minimumBrightness, 100.0, clamp(exp(-10.0*exposure),0.0,1.0));
 
         #ifdef DISABLE_VANILLA_EMISSIVES
