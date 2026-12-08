@@ -53,10 +53,15 @@ vec3 drawMoon(vec3 PlayerPos, vec3 WorldSunVec, vec3 Color, inout vec3 occludeSt
 	                  + sin(discUV.x * 55.0 + discUV.y * 48.0) * 0.25;
 	float lunarMaria = clamp(0.72 + 0.28 * sin(craterNoise * 2.2), 0.45, 1.0);
 
+	// Scale halo naturally with Minecraft moonPhase (0 = Full Moon, 4 = New Moon)
+	// so a New Moon never casts a bright spotlight halo behind a dark silhouette
+	float phaseFullness = abs(float(moonPhase) - 4.0) / 4.0; // 1.0 = Full, 0.0 = New
+	float haloScale = mix(0.10, 1.0, phaseFullness);
+
 	// Multi-layer Celestial Moonlight Radiance & Atmospheric Halos
-	float innerCorona = exp(-abs(lunarDist) * 180.0) * 0.045;
-	float midHalo     = exp(-abs(lunarDist) * 32.0)  * 0.022;
-	float outerAura   = exp(-abs(lunarDist) * 7.5)   * 0.009;
+	float innerCorona = exp(-abs(lunarDist) * 180.0) * 0.045 * haloScale;
+	float midHalo     = exp(-abs(lunarDist) * 32.0)  * 0.020 * haloScale;
+	float outerAura   = exp(-abs(lunarDist) * 7.5)   * 0.008 * haloScale;
 
 	vec3 moonGlowColor = mix(Color, vec3(0.72, 0.86, 1.08), 0.65);
 
@@ -78,8 +83,10 @@ vec3 drawMoon(vec3 PlayerPos, vec3 WorldSunVec, vec3 Color, inout vec3 occludeSt
 	vec3 lunarHalo = moonGlowColor * (innerCorona + midHalo + outerAura);
 
 	float moonPhaseLighting = pow(clamp(dot(sunNormal, LightDir) / 5.0, 0.0, 1.5), 5.0);
-	vec3 moonDisc = Shape * moonPhaseLighting * Color * lunarMaria 
-	              + clamp(Shape * 4.0 * pow(shape2 / 200.0, 2.0), 0.0, 1.0) * 0.006;
+	// Soft silvery earthshine on the shadowed side + delicate glowing rim on New Moon
+	float earthshine = 0.035 * lunarMaria;
+	float rimGlow = clamp(Shape * 4.0 * pow(shape2 / 200.0, 2.0), 0.0, 1.0) * mix(0.025, 0.008, phaseFullness);
+	vec3 moonDisc = Shape * (moonPhaseLighting * lunarMaria + earthshine) * Color + moonGlowColor * rimGlow;
 
 	return moonDisc + lunarHalo;
 }
