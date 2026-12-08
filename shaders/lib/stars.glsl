@@ -150,9 +150,10 @@ vec3 renderEnhancedStars(vec3 viewPos, float time) {
 vec3 renderMilkyWay(vec3 orbitDir) {
     vec3 galacticNormal = normalize(vec3(0.45, 0.62, -0.64));
     float bandDist = abs(dot(orbitDir, galacticNormal));
-    float bandEnvelope = exp(-bandDist * bandDist * 15.0);
-
-    if (bandEnvelope < 0.002) return vec3(0.0);
+    float bandEnvelope = exp(-bandDist * bandDist * 16.0);
+    // Smoothly taper outer edge to true zero (no hard cutoff arc under night auto-exposure!)
+    bandEnvelope *= smoothstep(0.001, 0.08, bandEnvelope);
+    if (bandEnvelope <= 0.00001) return vec3(0.0);
 
     // Galactic center coordinates (Sagittarius A* core bulge)
     vec3 galacticCenter = normalize(vec3(-0.64, 0.18, 0.48));
@@ -236,7 +237,7 @@ vec3 renderAuroraBorealis(vec3 viewDir, float time, float rain) {
         vec3 sliceCol = mix(cEmerald, cTeal, smoothstep(0.10, 0.45, h));
         sliceCol = mix(sliceCol, cViolet, smoothstep(0.40, 0.88, h));
 
-        auroraAccum += sliceCol * sliceDensity * 0.085;
+        auroraAccum += sliceCol * sliceDensity * 0.022;
     }
 
     return auroraAccum * horizonFade * zenithFade * skyArcMask * weatherFade * float(AURORA_BRIGHTNESS);

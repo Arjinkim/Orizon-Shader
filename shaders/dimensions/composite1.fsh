@@ -963,12 +963,12 @@ void main() {
 
 				float nightVisibility = clamp(-unsigned_WsunVec.y*2.0,0.0,1.0);
 				#ifdef STAR_TWINKLE
-					Background += renderEnhancedStars(orbitstar, frameTimeCounter) * 16.0 * nightVisibility * (1.0 - rainStrength);
+					Background += renderEnhancedStars(orbitstar, frameTimeCounter) * 4.5 * nightVisibility * (1.0 - rainStrength);
 				#else
 					Background += stars(orbitstar) * 14.0 * nightVisibility;
 				#endif
 				#ifdef MILKY_WAY_NEBULA
-					Background += renderMilkyWay(orbitstar) * 3.2 * nightVisibility * (1.0 - rainStrength);
+					Background += renderMilkyWay(orbitstar) * 0.06 * nightVisibility * (1.0 - rainStrength);
 				#endif
 
 				#if !defined ambientLight_only && (RESOURCEPACK_SKY == 1 || RESOURCEPACK_SKY == 0)
