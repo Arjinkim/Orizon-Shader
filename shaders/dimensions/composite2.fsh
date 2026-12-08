@@ -408,7 +408,12 @@ void main() {
 	vec3 fogDepth = vec3(0.0);
 
 	#if defined OVERWORLD_SHADER && defined CLOUDS_INTERSECT_TERRAIN
-		vec4 VolumetricClouds = renderClouds(viewPos0, vec2(noise_1,noise_2), directLightColor, indirectLightColor, cloudDepth);
+		bool isSkyPixel = z0 >= 1.0;
+		#ifdef DISTANT_HORIZONS
+			isSkyPixel = isSkyPixel && (DH_z0 >= 1.0);
+		#endif
+		vec3 cloudFragPos = isSkyPixel ? normalize(viewPos0) * 1000000.0 : viewPos0;
+		vec4 VolumetricClouds = renderClouds(cloudFragPos, vec2(noise_1,noise_2), directLightColor, indirectLightColor, cloudDepth);
 		
 		#if defined CAVE_FOG && defined CAVE_FOG_DARKEN_SKY 
   	  		float skyhole = (1.0-pow(clamp(1.0-pow(max(playerPos_normalized.y - 0.6,0.0)*5.0,2.0),0.0,1.0),2)* caveDetection) ;

@@ -40,6 +40,7 @@ uniform sampler2D colortex4;
 
 
 uniform vec3 sunVec;
+uniform float sunElevation;
 uniform float frameTimeCounter;
 uniform int frameCounter;
 uniform float far;
@@ -492,7 +493,8 @@ void main() {
           float sunDepth = texture2D(depthtex0, clamp(sunScreen, 0.0, 1.0)).r;
           float sunNotOccluded = sunDepth >= 1.0 ? 1.0 : 0.0;
           float aspect = texelSize.x > 0.0 ? (texelSize.y / texelSize.x) : 1.7777;
-          float sunVis = sunNotOccluded * clamp(WsunVec.y * 2.0, 0.0, 1.0) * (1.0 - rainStrength * 1.5);
+          float daySunMask = smoothstep(0.0, 0.08, sunElevation);
+          float sunVis = sunNotOccluded * daySunMask * clamp(WsunVec.y * 2.0, 0.0, 1.0) * (1.0 - rainStrength * 1.5);
           color.rgb += renderCinematicLensFlare(texcoord, sunScreen, sunVis, aspect);
       }
   }
