@@ -886,6 +886,6 @@ option.END_SPARK_BRIGHTNESS.comment = ปรับระดับความส
 option.END_BLOCK_MYSTIC_GLOW = เสา Obsidian เงาและบล็อก The End เรืองแสง
 option.END_BLOCK_MYSTIC_GLOW.comment = เพิ่มความเงาหินแก้วให้ Obsidian และแสงเรืองรองให้ Crying Obsidian, Chorus Flower, End Portal Frame และ Dragon Egg
 option.ORIZON_BIOME_ATMOSPHERE = บรรยากาศและโทนสีเฉพาะไบโอม (Orizon)
-option.ORIZON_BIOME_ATMOSPHERE.comment = ปรับหมอกและมู้ดโทนสีให้โดดเด่นต่างกันชัดเจนถึง 11 ไบโอม (ซากุระ, ทะเลทราย, ซาวันนา, หิมะ, ไทกา, หนองน้ำ, ป่าดิบ, ป่ามืด, เห็ด, Deep Dark, Lush Caves)
+option.ORIZON_BIOME_ATMOSPHERE.comment = เพิ่มมู้ดโทนสีและบรรยากาศที่โดดเด่นชัดเจนยิ่งขึ้นให้ 3 ไบโอมหลัก (หนองน้ำ, ป่าดิบชื้น, ป่ามืด)
 option.BIOME_MOOD_STRENGTH = ความชัดเจนบรรยากาศไบโอม
 option.BIOME_MOOD_STRENGTH.comment = ปรับระดับความเข้มของสีหมอกและมู้ดโทนสีเฉพาะแต่ละไบโอม

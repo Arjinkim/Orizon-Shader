@@ -17,17 +17,9 @@ uniform float frameTimeCounter;
 uniform int hideGUI;
 
 #if defined ORIZON_BIOME_ATMOSPHERE && defined OVERWORLD_SHADER
-uniform float isCherryGrove;
-uniform float isDesertBiome;
-uniform float isSavannaBiome;
-uniform float isSnowBiome;
-uniform float isTaigaBiome;
 uniform float isSwamps;
 uniform float isJungles;
 uniform float isDarkForests;
-uniform float isMushroomBiome;
-uniform float isDeepDarkBiome;
-uniform float isLushCaveBiome;
 #endif
 
 #include "/lib/color_transforms.glsl"
@@ -151,52 +143,28 @@ vec3 applyOrizonBiomeMood(vec3 color) {
 	float s = float(BIOME_MOOD_STRENGTH);
 	vec3 tint = vec3(1.0);
 	float satMod = 1.0;
+	float contrastMod = 0.0;
 
-	// Cherry Grove: dreamy pastel rose highlights & warm soft breeze
-	tint = mix(tint, mix(vec3(1.01, 0.96, 1.02), vec3(1.09, 0.97, 1.04), l), isCherryGrove * 0.70 * s);
-	satMod = mix(satMod, 1.08, isCherryGrove * s);
+	// 1. Swamp & Mangrove (incl. Deep Dark): eerie mossy emerald-teal shadows, damp atmospheric mood
+	tint = mix(tint, mix(vec3(0.80, 1.04, 0.96), vec3(0.95, 1.03, 0.92), l), clamp(isSwamps * 0.85 * s, 0.0, 1.0));
+	satMod = mix(satMod, 0.84, clamp(isSwamps * s, 0.0, 1.0));
+	contrastMod = mix(contrastMod, 0.14, clamp(isSwamps * s, 0.0, 1.0));
 
-	// Desert & Badlands: scorching golden-amber sunlight
-	tint = mix(tint, mix(vec3(1.03, 0.96, 0.88), vec3(1.12, 1.02, 0.86), l), isDesertBiome * 0.72 * s);
-	satMod = mix(satMod, 1.06, isDesertBiome * s);
+	// 2. Jungle: lush humid tropical emerald shadows & warm golden sunlit canopy highlights
+	tint = mix(tint, mix(vec3(0.90, 1.07, 0.95), vec3(1.09, 1.06, 0.91), l), clamp(isJungles * 0.82 * s, 0.0, 1.0));
+	satMod = mix(satMod, 1.18, clamp(isJungles * s, 0.0, 1.0));
+	contrastMod = mix(contrastMod, 0.08, clamp(isJungles * s, 0.0, 1.0));
 
-	// Savanna: warm sun-baked golden-ochre
-	tint = mix(tint, mix(vec3(1.04, 0.98, 0.90), vec3(1.10, 1.01, 0.88), l), isSavannaBiome * 0.65 * s);
-
-	// Snowy / Ice Biomes: crisp Nordic glacial blue shadows & bright icy whites
-	tint = mix(tint, mix(vec3(0.86, 0.95, 1.12), vec3(0.96, 1.01, 1.06), l), isSnowBiome * 0.75 * s);
-	satMod = mix(satMod, 0.94, isSnowBiome * s);
-
-	// Taiga: cool Pacific-Northwest pine shadows & deep emerald tone
-	tint = mix(tint, mix(vec3(0.88, 0.98, 1.05), vec3(0.98, 1.01, 0.99), l), isTaigaBiome * 0.65 * s);
-	satMod = mix(satMod, 0.95, isTaigaBiome * s);
-
-	// Swamp & Mangrove: moody mossy green-teal shadows
-	tint = mix(tint, mix(vec3(0.86, 1.02, 0.92), vec3(0.98, 1.02, 0.94), l), isSwamps * 0.72 * s);
-	satMod = mix(satMod, 0.90, isSwamps * s);
-
-	// Jungle: lush tropical emerald & warm sunlit vibrancy
-	tint = mix(tint, mix(vec3(0.94, 1.04, 0.94), vec3(1.06, 1.05, 0.94), l), isJungles * 0.65 * s);
-	satMod = mix(satMod, 1.14, isJungles * s);
-
-	// Dark Forest: fairytale deep indigo-violet shadows
-	tint = mix(tint, mix(vec3(0.88, 0.90, 1.10), vec3(0.98, 0.96, 1.03), l), isDarkForests * 0.70 * s);
-	satMod = mix(satMod, 0.93, isDarkForests * s);
-
-	// Mushroom Fields: magical lavender-magenta twilight glow
-	tint = mix(tint, mix(vec3(1.04, 0.92, 1.12), vec3(1.06, 0.97, 1.10), l), isMushroomBiome * 0.72 * s);
-	satMod = mix(satMod, 1.10, isMushroomBiome * s);
-
-	// Deep Dark: cold abyssal sculk-teal shadows & stark tension
-	tint = mix(tint, mix(vec3(0.76, 0.96, 1.08), vec3(0.88, 1.02, 1.06), l), isDeepDarkBiome * 0.85 * s);
-	satMod = mix(satMod, 0.82, isDeepDarkBiome * s);
-
-	// Lush Caves: enchanted warm emerald-gold cavern glow
-	tint = mix(tint, mix(vec3(0.92, 1.05, 0.94), vec3(1.06, 1.04, 0.92), l), isLushCaveBiome * 0.68 * s);
-	satMod = mix(satMod, 1.12, isLushCaveBiome * s);
+	// 3. Dark Forest: fairytale deep twilight indigo-violet shadows & cool mystical contrast
+	tint = mix(tint, mix(vec3(0.84, 0.86, 1.16), vec3(0.98, 0.94, 1.07), l), clamp(isDarkForests * 0.88 * s, 0.0, 1.0));
+	satMod = mix(satMod, 0.88, clamp(isDarkForests * s, 0.0, 1.0));
+	contrastMod = mix(contrastMod, 0.18, clamp(isDarkForests * s, 0.0, 1.0));
 
 	color *= tint;
 	color = mix(vec3(luma(color)), color, satMod);
+	if (contrastMod > 0.001) {
+		color = mix(color, color * color * (3.0 - 2.0 * color), contrastMod);
+	}
 	return saturate(color);
 }
 #endif

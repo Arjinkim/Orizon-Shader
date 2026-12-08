@@ -129,14 +129,6 @@
 	uniform float isDarkForests;
 	uniform float sandStorm;
 	uniform float snowStorm;
-	uniform float isDesertBiome;
-	uniform float isSnowBiome;
-	uniform float isCherryGrove;
-	uniform float isSavannaBiome;
-	uniform float isTaigaBiome;
-	uniform float isMushroomBiome;
-	uniform float isDeepDarkBiome;
-	uniform float isLushCaveBiome;
 
 #ifdef PER_BIOME_ENVIRONMENT
 
@@ -148,23 +140,7 @@
 		BiomeColors.g = isSwamps*SWAMP_G + isJungles*JUNGLE_G + isDarkForests*DARKFOREST_G + sandStorm*0.5 + snowStorm*0.8;
 		BiomeColors.b = isSwamps*SWAMP_B + isJungles*JUNGLE_B + isDarkForests*DARKFOREST_B + sandStorm*0.3 + snowStorm*1.0;
 
-		float Inbiome = isJungles+isSwamps+isDarkForests+sandStorm+snowStorm;
-
-		#ifdef ORIZON_BIOME_ATMOSPHERE
-			// Signature Orizon fog palettes for 8 additional iconic biomes
-			BiomeColors += isCherryGrove   * vec3(0.95, 0.58, 0.76) * 0.85; // Sakura Rose Mist
-			BiomeColors += isDesertBiome   * vec3(1.00, 0.72, 0.40) * 0.75; // Golden Desert Haze
-			BiomeColors += isSavannaBiome  * vec3(1.00, 0.68, 0.34) * 0.65; // Warm Savanna Dust
-			BiomeColors += isSnowBiome     * vec3(0.55, 0.80, 1.05) * 0.80; // Crisp Glacial Frost
-			BiomeColors += isTaigaBiome    * vec3(0.42, 0.64, 0.72) * 0.70; // Nordic Pine Mist
-			BiomeColors += isMushroomBiome * vec3(0.76, 0.45, 0.96) * 0.85; // Mystic Lavender Twilight
-			BiomeColors += isDeepDarkBiome * vec3(0.06, 0.38, 0.48) * 1.15; // Abyssal Sculk Teal
-			BiomeColors += isLushCaveBiome * vec3(0.48, 0.88, 0.42) * 0.80; // Bioluminescent Lush Mist
-
-			Inbiome += (isCherryGrove*0.55 + isDesertBiome*0.50 + isSavannaBiome*0.45 + isSnowBiome*0.55 + isTaigaBiome*0.50 + isMushroomBiome*0.65 + isDeepDarkBiome*0.85 + isLushCaveBiome*0.60) * float(BIOME_MOOD_STRENGTH);
-		#endif
-
-		Inbiome = clamp(Inbiome, 0.0, 1.0);
+		float Inbiome = clamp(isJungles+isSwamps+isDarkForests+sandStorm+snowStorm, 0.0, 1.0);
 		BiomeColors *= max(dot(FinalFogColor,vec3(0.33333)), MIN_LIGHT_AMOUNT*0.025 + nightVision*0.2); 
 
 		FinalFogColor = mix(FinalFogColor, BiomeColors, Inbiome);
@@ -175,19 +151,12 @@
 		inout vec4 CloudyDensity,
 		float maxDistance
 	){	
-		float Inbiome = isJungles+isSwamps+isDarkForests+sandStorm+snowStorm;
+		float Inbiome = clamp(isJungles+isSwamps+isDarkForests+sandStorm+snowStorm, 0.0, 1.0);
 
 		vec2 BiomeFogDensity = vec2(0.0); // x = uniform  ||  y = cloudy
 		BiomeFogDensity.x = isSwamps*SWAMP_UNIFORM_DENSITY + isJungles*JUNGLE_UNIFORM_DENSITY + isDarkForests*DARKFOREST_UNIFORM_DENSITY + sandStorm*0.0 + snowStorm*0.01;
 		BiomeFogDensity.y = isSwamps*SWAMP_CLOUDY_DENSITY + isJungles*JUNGLE_CLOUDY_DENSITY + isDarkForests*DARKFOREST_CLOUDY_DENSITY + sandStorm*0.5 + snowStorm*0.5;
 
-		#ifdef ORIZON_BIOME_ATMOSPHERE
-			BiomeFogDensity.x += isCherryGrove*0.09 + isDesertBiome*0.07 + isSavannaBiome*0.05 + isSnowBiome*0.08 + isTaigaBiome*0.14 + isMushroomBiome*0.16 + isDeepDarkBiome*0.28 + isLushCaveBiome*0.12;
-			BiomeFogDensity.y += isTaigaBiome*0.12 + isMushroomBiome*0.14 + isDeepDarkBiome*0.15 + isSnowBiome*0.08;
-			Inbiome += (isCherryGrove*0.45 + isDesertBiome*0.40 + isSavannaBiome*0.35 + isSnowBiome*0.45 + isTaigaBiome*0.55 + isMushroomBiome*0.60 + isDeepDarkBiome*0.85 + isLushCaveBiome*0.55) * float(BIOME_MOOD_STRENGTH);
-		#endif
-
-		Inbiome = clamp(Inbiome, 0.0, 1.0);
 		UniformDensity = mix(UniformDensity, vec4(BiomeFogDensity.x), Inbiome*maxDistance);
 		CloudyDensity  = mix(CloudyDensity,  vec4(BiomeFogDensity.y), Inbiome*maxDistance);
 	}
@@ -198,22 +167,7 @@
 		BiomeColors.g = isSwamps*SWAMP_G + isJungles*JUNGLE_G + isDarkForests*DARKFOREST_G + sandStorm*0.3 + snowStorm*0.8;
 		BiomeColors.b = isSwamps*SWAMP_B + isJungles*JUNGLE_B + isDarkForests*DARKFOREST_B + sandStorm*0.1 + snowStorm*1.0;
 
-		float Inbiome = isJungles+isSwamps+isDarkForests+sandStorm+snowStorm;
-
-		#ifdef ORIZON_BIOME_ATMOSPHERE
-			BiomeColors += isCherryGrove   * vec3(0.95, 0.58, 0.76) * 0.85;
-			BiomeColors += isDesertBiome   * vec3(1.00, 0.72, 0.40) * 0.75;
-			BiomeColors += isSavannaBiome  * vec3(1.00, 0.68, 0.34) * 0.65;
-			BiomeColors += isSnowBiome     * vec3(0.55, 0.80, 1.05) * 0.80;
-			BiomeColors += isTaigaBiome    * vec3(0.42, 0.64, 0.72) * 0.70;
-			BiomeColors += isMushroomBiome * vec3(0.76, 0.45, 0.96) * 0.85;
-			BiomeColors += isDeepDarkBiome * vec3(0.06, 0.38, 0.48) * 1.15;
-			BiomeColors += isLushCaveBiome * vec3(0.48, 0.88, 0.42) * 0.80;
-
-			Inbiome += (isCherryGrove*0.55 + isDesertBiome*0.50 + isSavannaBiome*0.45 + isSnowBiome*0.55 + isTaigaBiome*0.50 + isMushroomBiome*0.65 + isDeepDarkBiome*0.85 + isLushCaveBiome*0.60) * float(BIOME_MOOD_STRENGTH);
-		#endif
-
-		Inbiome = clamp(Inbiome, 0.0, 1.0);
+		float Inbiome = clamp(isJungles+isSwamps+isDarkForests+sandStorm+snowStorm, 0.0, 1.0);
 		DirectLightCol = BiomeColors * max(dot(DirectLightCol,vec3(0.33333)), MIN_LIGHT_AMOUNT*0.025 + nightVision*0.2); 
 		IndirectLightCol = BiomeColors * max(dot(IndirectLightCol,vec3(0.33333)), MIN_LIGHT_AMOUNT*0.025 + nightVision*0.2); 
 

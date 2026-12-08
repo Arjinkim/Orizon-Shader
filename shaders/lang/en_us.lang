@@ -876,6 +876,6 @@ option.END_SPARK_BRIGHTNESS.comment = Adjust the brilliance of floating cosmic m
 option.END_BLOCK_MYSTIC_GLOW = Obsidian Specular & End Mystic Glow
 option.END_BLOCK_MYSTIC_GLOW.comment = Gives Obsidian volcanic-glass reflections and adds mystic glow to Crying Obsidian, Chorus Flowers, End Portal Frames, and Dragon Eggs.
 option.ORIZON_BIOME_ATMOSPHERE = Orizon Enhanced Biome Atmospheres
-option.ORIZON_BIOME_ATMOSPHERE.comment = Gives 11 major biomes distinct fog palettes and smooth cinematic color moods (Cherry Grove, Desert, Savanna, Snowy/Ice, Taiga, Swamp, Jungle, Dark Forest, Mushroom, Deep Dark, Lush Caves).
+option.ORIZON_BIOME_ATMOSPHERE.comment = Gives the 3 signature biomes (Swamp, Jungle, Dark Forest) distinct cinematic color moods and richer atmosphere.
 option.BIOME_MOOD_STRENGTH = Biome Atmosphere Intensity
 option.BIOME_MOOD_STRENGTH.comment = Adjust how strongly each biome's unique fog color and atmospheric color mood stand out.
