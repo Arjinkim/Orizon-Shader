@@ -6,6 +6,7 @@
 
 [![Minecraft](https://img.shields.io/badge/Minecraft-1.20%20--%2026.3-4CAF50?style=for-the-badge&logo=minecraft&logoColor=white)](https://github.com/Arjinkim/Orizon-Shader)
 [![Iris + Sodium](https://img.shields.io/badge/Iris%20%2B%20Sodium-Recommended-6C63FF?style=for-the-badge)](https://irisshaders.dev/)
+[![OptiFine](https://img.shields.io/badge/OptiFine-Supported-2EA44F?style=for-the-badge)](https://optifine.net/)
 [![Distant Horizons](https://img.shields.io/badge/Distant%20Horizons-Supported-00B4D8?style=for-the-badge)](https://modrinth.com/mod/distanthorizons)
 [![Localization](https://img.shields.io/badge/UI%20Languages-English%20%7C%20%E0%B9%84%E0%B8%97%E0%B8%A2-FF9800?style=for-the-badge)](#localization--profiles)
 

@@ -77,8 +77,6 @@ float linearizeDepthFast(const in float depth, const in float near, const in flo
     return (n * f) / max(depth * (n - f) + f, 0.0001);
 }
 
-#define IS_LPV_ENABLED
-
 #if defined LPV_VL_FOG_ILLUMINATION && defined IS_LPV_ENABLED
 	
 	flat varying float exposure;
