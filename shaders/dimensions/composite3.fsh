@@ -145,13 +145,16 @@ vec4 BilateralUpscale(sampler2D tex, sampler2D tex2, sampler2D depth, vec2 coord
 	ivec2 posColor  = ivec2(coord*VL_RENDER_RESOLUTION);
  	ivec2 pos = ivec2(gl_FragCoord.xy*texelSize + 1);
 
-	ivec2 getRadius[5] = ivec2[](
-    ivec2(-1,-1),
-	 	ivec2( 1, 1),
-		ivec2(-1, 1),
-		ivec2( 1,-1),
-		ivec2( 0, 0)
-  );
+	ivec2 getRadius[9] = ivec2[](
+		ivec2(-1,-1), ivec2( 0,-1), ivec2( 1,-1),
+		ivec2(-1, 0), ivec2( 0, 0), ivec2( 1, 0),
+		ivec2(-1, 1), ivec2( 0, 1), ivec2( 1, 1)
+	);
+	float gaussWeights[9] = float[](
+		0.5, 1.0, 0.5,
+		1.0, 2.0, 1.0,
+		0.5, 1.0, 0.5
+	);
 
 	#ifdef DISTANT_HORIZONS
 		float diffThreshold = 0.01;
@@ -162,7 +165,7 @@ vec4 BilateralUpscale(sampler2D tex, sampler2D tex2, sampler2D depth, vec2 coord
 	vec4 RESULT = vec4(0.0);
 	float SUM = 0.0;
 
-	for (int i = 0; i < 5; i++) {
+	for (int i = 0; i < 9; i++) {
 		
 		ivec2 radius = getRadius[i];
 
@@ -172,7 +175,7 @@ vec4 BilateralUpscale(sampler2D tex, sampler2D tex2, sampler2D depth, vec2 coord
 			float offsetDepth = ld(texelFetch2D(depth, posDepth + radius * scaling + pos * scaling, 0).r);
 		#endif
 
-		float EDGES = abs(offsetDepth - referenceDepth) < diffThreshold ? 1.0 : 1e-5;
+		float EDGES = (abs(offsetDepth - referenceDepth) < diffThreshold ? 1.0 : 1e-5) * gaussWeights[i];
 		
 		RESULT += texelFetch2D(tex, posColor + radius + pos, 0) * EDGES;
 
