@@ -49,55 +49,59 @@ float endFbm(vec3 p) {
 vec3 renderEndNebulaAndBlackHole(vec3 viewDir, float time) {
     vec3 dir = normalize(viewDir);
 
-    // 1. Deep Cosmic Indigo-Violet Nebula Band
+    // 1. Deep Obsidian-Indigo Cosmic Space + Painterly Gold-Violet Nebula Band
     vec3 rotDir = dir;
-    float ang = time * 0.006;
+    float ang = time * 0.004;
     float ca = cos(ang), sa = sin(ang);
     rotDir.xz = mat2(ca, -sa, sa, ca) * rotDir.xz;
 
-    float band = exp(-abs(rotDir.y * 0.78 + rotDir.x * 0.42) * 2.8);
-    float neb1 = endFbm(rotDir * 3.0 + vec3(0.0, time * 0.012, 0.0));
-    float neb2 = endFbm(rotDir * 6.2 - vec3(time * 0.01, 0.0, time * 0.014));
+    float band = exp(-abs(rotDir.y * 0.72 + rotDir.x * 0.48) * 3.4);
+    float neb1 = endFbm(rotDir * 3.2 + vec3(0.0, time * 0.008, 0.0));
+    float neb2 = endFbm(rotDir * 6.8 - vec3(time * 0.008, 0.0, time * 0.011));
+    float dustLane = 1.0 - smoothstep(0.45, 0.78, endFbm(rotDir * 5.4 + vec3(3.1, -1.7, 2.4))) * 0.65;
 
-    vec3 nebulaCol = mix(vec3(0.05, 0.01, 0.14), vec3(0.36, 0.08, 0.58), smoothstep(0.30, 0.72, neb1));
-    nebulaCol = mix(nebulaCol, vec3(0.75, 0.22, 0.65), smoothstep(0.55, 0.85, neb2) * 0.55);
-    nebulaCol = mix(nebulaCol, vec3(0.18, 0.45, 0.85), smoothstep(0.60, 0.88, neb1 * neb2 * 1.8) * 0.45);
-    vec3 sky = nebulaCol * (0.25 + 1.05 * band) * (0.50 + 0.75 * neb1);
+    // Deep dark space background so stars, Black Hole & Ring pop with IMAX contrast
+    vec3 baseSpace = vec3(0.015, 0.006, 0.038);
+    vec3 nebulaCol = mix(vec3(0.04, 0.01, 0.12), vec3(0.28, 0.07, 0.48), smoothstep(0.32, 0.74, neb1));
+    nebulaCol = mix(nebulaCol, vec3(0.72, 0.36, 0.28), smoothstep(0.58, 0.88, neb2) * 0.42);
+    nebulaCol = mix(nebulaCol, vec3(0.10, 0.42, 0.68), smoothstep(0.62, 0.90, neb1 * neb2 * 1.85) * 0.38);
+    vec3 sky = baseSpace + nebulaCol * (0.14 + 0.95 * band) * (0.35 + 0.85 * neb1) * dustLane;
 
-    // 2. Void Abyss Up-Glow (mysterious deep-violet radiance rising from below the islands)
-    float abyssMask = smoothstep(0.18, -0.55, dir.y);
-    float abyssWave = 0.75 + 0.25 * endFbm(vec3(dir.xz * 4.5, time * 0.08));
-    vec3 abyssColor = mix(vec3(0.14, 0.03, 0.28), vec3(0.42, 0.08, 0.65), abyssWave);
-    sky += abyssColor * abyssMask * 0.65;
+    // 2. Subtle Void Abyss Horizon Glow below the islands
+    float abyssMask = smoothstep(0.12, -0.50, dir.y);
+    float abyssWave = 0.75 + 0.25 * endFbm(vec3(dir.xz * 4.5, time * 0.06));
+    vec3 abyssColor = mix(vec3(0.08, 0.03, 0.18), vec3(0.32, 0.14, 0.46), abyssWave);
+    sky += abyssColor * abyssMask * 0.42;
 
     // 3. Crisp Deep-Space Multi-Tier Starfield
-    vec3 starCell = floor(dir * 270.0);
+    vec3 starCell = floor(dir * 290.0);
     float sRnd = endHash31(starCell);
-    if (sRnd > 0.990) {
+    if (sRnd > 0.988) {
         vec3 starCenter = normalize(starCell + 0.5);
-        float dStar = length(dir - starCenter) * 270.0;
-        float twinkle = 0.68 + 0.32 * sin(time * 2.5 + sRnd * 95.0);
-        float starGlow = exp(-dStar * dStar * 42.0) * twinkle;
-        vec3 starTint = mix(vec3(0.78, 0.86, 1.0), vec3(1.0, 0.68, 0.95), fract(sRnd * 53.7));
-        starTint = mix(starTint, vec3(1.0, 0.85, 0.55), step(0.82, fract(sRnd * 19.1)));
-        sky += starTint * starGlow * 2.4;
+        float dStar = length(dir - starCenter) * 290.0;
+        float twinkle = 0.70 + 0.30 * sin(time * 2.4 + sRnd * 95.0);
+        float starGlow = exp(-dStar * dStar * 46.0) * twinkle;
+        vec3 starTint = mix(vec3(0.78, 0.88, 1.0), vec3(1.0, 0.74, 0.94), fract(sRnd * 53.7));
+        starTint = mix(starTint, vec3(1.0, 0.84, 0.52), step(0.78, fract(sRnd * 19.1)));
+        sky += starTint * starGlow * 2.8;
     }
 
-    // 4. Giant Planetary Ring sweeping diagonally across the End sky
+    // 4. Sweeping Dusty Astral Planetary Ring (organic fine ringlets + Cassini gap, no simple stripes)
     #ifdef END_PLANETARY_RING
-        vec3 ringNormal = normalize(vec3(-0.32, 0.86, 0.39));
+        vec3 ringNormal = normalize(vec3(-0.34, 0.84, 0.42));
         float planeDist = dot(dir, ringNormal);
-        float ringEnvelope = exp(-pow(planeDist / 0.068, 2.0));
-        if (ringEnvelope > 0.01) {
-            float ringCoord = planeDist * 45.0;
+        float ringEnvelope = exp(-pow(planeDist / 0.072, 2.0));
+        if (ringEnvelope > 0.008) {
             float azim = atan(dir.z, dir.x);
-            float ringBands = 0.55 + 0.45 * sin(ringCoord * 3.8 + endNoise3D(dir * 12.0) * 1.4);
-            // Cassini-style dark gap in the middle of the ring
-            float cassiniGap = 1.0 - 0.82 * exp(-pow((planeDist - 0.012) / 0.0085, 2.0));
-            float dustShimmer = 0.75 + 0.25 * endFbm(vec3(azim * 5.0 + time * 0.03, ringCoord * 0.4, 1.5));
-            float horizonFade = smoothstep(-0.15, 0.25, dir.y);
-            vec3 ringCol = mix(vec3(0.45, 0.25, 0.72), vec3(0.95, 0.72, 0.55), ringBands);
-            sky += ringCol * ringEnvelope * ringBands * cassiniGap * dustShimmer * horizonFade * 0.65;
+            float fineNoise = endFbm(vec3(planeDist * 38.0, azim * 2.5 + time * 0.015, 2.4));
+            float microNoise = endNoise3D(vec3(planeDist * 110.0, azim * 9.0, 5.1));
+            float ringlets = smoothstep(0.20, 0.82, fineNoise) * (0.65 + 0.35 * microNoise);
+            // Crisp dark Cassini division & subtle Encke gap
+            float cassiniGap = 1.0 - 0.88 * exp(-pow((planeDist - 0.014) / 0.0075, 2.0));
+            float enckeGap   = 1.0 - 0.65 * exp(-pow((planeDist + 0.026) / 0.0040, 2.0));
+            float horizonFade = smoothstep(-0.12, 0.22, dir.y);
+            vec3 ringCol = mix(vec3(0.42, 0.24, 0.68), vec3(1.05, 0.82, 0.58), smoothstep(0.30, 0.75, fineNoise));
+            sky += ringCol * ringEnvelope * ringlets * cassiniGap * enckeGap * horizonFade * 0.78;
         }
     #endif
 

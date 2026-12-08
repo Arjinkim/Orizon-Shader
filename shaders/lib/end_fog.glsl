@@ -263,104 +263,40 @@ vec4 GetVolumetricFog(
 		vec3 progressW = gbufferModelViewInverse[3].xyz+cameraPosition + d*dVWorld;
 		float distFromCam = length(progressW - cameraPosition);
 
-		//------ END STORM EFFECT
+		//------ ORIZON END ABYSS SEA OF MIST (billowing ocean of mist below the floating End islands)
+		// Keeps the sky & island combat space above Y=52 crystal clear so the Gargantua Black Hole,
+		// Astral Ring, Ender Dragon, and distant islands shine without Bliss's opaque tornado dome!
+			if (progressW.y < 52.0 && progressW.y > -40.0) {
+				vec3 drift1 = vec3(frameTimeCounter * 0.65, 0.0, frameTimeCounter * 0.38);
+				vec3 drift2 = vec3(-frameTimeCounter * 0.40, 0.0, frameTimeCounter * 0.58);
+				float seaN1 = densityAtPosFog((progressW + drift1) * vec3(0.26, 0.45, 0.26));
+				float seaN2 = densityAtPosFog((progressW + drift2) * vec3(0.68, 0.92, 0.68));
+				float billow = seaN1 * 0.66 + seaN2 * 0.34;
 
-			// determine where the vortex area ends and chaotic lightning area begins.
-			#ifdef END_LIGHTNING
-			float vortexBounds = clamp(vortexBoundRange - length(progressW), 0.0,1.0);
-			#else
-				float vortexBounds = 1.0;
-			#endif
+				// Undulating cloud tops lapping right around the underside cliffs of the End islands (Y ~ 32..48)
+				float cloudTopY = 43.0 + (seaN1 - 0.5) * 14.0 + (seaN2 - 0.5) * 6.0;
+				float topMask = smoothstep(cloudTopY + 4.5, cloudTopY - 12.0, progressW.y);
+				float bottomMask = smoothstep(-36.0, 4.0, progressW.y);
+				float nearFade = smoothstep(10.0, 30.0, distFromCam);
 
-        	vec3 lightPosition = LightSourcePosition(progressW, cameraPosition, vortexBounds);
-			vec3 lightColors = LightSourceColors(vortexBounds, lightningflash);
-
-			float volumeDensity = fogShape(progressW);
-			
-			float clearArea =  1.0-min(max(1.0 - distFromCam / 140.0, 0.0), 1.0);
-			float stormDensity = min(volumeDensity, clearArea*clearArea * END_STORM_DENSTIY * 0.28);
-			
-			#ifdef THE_ORB
-				stormDensity += min(50.0*max(1.0 - length(lightPosition)/10,0.0),1.0);
-			#endif
-			
-			float volumeCoeff = exp(-stormDensity*dd*dL);
-
-
-			vec3 lightsources = LightSourceLighting(progressW, lightPosition, dither2, volumeDensity, lightColors, vortexBounds);
-			vec3 indirect = vec3(0.45, 0.35, 0.75) * 0.16 * (exp((volumeDensity*volumeDensity) * -50) * 0.9 + 0.1);
-			vec3 stormLighting = indirect + lightsources;
-			
-			color += (stormLighting - stormLighting*volumeCoeff) * absorbance;
-        	absorbance *= volumeCoeff;
-
-		//------ END ABYSS SEA OF MIST (thick billowing volumetric fog underneath the End islands)
-			if (progressW.y < 54.0 && progressW.y > -35.0) {
-				vec3 drift1 = vec3(frameTimeCounter * 0.75, 0.0, frameTimeCounter * 0.42);
-				vec3 drift2 = vec3(-frameTimeCounter * 0.45, 0.0, frameTimeCounter * 0.65);
-				float seaN1 = densityAtPosFog((progressW + drift1) * vec3(0.28, 0.45, 0.28));
-				float seaN2 = densityAtPosFog((progressW + drift2) * vec3(0.72, 0.95, 0.72));
-				float billow = seaN1 * 0.68 + seaN2 * 0.32;
-
-				// Undulating cloud top lapping right around the underside cliffs of the End islands (Y ~ 34..50)
-				float cloudTopY = 44.0 + (seaN1 - 0.5) * 14.0 + (seaN2 - 0.5) * 6.0;
-				float topMask = smoothstep(cloudTopY + 4.0, cloudTopY - 12.0, progressW.y);
-				float bottomMask = smoothstep(-32.0, 2.0, progressW.y);
-				float nearFade = smoothstep(10.0, 28.0, distFromCam);
-
-				float seaDensity = topMask * bottomMask * nearFade * smoothstep(0.18, 0.72, billow) * 0.055;
+				float seaDensity = topMask * bottomMask * nearFade * smoothstep(0.16, 0.72, billow) * 0.064;
 				if (seaDensity > 0.0001) {
 					float seaCoeff = exp(-seaDensity * dd * dL);
-					// Bright pale luminous End-mist crests + moody deep twilight-violet underside shadows
-					float crestShade = clamp((progressW.y - (cloudTopY - 22.0)) / 24.0, 0.0, 1.0);
-					float puffShade = clamp(0.42 + 0.58 * crestShade * (0.55 + 0.45 * seaN2), 0.0, 1.0);
-					vec3 seaShadowCol = vec3(0.22, 0.16, 0.34);
-					vec3 seaCrestCol  = vec3(0.76, 0.72, 0.62);
-					vec3 seaLight = mix(seaShadowCol, seaCrestCol, puffShade) * (0.55 + 0.22 * skyPhase);
+					// Warm sunlit-gold End-stone crests lit by the Black Hole + deep cosmic indigo-violet troughs
+					float crestShade = clamp((progressW.y - (cloudTopY - 20.0)) / 22.0, 0.0, 1.0);
+					float puffShade = clamp(0.32 + 0.68 * crestShade * (0.50 + 0.50 * seaN2), 0.0, 1.0);
+					vec3 seaShadowCol = vec3(0.14, 0.07, 0.26);
+					vec3 seaCrestCol  = vec3(0.84, 0.70, 0.58);
+					vec3 seaLight = mix(seaShadowCol, seaCrestCol, puffShade) * 0.62;
 					color += (seaLight - seaLight * seaCoeff) * absorbance;
 					absorbance *= seaCoeff;
 				}
 			}
 
-		//------ HAZE EFFECT
-			// dont make haze contrube to absorbance.
-			float hazeDensity = 0.001* END_HAZE_DENSTIY;
-			vec3 hazeLighting = vec3(0.3,0.6,1.0) * skyPhase;
-			color += (hazeLighting - hazeLighting*exp(-hazeDensity*dd*dL)) * absorbance;
-
-
-		// // determine where the vortex area ends and chaotic lightning area begins.
-		// float vortexBounds = clamp(vortexBoundRange - length(progressW), 0.0,1.0);
-
-        // vec3 lightPosition = LightSourcePosition(progressW, cameraPosition, vortexBounds);
-		// vec3 lightColors = LightSourceColors(vortexBounds, lightningflash);
-
-		// volumeDensity += max(1.0 - length(vec3(lightPosition.x,lightPosition.y*2,lightPosition.z))/50,0.0) * vortexBounds;
-		
-		// float clearArea =  1.0-min(max(1.0 - length(progressW - cameraPosition) / 100,0.0),1.0);
-		// float density = min(volumeDensity * clearArea, END_STORM_DENSTIY);
-
-		// ///// ----- air lighting, the haze
-		// 	float distanceFog =  max(1.0 - length(progressW - cameraPosition) / max(far, 32.0 * 13.0),0.0);
-		// 	float hazeDensity = min(exp2(distanceFog * -25)+0.0005,1.0);
-		// 	vec3 hazeColor = vec3(0.3,0.75,1.0) * 0.3;
-		// 	color += (hazeColor - hazeColor*exp(-hazeDensity*dd*dL)) * absorbance;
-
-		// ///// ----- main lighting
-		// 	vec3 voidLighting = vec3(1.0,0.0,0.8) * 0.1 * (1-exp(volumeDensity * -25)) * max(exp2(-1 * sqrt(max(progressW.y - -60,0.0))),0.0) ;
-
-		// 	vec3 ambient = vec3(0.5,0.75,1.0) * 0.2  * (exp((volumeDensity*volumeDensity) * -50) * 0.9 + 0.1);
-		// 	float shadows = 0;
-		// 	vec3 lightsources = LightSourceLighting(progressW, lightPosition, dither2, volumeDensity, lightColors, vortexBounds);
-		// 	vec3 lighting = lightsources + ambient + voidLighting;
-
-		// 	#ifdef THE_ORB
-		// 		density += min(50.0*max(1.0 - length(lightPosition)/10,0.0),1.0);
-		// 	#endif
-
-		// ///// ----- blend
-		// 	color += (lighting - lighting*exp(-(density)*dd*dL)) * absorbance;
-        // 	absorbance *= exp(-max(density,hazeDensity)*dd*dL);
+		//------ SUBTLE DISTANT COSMIC DEPTH HAZE (ultra-clean, never clouds the sky)
+			float hazeDensity = 0.00025 * END_HAZE_DENSTIY;
+			vec3 hazeLighting = vec3(0.18, 0.10, 0.32) * (0.4 + 0.6 * smoothstep(55.0, 20.0, progressW.y));
+			color += (hazeLighting - hazeLighting * exp(-hazeDensity * dd * dL)) * absorbance;
 
 		//------ LPV FOG EFFECT
 			#if defined LPV_VL_FOG_ILLUMINATION && defined EXCLUDE_WRITE_TO_LUT
