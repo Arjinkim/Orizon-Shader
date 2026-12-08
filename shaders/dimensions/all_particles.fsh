@@ -387,8 +387,12 @@ void main() {
 			weatherLight = max(weatherSky + weatherSun, weatherMin) + weatherTorch;
 		#endif
 
-		vec3 weatherColor = Albedo * weatherLight * 1.35;
-		float weatherAlpha = clamp(TEXTURE.a * mix(0.55, 0.82, rainStrength), 0.0, 0.88);
+		// Replace vanilla cartoon-blue rain texture with realistic translucent silvery-clear water streaks
+		// (while keeping snowflakes crisp pure white)
+		float weatherLuma = dot(Albedo, vec3(0.299, 0.587, 0.114));
+		vec3 realisticWeatherAlbedo = mix(vec3(0.88, 0.92, 0.96) * max(weatherLuma * 1.45, 0.55), Albedo, 0.12);
+		vec3 weatherColor = realisticWeatherAlbedo * weatherLight * 1.35;
+		float weatherAlpha = clamp(TEXTURE.a * mix(0.45, 0.72, rainStrength), 0.0, 0.78);
 
 		gl_FragData[0] = vec4(weatherColor * 0.1, weatherAlpha);
 		gl_FragData[1] = vec4(0.0, 0.0, 0.0, TEXTURE.a); // for bloomy rain and stuff
