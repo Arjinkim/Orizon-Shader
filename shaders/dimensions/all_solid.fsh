@@ -4,8 +4,6 @@
 #include "/lib/blocks.glsl"
 #include "/lib/entities.glsl"
 #include "/lib/items.glsl"
-#include "/lib/ore_materials.glsl"
-#include "/lib/rain_ripples.glsl"
 
 flat varying int NameTags;
 
@@ -79,6 +77,9 @@ uniform vec3 cameraPosition;
 uniform float rainStrength;
 uniform sampler2D noisetex;//depth
 uniform sampler2D depthtex0;
+
+#include "/lib/ore_materials.glsl"
+#include "/lib/rain_ripples.glsl"
 
 
 uniform vec4 entityColor;

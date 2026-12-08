@@ -694,7 +694,8 @@ if (gl_FragCoord.x * texelSize.x < 1.0  && gl_FragCoord.y * texelSize.y < 1.0 )	
 	
 	vec3 FinalColor = (Indirect_lighting + Direct_lighting) * Albedo;
 
-	#if defined SHORE_FOAM && !defined HAND
+	#ifdef SHORE_FOAM
+	#ifndef HAND
 		if (isWater && isEyeInWater == 0 && abs(worldSpaceNormal.y) > 0.4) {
 			vec2 screenUV = gl_FragCoord.xy * texelSize;
 			float bgDepth = texture2D(depthtex1, screenUV).x;
@@ -716,6 +717,7 @@ if (gl_FragCoord.x * texelSize.x < 1.0  && gl_FragCoord.y * texelSize.y < 1.0 )	
 				}
 			}
 		}
+	#endif
 	#endif
 
 	#if defined BorderFog && defined OVERWORLD_SHADER

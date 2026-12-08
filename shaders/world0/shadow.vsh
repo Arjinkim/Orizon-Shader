@@ -119,7 +119,7 @@ vec3 viewToWorld(vec3 viewPos) {
 }
 
 // uniform int renderStage;
-uniform float rainStrength;
+// rainStrength is declared above waving.glsl
 
 // uniform mat4 gbufferModelViewInverse;
 void main() {

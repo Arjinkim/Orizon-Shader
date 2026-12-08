@@ -7,7 +7,7 @@
  * Leaves all normal stone, dirt, granite, diorite, andesite 100% untouched.
  */
 
-uniform float frameTimeCounter;
+// frameTimeCounter is declared by the parent fragment shader (all_solid.fsh)
 
 float ore_max3(vec3 v) { return max(max(v.r, v.g), v.b); }
 float ore_min3(vec3 v) { return min(min(v.r, v.g), v.b); }

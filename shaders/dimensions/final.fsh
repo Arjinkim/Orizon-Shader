@@ -15,7 +15,6 @@ uniform float aspectRatio;
 
 uniform int hideGUI;
 uniform float rainStrength;
-uniform int isEyeInWater;
 uniform ivec2 eyeBrightnessSmooth;
 
 #include "/lib/color_transforms.glsl"
