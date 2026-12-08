@@ -1,10 +1,11 @@
 #define ffstep(x,y) clamp((y - x) * 1e35,0.0,1.0)
 
 vec3 drawSun(float cosY, float sunInt,vec3 nsunlight,vec3 inColor){
-	float sunDisc = pow(smoothstep(cos(0.0093084168595*3.2),cos(0.0093084168595*1.8),cosY),3.)*0.62;
-	float corona = pow(clamp(cosY, 0.0, 1.0), 36.0) * 0.055;
-	float wideGlow = pow(clamp(cosY, 0.0, 1.0), 6.0) * 0.018;
-	return inColor + (nsunlight / 0.0008821203) * (sunDisc + corona + wideGlow);
+	float sunDisc = pow(smoothstep(cos(0.0093084168595*2.4),cos(0.0093084168595*1.5),cosY),3.)*0.62;
+	// Keep tight, natural solar corona & atmospheric glare outside the 1/0.000882 solid-angle divisor
+	float corona = pow(clamp(cosY, 0.0, 1.0), 256.0) * 1.2;
+	float wideGlow = pow(clamp(cosY, 0.0, 1.0), 24.0) * 0.12;
+	return inColor + (nsunlight / 0.0008821203) * sunDisc + nsunlight * (corona + wideGlow);
 }
 
 vec3 drawMoon(vec3 PlayerPos, vec3 WorldSunVec, vec3 Color, inout vec3 occludeStars){
