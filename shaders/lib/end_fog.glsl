@@ -268,59 +268,57 @@ vec4 GetVolumetricFog(
 		vec3 progressW = gbufferModelViewInverse[3].xyz+cameraPosition + d*dVWorld;
 		float distFromCam = length(progressW - cameraPosition);
 
-		//------ 1. ORIZON END ABYSS SEA OF MIST (billowing ocean of mist below & lapping the island cliffs)
+		//------ 1. ORIZON END ABYSS SEA OF MIST (dreamy orchid-violet mist below & lapping the island cliffs)
 			if (progressW.y < 58.0 && progressW.y > -40.0) {
-				vec3 drift1 = vec3(frameTimeCounter * 0.65, 0.0, frameTimeCounter * 0.38);
-				vec3 drift2 = vec3(-frameTimeCounter * 0.40, 0.0, frameTimeCounter * 0.58);
-				float seaN1 = densityAtPosFog((progressW + drift1) * vec3(0.26, 0.45, 0.26));
-				float seaN2 = densityAtPosFog((progressW + drift2) * vec3(0.68, 0.92, 0.68));
+				vec3 drift1 = vec3(frameTimeCounter * 0.55, 0.0, frameTimeCounter * 0.32);
+				vec3 drift2 = vec3(-frameTimeCounter * 0.35, 0.0, frameTimeCounter * 0.48);
+				float seaN1 = densityAtPosFog((progressW + drift1) * vec3(0.24, 0.45, 0.24));
+				float seaN2 = densityAtPosFog((progressW + drift2) * vec3(0.62, 0.88, 0.62));
 				float billow = seaN1 * 0.66 + seaN2 * 0.34;
 
-				// Undulating cloud tops lapping right around the edges & cliffs of the End islands (Y ~ 38..54)
-				float cloudTopY = 47.0 + (seaN1 - 0.5) * 14.0 + (seaN2 - 0.5) * 6.0;
-				float topMask = smoothstep(cloudTopY + 5.0, cloudTopY - 12.0, progressW.y);
+				float cloudTopY = 47.0 + (seaN1 - 0.5) * 12.0 + (seaN2 - 0.5) * 5.0;
+				float topMask = smoothstep(cloudTopY + 6.0, cloudTopY - 12.0, progressW.y);
 				float bottomMask = smoothstep(-36.0, 4.0, progressW.y);
-				float nearFade = smoothstep(10.0, 30.0, distFromCam);
+				float nearFade = smoothstep(10.0, 32.0, distFromCam);
 
-				float seaDensity = topMask * bottomMask * nearFade * smoothstep(0.15, 0.72, billow) * 0.068;
+				float seaDensity = topMask * bottomMask * nearFade * smoothstep(0.16, 0.72, billow) * 0.055;
 				if (seaDensity > 0.0001) {
 					float seaCoeff = exp(-seaDensity * dd * dL);
-					// Warm sunlit-gold crests lit by the Black Hole + deep cosmic indigo-violet troughs
 					float crestShade = clamp((progressW.y - (cloudTopY - 20.0)) / 22.0, 0.0, 1.0);
-					float puffShade = clamp(0.32 + 0.68 * crestShade * (0.50 + 0.50 * seaN2), 0.0, 1.0);
-					vec3 seaShadowCol = vec3(0.14, 0.08, 0.28);
-					vec3 seaCrestCol  = mix(vec3(0.68, 0.52, 0.72), vec3(0.95, 0.76, 0.56), bhGlow * 0.65 + 0.25);
-					vec3 seaLight = mix(seaShadowCol, seaCrestCol, puffShade) * 0.62;
+					float puffShade = clamp(0.38 + 0.62 * crestShade * (0.55 + 0.45 * seaN2), 0.0, 1.0);
+					vec3 seaShadowCol = vec3(0.22, 0.11, 0.38);
+					vec3 seaCrestCol  = mix(vec3(0.74, 0.46, 0.92), vec3(0.95, 0.64, 0.82), bhGlow * 0.55 + 0.20);
+					vec3 seaLight = mix(seaShadowCol, seaCrestCol, puffShade) * 0.68;
 					color += (seaLight - seaLight * seaCoeff) * absorbance;
 					absorbance *= seaCoeff;
 				}
 			}
 
-		//------ 2. DRIFTING ASTRAL ISLAND MIST (soft wispy fog around pillars, Chorus trees & End Cities)
-			if (progressW.y > 40.0 && progressW.y < 108.0 && distFromCam > 14.0) {
-				vec3 wispDrift = vec3(frameTimeCounter * 0.90, 0.0, -frameTimeCounter * 0.55);
-				float wispN1 = densityAtPosFog((progressW + wispDrift) * vec3(0.18, 0.55, 0.18));
-				float wispN2 = densityAtPosFog((progressW - wispDrift * 0.6) * vec3(0.42, 0.85, 0.42));
-				float wispField = smoothstep(0.40, 0.80, wispN1 * 0.65 + wispN2 * 0.35);
+		//------ 2. LUMINOUS LAVENDER-ORCHID ISLAND MIST (soft wispy curtains weaving through Chorus & End Cities)
+			if (progressW.y > 42.0 && progressW.y < 112.0 && distFromCam > 14.0) {
+				vec3 wispDrift = vec3(frameTimeCounter * 0.75, 0.0, -frameTimeCounter * 0.45);
+				float wispN1 = densityAtPosFog((progressW + wispDrift) * vec3(0.16, 0.48, 0.16));
+				float wispN2 = densityAtPosFog((progressW - wispDrift * 0.5) * vec3(0.38, 0.75, 0.38));
+				float wispField = smoothstep(0.36, 0.78, wispN1 * 0.65 + wispN2 * 0.35);
 
-				float wispHeight = smoothstep(42.0, 58.0, progressW.y) * smoothstep(106.0, 68.0, progressW.y);
-				float wispNear = smoothstep(14.0, 48.0, distFromCam);
-				float wispDensity = wispField * wispHeight * wispNear * 0.0052;
+				float wispHeight = smoothstep(42.0, 56.0, progressW.y) * smoothstep(110.0, 68.0, progressW.y);
+				float wispNear = smoothstep(14.0, 44.0, distFromCam);
+				float wispDensity = wispField * wispHeight * wispNear * 0.0046;
 
 				if (wispDensity > 0.00005) {
 					float wispCoeff = exp(-wispDensity * dd * dL);
-					vec3 wispCol = mix(vec3(0.24, 0.17, 0.42), vec3(0.64, 0.48, 0.42), bhGlow * 0.65) * 0.55;
+					vec3 wispCol = mix(vec3(0.56, 0.32, 0.82), vec3(0.88, 0.54, 0.78), bhGlow * 0.55) * 0.74;
 					color += (wispCol - wispCol * wispCoeff) * absorbance;
 					absorbance *= wispCoeff;
 				}
 			}
 
-		//------ 3. ATMOSPHERIC COSMIC DEPTH FOG (soft distance depth haze, fades cleanly above Y=135 so sky stays crisp)
-			float depthHeightFade = smoothstep(138.0, 56.0, progressW.y);
-			float depthNearFade = smoothstep(12.0, 44.0, distFromCam);
-			float hazeDensity = (0.0020 * depthHeightFade + 0.00018) * depthNearFade * max(END_HAZE_DENSTIY * 5.0, 0.5);
+		//------ 3. LUMINOUS ORCHID AERIAL-PERSPECTIVE FOG (makes distant Chorus & End Cities glow in violet-rose mist)
+			float depthHeightFade = smoothstep(128.0, 54.0, progressW.y);
+			float depthNearFade = smoothstep(12.0, 42.0, distFromCam);
+			float hazeDensity = (0.0048 * depthHeightFade + 0.00012) * depthNearFade * max(END_HAZE_DENSTIY * 5.0, 0.5);
 			float hazeCoeff = exp(-hazeDensity * dd * dL);
-			vec3 hazeLighting = mix(vec3(0.18, 0.12, 0.34), vec3(0.46, 0.34, 0.38), bhGlow * 0.55) * (0.45 + 0.55 * depthHeightFade);
+			vec3 hazeLighting = mix(vec3(0.48, 0.25, 0.76), vec3(0.82, 0.48, 0.78), bhGlow * 0.50) * (0.42 + 0.58 * depthHeightFade);
 			color += (hazeLighting - hazeLighting * hazeCoeff) * absorbance;
 			absorbance *= hazeCoeff;
 

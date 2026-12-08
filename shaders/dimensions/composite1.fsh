@@ -1221,9 +1221,9 @@ void main() {
 		
 		#ifdef END_SHADER
 			float skyUp = clamp(slopednormal.y * 0.5 + 0.5, 0.0, 1.0);
-			Indirect_lighting = mix(vec3(0.22, 0.14, 0.40), vec3(0.42, 0.32, 0.58), skyUp) * 0.58;
+			Indirect_lighting = mix(vec3(0.28, 0.20, 0.38), vec3(0.50, 0.40, 0.62), skyUp) * 0.64;
 			
-			Indirect_lighting = Indirect_lighting + 0.55 * mix(-Indirect_lighting * 0.4, Indirect_lighting * clamp(dot(slopednormal, -feetPlayerPos_normalized) * 0.5 + 0.5, 0.0, 1.0), clamp(pow(1.0 - pow(1.0 - SSAO_SSS.x, 0.5), 2.0), 0.0, 1.0));
+			Indirect_lighting = Indirect_lighting + 0.50 * mix(-Indirect_lighting * 0.38, Indirect_lighting * clamp(dot(slopednormal, -feetPlayerPos_normalized) * 0.5 + 0.5, 0.0, 1.0), clamp(pow(1.0 - pow(1.0 - SSAO_SSS.x, 0.5), 2.0), 0.0, 1.0));
 		#endif
 		
 		#ifdef IS_LPV_ENABLED

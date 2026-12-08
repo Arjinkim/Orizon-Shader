@@ -49,7 +49,7 @@ float endFbm(vec3 p) {
 vec3 renderEndNebulaAndBlackHole(vec3 viewDir, float time) {
     vec3 dir = normalize(viewDir);
 
-    // 1. Deep Obsidian-Indigo Cosmic Space + Painterly Gold-Violet Nebula Band
+    // 1. Velvety Plum-Violet Deep Space + Subtle Cosmic Nebula
     vec3 rotDir = dir;
     float ang = time * 0.004;
     float ca = cos(ang), sa = sin(ang);
@@ -58,32 +58,46 @@ vec3 renderEndNebulaAndBlackHole(vec3 viewDir, float time) {
     float band = exp(-abs(rotDir.y * 0.72 + rotDir.x * 0.48) * 3.4);
     float neb1 = endFbm(rotDir * 3.2 + vec3(0.0, time * 0.008, 0.0));
     float neb2 = endFbm(rotDir * 6.8 - vec3(time * 0.008, 0.0, time * 0.011));
-    float dustLane = 1.0 - smoothstep(0.45, 0.78, endFbm(rotDir * 5.4 + vec3(3.1, -1.7, 2.4))) * 0.65;
+    float dustLane = 1.0 - smoothstep(0.45, 0.78, endFbm(rotDir * 5.4 + vec3(3.1, -1.7, 2.4))) * 0.60;
 
-    // Deep dark space background so stars, Black Hole & Ring pop with IMAX contrast
-    vec3 baseSpace = vec3(0.015, 0.006, 0.038);
-    vec3 nebulaCol = mix(vec3(0.04, 0.01, 0.12), vec3(0.28, 0.07, 0.48), smoothstep(0.32, 0.74, neb1));
-    nebulaCol = mix(nebulaCol, vec3(0.72, 0.36, 0.28), smoothstep(0.58, 0.88, neb2) * 0.42);
-    nebulaCol = mix(nebulaCol, vec3(0.10, 0.42, 0.68), smoothstep(0.62, 0.90, neb1 * neb2 * 1.85) * 0.38);
-    vec3 sky = baseSpace + nebulaCol * (0.14 + 0.95 * band) * (0.35 + 0.85 * neb1) * dustLane;
+    // Deep velvety plum-indigo zenith so stars, curtains, Black Hole & Ring pop cleanly
+    vec3 baseSpace = vec3(0.032, 0.014, 0.056);
+    vec3 nebulaCol = mix(vec3(0.08, 0.03, 0.16), vec3(0.32, 0.12, 0.48), smoothstep(0.32, 0.74, neb1));
+    nebulaCol = mix(nebulaCol, vec3(0.68, 0.34, 0.52), smoothstep(0.58, 0.88, neb2) * 0.35);
+    vec3 sky = baseSpace + nebulaCol * (0.10 + 0.55 * band) * (0.35 + 0.75 * neb1) * dustLane;
 
-    // 2. Subtle Void Abyss Horizon Glow below the islands
-    float abyssMask = smoothstep(0.12, -0.50, dir.y);
-    float abyssWave = 0.75 + 0.25 * endFbm(vec3(dir.xz * 4.5, time * 0.06));
-    vec3 abyssColor = mix(vec3(0.08, 0.03, 0.18), vec3(0.32, 0.14, 0.46), abyssWave);
-    sky += abyssColor * abyssMask * 0.42;
+    // 2. Luminous Lavender-Orchid Horizon Aura & Vertical Astral Curtain Beams (360-deg seamless)
+    vec2 horizDir = normalize(dir.xz + vec2(1e-5, 0.0));
+    float horizonGlow = exp(-max(dir.y, 0.0) * 5.4) * smoothstep(-0.45, 0.02, dir.y);
+    float belowGlow   = smoothstep(0.05, -0.45, dir.y);
 
-    // 3. Crisp Deep-Space Multi-Tier Starfield
-    vec3 starCell = floor(dir * 290.0);
+    // Seamless vertical shimmering light pillars rising smoothly from the horizon
+    float tShift = time * 0.045;
+    float cBroad = endFbm(vec3(horizDir * 2.8 + vec2(tShift, -tShift * 0.6), dir.y * 0.35 + 1.2));
+    float cFine  = endFbm(vec3(horizDir * 8.5 - vec2(tShift * 1.4, tShift * 0.8), dir.y * 0.25 + 4.7));
+    float cShaft = smoothstep(0.34, 0.78, cBroad) * (0.45 + 0.85 * smoothstep(0.38, 0.82, cFine));
+    float curtainHeight = exp(-max(dir.y, 0.0) * 2.55) * smoothstep(-0.22, 0.04, dir.y);
+    float warmPatch = smoothstep(0.46, 0.76, endFbm(vec3(horizDir * 1.9 + vec2(-tShift * 0.5, 2.1), 0.4)));
+
+    vec3 orchidCol = vec3(0.68, 0.36, 0.92);
+    vec3 roseCol   = vec3(0.96, 0.56, 0.80);
+    vec3 curtainCol = mix(orchidCol, roseCol, warmPatch);
+
+    sky += mix(vec3(0.46, 0.22, 0.70), vec3(0.76, 0.44, 0.84), warmPatch * 0.65) * horizonGlow * 0.72;
+    sky += curtainCol * cShaft * curtainHeight * 0.95;
+    sky += vec3(0.28, 0.14, 0.44) * belowGlow * 0.55;
+
+    // 3. Crisp Sparkling Starfield (bright white-lavender pinpoints visible in the upper plum sky)
+    vec3 starCell = floor(dir * 240.0);
     float sRnd = endHash31(starCell);
-    if (sRnd > 0.988) {
+    if (sRnd > 0.985) {
         vec3 starCenter = normalize(starCell + 0.5);
-        float dStar = length(dir - starCenter) * 290.0;
-        float twinkle = 0.70 + 0.30 * sin(time * 2.4 + sRnd * 95.0);
-        float starGlow = exp(-dStar * dStar * 46.0) * twinkle;
-        vec3 starTint = mix(vec3(0.78, 0.88, 1.0), vec3(1.0, 0.74, 0.94), fract(sRnd * 53.7));
-        starTint = mix(starTint, vec3(1.0, 0.84, 0.52), step(0.78, fract(sRnd * 19.1)));
-        sky += starTint * starGlow * 2.8;
+        float dStar = length(dir - starCenter) * 240.0;
+        float twinkle = 0.72 + 0.28 * sin(time * 2.4 + sRnd * 95.0);
+        float starGlow = exp(-dStar * dStar * 38.0) * twinkle;
+        float starVis = smoothstep(-0.02, 0.22, dir.y);
+        vec3 starTint = mix(vec3(0.92, 0.90, 1.0), vec3(1.0, 0.82, 0.96), fract(sRnd * 53.7));
+        sky += starTint * starGlow * starVis * 3.2;
     }
 
     // 4. Sweeping Dusty Astral Planetary Ring (organic fine ringlets + Cassini gap, no simple stripes)
