@@ -731,6 +731,14 @@ if (gl_FragCoord.x * texelSize.x < 1.0  && gl_FragCoord.y * texelSize.y < 1.0 )	
 			if (bgDepth < 1.0) {
 				vec3 bgViewPos = toScreenSpace(vec3(screenUV / RENDER_SCALE, bgDepth));
 				float waterThickness = max(abs(bgViewPos.z) - abs(viewPos.z), 0.0);
+				// Subtle crystal-clear tropical turquoise scatter in sunlit shallow beach water
+				#ifdef OVERWORLD_SHADER
+				if (waterThickness < 4.5 && sunElevation > 0.05) {
+					float shallowFactor = (1.0 - smoothstep(0.35, 4.5, waterThickness)) * smoothstep(0.05, 0.25, sunElevation) * (1.0 - rainStrength * 0.75);
+					vec3 turquoiseTint = (Indirect_lighting + Direct_lighting * 0.85) * vec3(0.06, 0.42, 0.48);
+					FinalColor = mix(FinalColor, turquoiseTint, shallowFactor * 0.28);
+				}
+				#endif
 				if (waterThickness < 0.75) {
 					vec3 foamWorldPos = feetPlayerPos + cameraPosition;
 					float foamNoise1 = texture2D(noisetex, foamWorldPos.xz * 0.18 + vec2(frameTimeCounter * 0.025, -frameTimeCounter * 0.018)).r;

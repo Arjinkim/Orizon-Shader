@@ -20,9 +20,10 @@ vec3 renderBiomeAmbientParticles(
     float isSnow,
     float isLushSwamp,
     float isForestCherry,
-    float sunVis
+    float sunVis,
+    float goldenMotes
 ) {
-    float activeWeight = max(isSnow, max(isLushSwamp, isForestCherry));
+    float activeWeight = max(max(isSnow, max(isLushSwamp, isForestCherry)), goldenMotes * 0.85);
     if (activeWeight <= 0.05) return vec3(0.0);
 
     float maxD = swappedDepth >= 1.0 ? 28.0 : min(pixelDist - 0.3, 28.0);
@@ -77,7 +78,12 @@ vec3 renderBiomeAmbientParticles(
             float farFade = clamp(1.0 - projT / 28.0, 0.0, 1.0);
 
             vec3 pCol = vec3(0.0);
-            if (isSnow >= isLushSwamp && isSnow >= isForestCherry) {
+            float biomeMax = max(isSnow, max(isLushSwamp, isForestCherry));
+            if (biomeMax < 0.25 && goldenMotes > 0.05) {
+                // Warm shimmering Golden Hour sunlit dust & pollen motes
+                float shimmer = 0.55 + 0.45 * sin(time * 2.4 + px * 6.28318);
+                pCol = vec3(1.25, 0.96, 0.52) * shimmer * 0.78;
+            } else if (isSnow >= isLushSwamp && isSnow >= isForestCherry) {
                 // Crisp sunlit icy-white snowflakes
                 pCol = vec3(0.85, 0.92, 1.05) * (0.28 + 0.72 * sunVis);
             } else if (isLushSwamp >= isForestCherry) {

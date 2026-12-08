@@ -750,7 +750,8 @@ vec3 SubsurfaceScattering_sun(vec3 albedo, float Scattering, float Density, floa
 	scatter *= 1.0 + CustomPhase(lightPos)*6.0; // ~10x brighter at the peak
 
 	#ifdef BOTANICAL_LEAF_SSS
-		vec3 chlorophyllTint = mix(vec3(1.0), albedo * vec3(1.15, 1.35, 0.50) + vec3(0.04, 0.10, 0.02), clamp(Density * 1.5, 0.0, 1.0));
+		float backlitBoost = 1.0 + 0.60 * pow(clamp(lightPos, 0.0, 1.0), 2.2);
+		vec3 chlorophyllTint = mix(vec3(1.0), (albedo * vec3(1.25, 1.48, 0.42) + vec3(0.06, 0.14, 0.02)) * backlitBoost, clamp(Density * 1.5, 0.0, 1.0));
 		scatter *= chlorophyllTint;
 	#endif
 
@@ -1120,8 +1121,13 @@ void main() {
 		float estimatedSunDepth = Vdiff; //assuming water plane
 		Absorbtion = mix(exp(-2.0 * totEpsilon * estimatedDepth), exp(-8.0 * totEpsilon), depthfalloff);
 
+		// Tropical shallow-water turquoise clarity & crisp sunlit shoreline caustics
+		float shallowTurquoise = (1.0 - smoothstep(0.4, 5.5, estimatedDepth)) * clamp(WsunVec.y * 2.5, 0.0, 1.0) * (1.0 - rainStrength * 0.7);
+		Absorbtion *= mix(vec3(1.0), vec3(0.84, 1.08, 1.12), shallowTurquoise);
+
 		// apply caustics to the lighting, and make sure they dont look weird
-		DirectLightColor *= mix(1.0, waterCaustics(feetPlayerPos + cameraPosition, WsunVec)*WATER_CAUSTICS_BRIGHTNESS + 0.25, clamp(estimatedDepth,0,1));
+		float causticBoost = mix(1.0, 1.38, shallowTurquoise);
+		DirectLightColor *= mix(1.0, waterCaustics(feetPlayerPos + cameraPosition, WsunVec)*WATER_CAUSTICS_BRIGHTNESS*causticBoost + 0.25, clamp(estimatedDepth,0,1));
 
 		#ifdef UNDERWATER_GOD_RAYS
 			if (isEyeInWater == 1) {
@@ -1359,6 +1365,12 @@ void main() {
 
 		#ifdef OVERWORLD_SHADER
 			Direct_lighting =  max(DirectLightColor * NdotL * Shadows, DirectLightColor * Direct_SSS);
+			// Soft warm sunlit ground bounce light in shaded undersides & eaves during clear daytime
+			float dayBounceMask = smoothstep(0.05, 0.25, unsigned_WsunVec.y) * (1.0 - rainStrength * 0.85) * lightmap.y;
+			if (dayBounceMask > 0.01) {
+				float bounceFacing = clamp(0.60 - slopednormal.y * 0.55, 0.0, 1.0);
+				Indirect_lighting += DirectLightColor * vec3(1.05, 0.96, 0.76) * 0.085 * bounceFacing * dayBounceMask * SSAO_SSS.x * cloudShadow;
+			}
 		#endif
 
 		gl_FragData[0].rgb = (Indirect_lighting + Direct_lighting) * albedo;
@@ -1410,7 +1422,8 @@ void main() {
 	#endif
 
 	#if defined AMBIENT_BIOME_PARTICLES && defined OVERWORLD_SHADER
-		gl_FragData[0].rgb += renderBiomeAmbientParticles(feetPlayerPos_normalized, length(feetPlayerPos), cameraPosition, frameTimeCounter, swappedDepth, isSnowBiome, isLushOrSwamp, isCherryOrForest, clamp(unsigned_WsunVec.y * 2.0 + 0.15, 0.0, 1.0));
+		float goldenHourMotes = smoothstep(0.01, 0.10, unsigned_WsunVec.y) * (1.0 - smoothstep(0.24, 0.42, unsigned_WsunVec.y)) * (1.0 - rainStrength * 2.0);
+		gl_FragData[0].rgb += renderBiomeAmbientParticles(feetPlayerPos_normalized, length(feetPlayerPos), cameraPosition, frameTimeCounter, swappedDepth, isSnowBiome, isLushOrSwamp, isCherryOrForest, clamp(unsigned_WsunVec.y * 2.0 + 0.15, 0.0, 1.0), clamp(goldenHourMotes, 0.0, 1.0));
 	#endif
 
 	#if defined NETHER_EMBERS && defined NETHER_SHADER
