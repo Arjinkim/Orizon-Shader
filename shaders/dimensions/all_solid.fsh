@@ -474,7 +474,7 @@ void main() {
 	////////////////////////////////	NORMAL		////////////////////////////////
 	//////////////////////////////// 				//////////////////////////////// 
 
-	#if defined WORLD && defined MC_NORMAL_MAP
+	#if defined WORLD && defined MC_NORMAL_MAP && !defined ENTITIES
 		vec4 NormalTex = texture2D_POMSwitch(normals, adjustedTexCoord.xy, vec4(dcdx,dcdy), ifPOM,textureLOD).xyzw;
 		
 		#ifdef MATERIAL_AO
@@ -507,7 +507,11 @@ void main() {
 	//////////////////////////////// 				//////////////////////////////// 
 	
 	#ifdef WORLD
-		vec4 SpecularTex = texture2D_POMSwitch(specular, adjustedTexCoord.xy, vec4(dcdx,dcdy), ifPOM,textureLOD);
+		#ifdef ENTITIES
+			vec4 SpecularTex = vec4(0.0);
+		#else
+			vec4 SpecularTex = texture2D_POMSwitch(specular, adjustedTexCoord.xy, vec4(dcdx,dcdy), ifPOM,textureLOD);
+		#endif
 
 		float currentEmissive = EMISSIVE;
 		#ifdef AUTO_ORE_PBR

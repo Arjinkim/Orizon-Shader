@@ -546,9 +546,13 @@ if (gl_FragCoord.x * texelSize.x < 1.0  && gl_FragCoord.y * texelSize.y < 1.0 )	
 						  tangent.y, tangent2.y, normal.y,
 						  tangent.z, tangent2.z, normal.z);
 
-	vec3 NormalTex = vec3(texture2D(normals, lmtexcoord.xy, Texture_MipMap_Bias).xy,0.0);
-	NormalTex.xy = NormalTex.xy*2.0-1.0;
-	NormalTex.z = clamp(sqrt(1.0 - dot(NormalTex.xy, NormalTex.xy)),0.0,1.0) ;
+	#ifdef ENTITIES
+		vec3 NormalTex = vec3(0.0, 0.0, 1.0);
+	#else
+		vec3 NormalTex = vec3(texture2D(normals, lmtexcoord.xy, Texture_MipMap_Bias).xy,0.0);
+		NormalTex.xy = NormalTex.xy*2.0-1.0;
+		NormalTex.z = clamp(sqrt(1.0 - dot(NormalTex.xy, NormalTex.xy)),0.0,1.0) ;
+	#endif
 	
 	// tangent space normals for refraction
 	TangentNormal = NormalTex.xy*0.5+0.5;
@@ -591,7 +595,11 @@ if (gl_FragCoord.x * texelSize.x < 1.0  && gl_FragCoord.y * texelSize.y < 1.0 )	
 //////////////////////////////// SPECULARS /////////////////////////////////////
 ////////////////////////////////////////////////////////////////////////////////
 
-	vec3 SpecularTex = texture2D(specular, lmtexcoord.xy, Texture_MipMap_Bias).rga;
+	#ifdef ENTITIES
+		vec3 SpecularTex = vec3(0.0);
+	#else
+		vec3 SpecularTex = texture2D(specular, lmtexcoord.xy, Texture_MipMap_Bias).rga;
+	#endif
 
 ////////////////////////////////////////////////////////////////////////////////
 //////////////////////////////// DIFFUSE LIGHTING //////////////////////////////
