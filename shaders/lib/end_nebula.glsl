@@ -71,19 +71,20 @@ vec3 renderEndNebulaAndBlackHole(vec3 viewDir, float time) {
     float horizonGlow = exp(-max(dir.y, 0.0) * 5.4) * smoothstep(-0.45, 0.02, dir.y);
     float belowGlow   = smoothstep(0.05, -0.45, dir.y);
 
-    // Seamless vertical shimmering light pillars rising smoothly from the horizon
+    // Seamless vertical shimmering light pillars rising smoothly from the horizon (zero at zenith — no pinwheel!)
     float tShift = time * 0.045;
     float cBroad = endFbm(vec3(horizDir * 2.8 + vec2(tShift, -tShift * 0.6), dir.y * 0.35 + 1.2));
     float cFine  = endFbm(vec3(horizDir * 8.5 - vec2(tShift * 1.4, tShift * 0.8), dir.y * 0.25 + 4.7));
     float cShaft = smoothstep(0.34, 0.78, cBroad) * (0.45 + 0.85 * smoothstep(0.38, 0.82, cFine));
-    float curtainHeight = exp(-max(dir.y, 0.0) * 2.55) * smoothstep(-0.22, 0.04, dir.y);
+    float zenithFade = smoothstep(0.62, 0.14, dir.y);
+    float curtainHeight = exp(-max(dir.y, 0.0) * 2.8) * smoothstep(-0.20, 0.04, dir.y) * zenithFade;
     float warmPatch = smoothstep(0.46, 0.76, endFbm(vec3(horizDir * 1.9 + vec2(-tShift * 0.5, 2.1), 0.4)));
 
     vec3 orchidCol = vec3(0.68, 0.36, 0.92);
     vec3 roseCol   = vec3(0.96, 0.56, 0.80);
     vec3 curtainCol = mix(orchidCol, roseCol, warmPatch);
 
-    sky += mix(vec3(0.46, 0.22, 0.70), vec3(0.76, 0.44, 0.84), warmPatch * 0.65) * horizonGlow * 0.72;
+    sky += mix(vec3(0.46, 0.22, 0.70), vec3(0.76, 0.44, 0.84), warmPatch * 0.65) * horizonGlow * zenithFade * 0.72;
     sky += curtainCol * cShaft * curtainHeight * 0.95;
     sky += vec3(0.28, 0.14, 0.44) * belowGlow * 0.55;
 
@@ -142,7 +143,8 @@ vec3 renderEndNebulaAndBlackHole(vec3 viewDir, float time) {
     vec3 bhUp = normalize(cross(bhDir, bhRight));
 
     float cosTheta = dot(dir, bhDir);
-    if (cosTheta > 0.55) {
+    if (cosTheta > 0.52) {
+        float bhConeFade = smoothstep(0.52, 0.74, cosTheta);
         vec2 localPos = vec2(dot(dir, bhRight), dot(dir, bhUp));
         float r = length(localPos);
 
@@ -156,13 +158,14 @@ vec3 renderEndNebulaAndBlackHole(vec3 viewDir, float time) {
            -localPos.x * tiltSin + localPos.y * tiltCos
         );
 
-        // Relativistic Polar Jets (collimated plasma beams shooting from north & south poles)
+        // Relativistic Polar Jets (collimated plasma beams shooting from north & south poles, smoothly faded)
         float jetAxisDist = abs(diskCoord.x);
         float jetAlong = abs(diskCoord.y);
-        float jetWidth = 0.012 + jetAlong * 0.075;
+        float jetWidth = 0.012 + jetAlong * 0.070;
         float jetBeam = exp(-pow(jetAxisDist / jetWidth, 2.0))
                       * smoothstep(horizonRadius * 0.85, horizonRadius * 1.35, jetAlong)
-                      * exp(-jetAlong * 3.8);
+                      * exp(-jetAlong * 5.2)
+                      * bhConeFade;
         float jetFlow = 0.7 + 0.3 * endFbm(vec3(diskCoord.x * 24.0, jetAlong * 18.0 - time * 1.6, 2.0));
         vec3 jetColor = mix(vec3(0.45, 0.18, 1.10), vec3(0.65, 0.88, 1.45), exp(-jetAxisDist * 45.0));
         vec3 relativisticJets = jetColor * jetBeam * jetFlow * 1.65;
