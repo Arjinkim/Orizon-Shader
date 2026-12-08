@@ -56,9 +56,9 @@ float morningCloudBoost = clamp(clamp((wt - 22400.0) / 1600.0, 0.0, 1.0) + (1.0 
 float middayClear = smoothstep(3800.0, 6000.0, wt) * (1.0 - smoothstep(8800.0, 11200.0, wt));
 float nightClearFactor = smoothstep(12300.0, 13600.0, wt) * (1.0 - smoothstep(22400.0, 23600.0, wt)) * (1.0 - clamp(rainStrength * 2.0, 0.0, 1.0));
 
-// Normal-day curve: thick morning (1.32x) -> lighter midday/afternoon (0.72x) -> scenic sunset (1.0x)
-float dayCovCurve  = 1.0 + morningCloudBoost * 0.32 - middayClear * 0.28;
-float dayDensCurve = 1.0 + morningCloudBoost * 0.25 - middayClear * 0.16;
+// Normal-day curve: thick morning (1.32x) -> pleasant fair-weather midday/afternoon (0.86x) -> scenic sunset (1.0x)
+float dayCovCurve  = 1.0 + morningCloudBoost * 0.32 - middayClear * 0.14;
+float dayDensCurve = 1.0 + morningCloudBoost * 0.25 - middayClear * 0.08;
 
 // Overcast-day override: rich, thick cloud cover all day long
 float activeCovMult  = mix(dayCovCurve,  1.34, overcastDay);
@@ -67,8 +67,12 @@ float activeDensMult = mix(dayDensCurve, 1.26, overcastDay);
 float nightCovScale0 = mix(0.55, 0.72, overcastDay);
 float nightCovScale1 = mix(0.40, 0.62, overcastDay);
 
-float LAYER0_COVERAGE = mix(clamp(dailyWeatherParams0.x * activeCovMult, 0.0, 1.15) * mix(1.0, nightCovScale0, nightClearFactor), Rain_coverage, rainStrength);
-float LAYER1_COVERAGE = mix(clamp(dailyWeatherParams0.y * activeCovMult, 0.0, 1.10) * mix(1.0, nightCovScale1, nightClearFactor), 0.0, rainStrength);
+// Guarantee a pleasant minimum fair-weather cloud presence on even the clearest daytime profiles
+float baseCov0 = max(dailyWeatherParams0.x, 0.42);
+float baseCov1 = max(dailyWeatherParams0.y, 0.34);
+
+float LAYER0_COVERAGE = mix(clamp(baseCov0 * activeCovMult, 0.0, 1.15) * mix(1.0, nightCovScale0, nightClearFactor), Rain_coverage, rainStrength);
+float LAYER1_COVERAGE = mix(clamp(baseCov1 * activeCovMult, 0.0, 1.10) * mix(1.0, nightCovScale1, nightClearFactor), 0.0, rainStrength);
 float LAYER2_COVERAGE = mix(clamp(dailyWeatherParams0.z * mix(1.0, 1.45, overcastDay), 0.0, 1.20) * mix(1.0, 0.35, nightClearFactor), 1.5, rainStrength);
 
 float LAYER0_DENSITY = mix(clamp(dailyWeatherParams1.x * activeDensMult, 0.0, 1.0) * mix(1.0, 0.75, nightClearFactor), 1.0, rainStrength);
