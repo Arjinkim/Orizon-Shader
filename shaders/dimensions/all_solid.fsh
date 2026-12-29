@@ -570,6 +570,15 @@ void main() {
 
 		SpecularTex.r = max(SpecularTex.r, rainfall * 0.82);
 		SpecularTex.g = max(SpecularTex.g, rainfall * 0.04);
+		#if defined WET_SURFACE_SHEEN && defined Puddles && defined WORLD && !defined ENTITIES && !defined HAND
+			if (rainfall > 0.01 && snowDusting < 0.25) {
+				float wetFace = clamp(viewToWorld(normal).y * 0.65 + 0.35, 0.0, 1.0);
+				float wetFresnel = pow(1.0 - clamp(abs(dot(normalize(fragpos), normal)), 0.0, 1.0), 3.0);
+				float dampFilm = clamp(rainfall * wetFace * float(WET_SURFACE_STRENGTH), 0.0, 1.0);
+				SpecularTex.r = max(SpecularTex.r, clamp((0.68 + 0.26 * wetFresnel) * dampFilm, 0.0, 0.94));
+				SpecularTex.g = max(SpecularTex.g, (0.04 + 0.05 * wetFresnel) * dampFilm);
+			}
+		#endif
 		if (Puddle_shape > 0.02) {
 			float puddleAmt = clamp(Puddle_shape * 1.5, 0.0, 1.0);
 			SpecularTex.r = mix(SpecularTex.r, 0.98, puddleAmt);
@@ -635,7 +644,16 @@ void main() {
 				porosity = SpecularTex.z >= 64.5/255.0 ? 0.0 : (SpecularTex.z*255.0/64.0)*0.65;
 			#endif
 
-			if(SpecularTex.g < 229.5/255.0) Albedo.rgb = mix(Albedo.rgb, vec3(0), Puddle_shape*porosity);
+			if(SpecularTex.g < 229.5/255.0) {
+				Albedo.rgb = mix(Albedo.rgb, vec3(0), Puddle_shape*porosity);
+				#ifdef WET_SURFACE_SHEEN
+					if (rainfall > 0.01 && snowDusting < 0.25) {
+						float wetFaceDark = clamp(viewToWorld(normal).y * 0.65 + 0.35, 0.0, 1.0);
+						float wetDarken = clamp(rainfall * wetFaceDark * porosity * 0.42 * float(WET_SURFACE_STRENGTH), 0.0, 0.36);
+						Albedo.rgb *= (1.0 - wetDarken);
+					}
+				#endif
+			}
 			if (snowDusting > 0.01) {
 				Albedo.rgb = mix(Albedo.rgb, vec3(0.92, 0.95, 1.0), snowDusting * 0.82);
 			}

@@ -137,6 +137,16 @@ void main() {
     applyGameplayEffects(COLOR, texcoord, noise);
   #endif
 
+  #ifdef LENS_CHROMATIC_ABERRATION
+    vec2 caVec = texcoord - 0.5;
+    float caEdge = dot(caVec, caVec);
+    vec2 caShift = caVec * caEdge * 0.0042 * float(CHROMATIC_ABERRATION_STRENGTH);
+    float caR = texture2D(colortex7, clamp(texcoord + caShift, vec2(0.001), vec2(0.999))).r;
+    float caB = texture2D(colortex7, clamp(texcoord - caShift, vec2(0.001), vec2(0.999))).b;
+    vec3 caCol = vec3(caR, COLOR.g, caB);
+    COLOR = mix(COLOR, caCol, clamp(caEdge * 2.2, 0.0, 0.85));
+  #endif
+
   #ifdef PHOTO_MODE_VIGNETTE
     vec2 vigUV = texcoord * 2.0 - 1.0;
     float vigDist = dot(vigUV, vigUV);

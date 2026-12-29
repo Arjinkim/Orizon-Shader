@@ -103,7 +103,7 @@ float triangularize(float dither)
 }
 vec4 fp10Dither(vec4 color ,float dither){
 	const vec3 mantissaBits = vec3(6.,6.,5.);
-	vec3 exponent = floor(log2(color.rgb));
+	vec3 exponent = floor(log2(max(color.rgb, vec3(1e-6))));
 	return vec4(color.rgb + dither*exp2(-mantissaBits)*exp2(exponent), color.a);
 }
 

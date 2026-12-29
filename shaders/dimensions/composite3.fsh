@@ -391,6 +391,15 @@ void main() {
         BiomeFogColor(cavefogCol);
       #endif
 
+      #ifdef DEEP_DARK_ATMOSPHERE
+        float deepDarkDepth = smoothstep(12.0, -36.0, cameraPosition.y);
+        if (deepDarkDepth > 0.01) {
+          float abyssPulse = 0.88 + 0.12 * sin(frameTimeCounter * 0.85);
+          vec3 deepDarkFogCol = vec3(0.010, 0.042, 0.068) * abyssPulse;
+          cavefogCol = mix(cavefogCol, deepDarkFogCol, clamp(deepDarkDepth * 0.78 * float(DEEP_DARK_FOG_STRENGTH), 0.0, 0.92));
+        }
+      #endif
+
       cavefogCol *= 1.0-pow(1.0-pow(1.0 - max(1.0 - linearDistance/far,0.0),2.0),CaveFogFallOff);
       cavefogCol *= exp(-7.0*clamp(normalize(np3).y*0.5+0.5,0.0,1.0)) * 0.999 + 0.001;
 
@@ -400,6 +409,15 @@ void main() {
       #else
         color.rgb += cavefogCol * caveDetection;
       #endif
+    }
+#endif
+
+#if defined OVERWORLD_SHADER && defined DESERT_SANDSTORM_FX
+    if (isEyeInWater == 0 && sandStorm > 0.02 && caveDetection < 0.85) {
+      float dustDepth = 1.0 - exp(-linearDistance * (0.018 * sandStorm * float(SANDSTORM_PARTICLE_DENSITY)));
+      float dustStrength = clamp(dustDepth * sandStorm * (1.0 - caveDetection) * 0.52, 0.0, 0.65);
+      vec3 dustColor = vec3(0.42, 0.27, 0.12) * max(luma(color.rgb) * 0.45 + 0.18, 0.14);
+      color.rgb = mix(color.rgb, dustColor, dustStrength);
     }
 #endif
 
@@ -422,6 +440,12 @@ void main() {
     
       linearDistance = length(vec3(p3.x,max(-p3.y,0.0),p3.z));
       float fogfade =  exp(-0.001*(linearDistance*linearDistance));
+      #ifdef DEEP_OCEAN_TINT
+        float oceanDepthTint = smoothstep(58.0, 26.0, cameraPosition.y);
+        vec3 depthTintMult = mix(vec3(1.0), vec3(0.28, 0.56, 0.94), oceanDepthTint * 0.72);
+        maxAbsorb *= depthTintMult;
+        fogfade = exp(-mix(0.001, 0.00165, oceanDepthTint) * (linearDistance * linearDistance));
+      #endif
       vec3 thresholdAbsorbedColor = mix(maxAbsorb, absorbColor, clamp(dot(absorbColor,vec3(0.33333)),0.0,1.0));
       color.rgb = mix(vec3(1.0) * clamp(WsunVec.y,0,1) * pow(normalize(np3).y*0.3+0.7,1.5) * maxAbsorb, color.rgb * thresholdAbsorbedColor, clamp(fogfade,0.0,1.0));
     

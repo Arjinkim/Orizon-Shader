@@ -229,27 +229,42 @@ void main() {
 	float avgExp = 0.0;
 	float avgB = 0.0;
 	vec2 resScale = vec2(1920.,1080.)/clampedRes;
-	const int maxITexp = 50;
-	float w = 0.0;
-	for (int i = 0; i < maxITexp; i++){
-			vec2 ij = R2_samples((frameCounter%2000)*maxITexp+i);
+	// Deterministic 7x7 grid eliminates frame-to-frame sampling jitter at high-contrast cave entrances
+	const int gridN = 7;
+	const float maxITexp = float(gridN * gridN);
+	for (int gy = 0; gy < gridN; gy++){
+		for (int gx = 0; gx < gridN; gx++){
+			vec2 ij = (vec2(float(gx), float(gy)) + 0.5) / float(gridN);
 			vec2 tc = 0.5 + (ij-0.5) * 0.7;
 			vec3 sp = texture2D(colortex6, tc/16. * resScale+vec2(0.375*resScale.x+4.5*texelSize.x,.0)).rgb;
-			avgExp += log(luma(sp));
-			avgB += log(min(dot(sp,vec3(0.07,0.22,0.71)),8e-2));
+			float spLuma = luma(sp);
+			float spRod = dot(sp, vec3(0.07, 0.22, 0.71));
+			if (!(spLuma >= 0.0 && spLuma <= 65000.0)) spLuma = 0.001;
+			if (!(spRod >= 0.0 && spRod <= 65000.0)) spRod = 0.001;
+			avgExp += log(clamp(spLuma, 1e-4, 65000.0));
+			avgB += log(clamp(min(spRod, 8e-2), 1e-4, 8e-2));
+		}
 	}
 
 	avgExp = exp(avgExp/maxITexp);
 	avgB = exp(avgB/maxITexp);
 
-	avgBrightness = clamp(mix(avgExp,texelFetch2D(colortex4,ivec2(10,37),0).g,0.95),0.00003051757,65000.0);
+	vec4 prevExpData = texelFetch2D(colortex4,ivec2(10,37),0);
+	float prevAvgExp = (prevExpData.g > 0.0 && prevExpData.g <= 65000.0) ? prevExpData.g : avgExp;
+	float prevAvgB = (prevExpData.b > 0.0 && prevExpData.b <= 65000.0) ? prevExpData.b : avgB;
+
+	float expDt = clamp(frameTime, 0.0001, 0.1);
+	float expSmooth = exp(-expDt * float(Exposure_Speed) * 2.2);
+	float rodSmooth = exp(-expDt * float(Exposure_Speed) * 0.8);
+
+	avgBrightness = clamp(mix(avgExp, prevAvgExp, expSmooth), 0.00003051757, 65000.0);
 
 	float L = max(avgBrightness,1e-8);
 	float keyVal = 1.03-2.0/(log(L*4000/150.*8./3.0+1.0)/log(10.0)+2.0);
 	float expFunc = 0.5+0.5*tanh(log(L));
 	float targetExposure = 0.18/log2(L*2.5+1.045)*0.62;
 
-	avgL2 = clamp(mix(avgB,texelFetch2D(colortex4,ivec2(10,37),0).b,0.985),0.00003051757,65000.0);
+	avgL2 = clamp(mix(avgB, prevAvgB, rodSmooth), 0.00003051757, 65000.0);
 	float targetrodExposure = max(0.012/log2(avgL2+1.002)-0.1,0.0)*1.2;
 
 

@@ -60,7 +60,17 @@ vec3 GetHandLight(const in int itemId, const in vec3 playerPos, const in vec3 no
     if (lightDist >= lightRange) return vec3(0.0);
 
     float falloff = pow(clamp(1.0 - lightDist / lightRange, 0.0, 1.0), 2.2);
-    return lightColor * falloff * 1.35;
+    float handFlicker = 1.0;
+    #ifdef TORCHLIGHT_FLICKER
+        bool isSteadyHandLight = (itemId == 1001 || itemId == 1002 || itemId == 1003 || itemId == 1004 || itemId == 1006 || itemId == 1008 || itemId == 1009 || itemId == 1011 || itemId == 1018 || itemId == 1019 || itemId == 1020);
+        if (!isSteadyHandLight) {
+            float hf = sin(frameTimeCounter * 6.4) * 0.030
+                     + cos(frameTimeCounter * 10.7 + 1.3) * 0.018
+                     + sin(frameTimeCounter * 16.9 + 2.7) * 0.010;
+            handFlicker = 1.0 + hf * float(TORCH_FLICKER_STRENGTH);
+        }
+    #endif
+    return lightColor * falloff * 1.35 * handFlicker;
 }
 
 vec3 doBlockLightLighting(
@@ -71,13 +81,6 @@ vec3 doBlockLightLighting(
     float lightmapCurve = pow(1.0-sqrt(1.0-clamp(lightmap,0.0,1.0)),2.0) * 2.0;
     
     vec3 blockLight = lightColor * lightmapCurve;
-
-    #ifdef TORCHLIGHT_FLICKER
-        float torchFlame = sin(frameTimeCounter * 5.8 + dot(playerPos.xz, vec2(1.7, 2.3))) * 0.032
-                         + cos(frameTimeCounter * 8.4 + playerPos.y * 3.1) * 0.018
-                         + sin(frameTimeCounter * 13.5 + dot(playerPos, vec3(0.5, 0.7, 0.9))) * 0.012;
-        blockLight *= (1.0 + torchFlame * clamp(lightmap * 1.5, 0.0, 1.0));
-    #endif
     
     #if defined IS_LPV_ENABLED && defined MC_GL_EXT_shader_image_load_store
         vec4 lpvSample = SampleLpvLinear(lpvPos);
@@ -92,6 +95,18 @@ vec3 doBlockLightLighting(
         // outside the voxel volume, lerp to vanilla lighting as a fallback
         blockLight = mix(blockLight, lpvBlockLight/5.0, voxelRangeFalloff);
 
+    #endif
+
+    #ifdef TORCHLIGHT_FLICKER
+        float blockLuma = dot(blockLight, vec3(0.2126, 0.7152, 0.0722));
+        if (blockLuma > 0.001) {
+            // Warm flame lights (torches, campfires, lanterns, lava) flicker organically; cool lights stay steady
+            float warmFlameMask = smoothstep(0.55, 1.15, blockLight.r / max(blockLight.b, 0.001));
+            float torchFlame = sin(frameTimeCounter * 5.8 + dot(playerPos.xz, vec2(1.7, 2.3))) * 0.036
+                             + cos(frameTimeCounter * 8.9 + playerPos.y * 3.1) * 0.022
+                             + sin(frameTimeCounter * 14.2 + dot(playerPos, vec3(0.5, 0.7, 0.9))) * 0.014;
+            blockLight *= (1.0 + torchFlame * warmFlameMask * float(TORCH_FLICKER_STRENGTH));
+        }
     #endif
 
     #ifdef Hand_Held_lights

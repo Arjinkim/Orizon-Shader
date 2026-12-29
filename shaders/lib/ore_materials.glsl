@@ -278,7 +278,12 @@ void computeAutoOrePBR(
         if (isSculkCyan) {
             roughness = 0.94;
             f0 = 0.44;
-            emissive = 0.55 + 0.28 * sin(frameTimeCounter * 2.3 + dot(pBlock, vec3(0.55)));
+            #ifdef DEEP_DARK_ATMOSPHERE
+                float sculkWave = 0.5 + 0.5 * sin(frameTimeCounter * 2.1 - length(worldPos.xz) * 0.42 + worldPos.y * 0.35);
+                emissive = 0.42 + 0.48 * pow(sculkWave, 2.2) * float(DEEP_DARK_FOG_STRENGTH);
+            #else
+                emissive = 0.55 + 0.28 * sin(frameTimeCounter * 2.3 + dot(pBlock, vec3(0.55)));
+            #endif
             isOrePixel = true;
         }
     }

@@ -126,13 +126,16 @@ void main() {
 	#endif
 
 	vec2 clampedRes = max(vec2(viewWidth,viewHeight),vec2(1920.0,1080.));
-
+	vec2 bloomScale = vec2(1920.,1080.) / clampedRes * BLOOM_QUALITY;
+	vec2 bloomUV = texcoord * bloomScale;
 
 	#ifdef OLD_BLOOM
-		vec3 bloom = texture2D(colortex3, texcoord/clampedRes*vec2(1920.,1080.)*BLOOM_QUALITY	).rgb / 2.0 / 7.0;
+		float bloomDiv = 2.0 * 7.0;
+		vec3 bloom = texture2D(colortex3, bloomUV).rgb / bloomDiv;
 		float lightScat = clamp((BLOOM_STRENGTH+3) * 0.05 * pow(exposure.a, 0.2)  ,0.0,1.0) * vignette;
 	#else
-		vec3 bloom = texture2D(colortex3, texcoord/clampedRes*vec2(1920.,1080.)*BLOOM_QUALITY ).rgb / 3.0 / bloomWeight();
+		float bloomDiv = 3.0 * bloomWeight();
+		vec3 bloom = texture2D(colortex3, bloomUV).rgb / bloomDiv;
 		float lightScat = clamp(BLOOM_STRENGTH * 0.5 * pow(exposure.a, 0.2)  ,0.0,1.0) * vignette;
 	#endif
 
@@ -147,6 +150,38 @@ void main() {
   	VL_abs = clamp((1.0-VL_abs)*BLOOMY_FOG*0.75*(1.0+rainStrength) * (1.0-purkinje*0.3),0.0,1.0)*clamp(1.0-pow(cdist(texcoord.xy),15.0),0.0,1.0);
 	
 	col = (mix(col, bloom, VL_abs) + bloom * lightScat) * exposure.rgb;
+
+	#ifdef BLACK_PROMIST
+		// Cinema Black Pro-Mist 1/4: dreamy soft highlight diffusion while keeping deep shadows crisp
+		vec3 bloomExp = bloom * exposure.rgb;
+		vec3 mistSoft = bloomExp / (1.0 + bloomExp * 0.45);
+		float shadowGuard = smoothstep(0.03, 0.35, dot(col + bloomExp, vec3(0.2126, 0.7152, 0.0722)));
+		col += mistSoft * shadowGuard * 0.14 * float(PROMIST_STRENGTH) * vignette;
+	#endif
+
+	#ifdef FILM_HALATION
+		// 35mm Kodak/Cinestill Halation: warm red-orange emulsion bounce strictly around bright highlights
+		vec3 halBloom = bloom * exposure.rgb;
+		float halEnergy = smoothstep(0.75, 2.8, dot(halBloom, vec3(0.2126, 0.7152, 0.0722)));
+		vec3 halationTint = vec3(1.0, 0.22, 0.04) * (halBloom.r * 0.65 + halBloom.g * 0.28 + halBloom.b * 0.07);
+		col += halationTint * halEnergy * 0.16 * float(HALATION_STRENGTH) * vignette;
+	#endif
+
+	#ifdef ANAMORPHIC_STREAKS
+		// Horizontal sci-fi anamorphic lens streaks across bright light sources in HDR bloom buffer
+		vec3 anamAccum = vec3(0.0);
+		float streakStep = 0.014 * bloomScale.x;
+		for (int s = -4; s <= 4; s++) {
+			float fs = float(s);
+			vec2 sUV = clamp(bloomUV + vec2(fs * streakStep, 0.0), vec2(0.0005), bloomScale - vec2(0.0005));
+			vec3 sCol = (texture2D(colortex3, sUV).rgb / bloomDiv) * exposure.rgb;
+			float sLuma = dot(sCol, vec3(0.2126, 0.7152, 0.0722));
+			float sHighlight = max(sLuma - 1.10, 0.0) / (1.0 + sLuma * 0.35);
+			float sWeight = exp(-abs(fs) * 0.48);
+			anamAccum += mix(sCol, vec3(0.42, 0.74, 1.22) * sLuma, 0.65) * sHighlight * sWeight;
+		}
+		col += anamAccum * 0.022 * float(ANAMORPHIC_STRENGTH) * vignette;
+	#endif
 	
   	float lum = dot(col, vec3(0.15,0.3,0.55));
 	float lum2 = dot(col, vec3(0.85,0.7,0.45));

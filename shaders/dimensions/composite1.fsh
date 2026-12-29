@@ -166,6 +166,7 @@ vec3 toScreenSpace(vec3 p) {
 #include "/lib/stars.glsl"
 #include "/lib/fireflies.glsl"
 #include "/lib/rainbow.glsl"
+#include "/lib/ice_halo.glsl"
 #include "/lib/nether_embers.glsl"
 #include "/lib/end_nebula.glsl"
 #include "/lib/end_sparks.glsl"
@@ -175,6 +176,8 @@ vec3 toScreenSpace(vec3 p) {
 	uniform float isSnowBiome;
 	uniform float isLushOrSwamp;
 	uniform float isCherryOrForest;
+	uniform float sandStorm;
+	uniform float caveDetection;
 #endif
 
 #ifdef OVERWORLD_SHADER
@@ -259,7 +262,7 @@ float triangularize(float dither)
 
 vec3 fp10Dither(vec3 color,float dither){
 	const vec3 mantissaBits = vec3(6.,6.,5.);
-	vec3 exponent = floor(log2(color));
+	vec3 exponent = floor(log2(max(color, vec3(1e-6))));
 	return color + dither*exp2(-mantissaBits)*exp2(exponent);
 }
 
@@ -724,7 +727,7 @@ float CustomPhase(float LightPos){
 	return Final;
 }
 
-vec3 SubsurfaceScattering_sun(vec3 albedo, float Scattering, float Density, float lightPos, float shadows, float distantSSS){
+vec3 SubsurfaceScattering_sun(vec3 albedo, float Scattering, float Density, float lightPos, float shadows, float distantSSS, bool isFoliage){
 	
 	Scattering *= sss_density_multiplier;
 
@@ -750,9 +753,13 @@ vec3 SubsurfaceScattering_sun(vec3 albedo, float Scattering, float Density, floa
 	scatter *= 1.0 + CustomPhase(lightPos)*6.0; // ~10x brighter at the peak
 
 	#ifdef BOTANICAL_LEAF_SSS
-		float backlitBoost = 1.0 + 0.60 * pow(clamp(lightPos, 0.0, 1.0), 2.2);
-		vec3 chlorophyllTint = mix(vec3(1.0), (albedo * vec3(1.25, 1.48, 0.42) + vec3(0.06, 0.14, 0.02)) * backlitBoost, clamp(Density * 1.5, 0.0, 1.0));
-		scatter *= chlorophyllTint;
+		if (isFoliage) {
+			float backlitBoost = 1.0 + 0.60 * pow(clamp(lightPos, 0.0, 1.0), 2.2);
+			float greenness = smoothstep(0.01, 0.08, albedo.g - albedo.b);
+			vec3 foliageTint = mix(vec3(1.0), albedo * vec3(1.25, 1.48, 0.42) + vec3(0.06, 0.14, 0.02), greenness) * backlitBoost;
+			vec3 chlorophyllTint = mix(vec3(1.0), foliageTint, clamp(Density * 1.5, 0.0, 1.0));
+			scatter *= chlorophyllTint;
+		}
 	#endif
 
 	return scatter;
@@ -989,6 +996,9 @@ void main() {
 				#endif
 				#ifdef DYNAMIC_RAINBOWS
 					Background += renderDynamicRainbow(feetPlayerPos_normalized, WsunVec, rainStrength, frameTimeCounter);
+				#endif
+				#ifdef COLD_SUN_PILLARS
+					Background += renderColdSunPillarAndHalo(feetPlayerPos_normalized, WsunVec, unsigned_WsunVec.y, isSnowBiome, rainStrength, DirectLightColor);
 				#endif
 
 				Background *= atmosphereGround;
@@ -1372,7 +1382,8 @@ void main() {
 			#endif
 
 			
-			Direct_SSS = SubsurfaceScattering_sun(albedo, ShadowBlockerDepth, sunSSS_density, clamp(dot(feetPlayerPos_normalized, WsunVec),0.0,1.0), SSS_shadow, shadowMapFalloff2);
+			bool isFoliageSSS = isLeaf || isGrass || (isDHrange && sunSSS_density > 0.85);
+			Direct_SSS = SubsurfaceScattering_sun(albedo, ShadowBlockerDepth, sunSSS_density, clamp(dot(feetPlayerPos_normalized, WsunVec),0.0,1.0), SSS_shadow, shadowMapFalloff2, isFoliageSSS);
 
 			Direct_SSS *= lightLeakFix;
 
@@ -1417,6 +1428,33 @@ void main() {
 			vec2 specularNoises = vec2(noise, R2_dither());
 			DoSpecularReflections(gl_FragData[0].rgb, viewPos, feetPlayerPos_normalized, WsunVec, specularNoises, normal, SpecularTex.r, SpecularTex.g, albedo, DirectLightColor*Shadows*NdotL, lightmap.y, hand);
 		#endif
+
+		#if defined SNOW_MICRO_SPARKLE && defined OVERWORLD_SHADER
+			if (!isLeaf && !isGrass && !entities && !hand && !isDHrange && LabSSS > 0.35) {
+				float snowMax = max(albedo.r, max(albedo.g, albedo.b));
+				float snowMin = min(albedo.r, min(albedo.g, albedo.b));
+				float snowSat = snowMax > 0.001 ? (snowMax - snowMin) / snowMax : 1.0;
+				float snowDist = length(feetPlayerPos);
+				if (snowMax > 0.52 && snowSat < 0.16 && snowDist < 42.0 && NdotL > 0.02) {
+					vec3 snowWorld = feetPlayerPos + cameraPosition;
+					vec3 snowCell = floor(snowWorld * 22.0);
+					vec3 h3 = fract(sin(vec3(
+						dot(snowCell, vec3(127.1, 311.7, 74.7)),
+						dot(snowCell, vec3(269.5, 183.3, 246.1)),
+						dot(snowCell, vec3(113.5, 271.9, 124.6))
+					)) * 43758.5453);
+					if (h3.z > 0.80) {
+						vec3 microNorm = normalize(normal + (h3 * 2.0 - 1.0) * 0.65);
+						vec3 halfVec = normalize(WsunVec - feetPlayerPos_normalized);
+						float glint = pow(max(dot(microNorm, halfVec), 0.0), 42.0);
+						float distFade = smoothstep(42.0, 4.0, snowDist) * smoothstep(0.6, 2.2, snowDist);
+						float sparkleVis = glint * distFade * Shadows * cloudShadow * (1.0 - rainStrength * 0.85) * lightmap.y;
+						vec3 sparkleTint = mix(vec3(0.75, 0.90, 1.15), vec3(1.15, 1.08, 0.95), smoothstep(-0.05, 0.15, unsigned_WsunVec.y));
+						gl_FragData[0].rgb += DirectLightColor * sparkleTint * sparkleVis * 2.2 * float(SNOW_SPARKLE_STRENGTH);
+					}
+				}
+			}
+		#endif
 		
 		Emission(gl_FragData[0].rgb, albedo, SpecularTex.a, exposure);
 		
@@ -1424,6 +1462,20 @@ void main() {
 
 		gl_FragData[0].rgb *= Absorbtion;
 	}
+
+	#if defined DH_ALTITUDE_HAZE && defined DISTANT_HORIZONS && defined OVERWORLD_SHADER
+		if (isDHrange && swappedDepth < 1.0 && isEyeInWater == 0) {
+			float dhDist = length(feetPlayerPos);
+			float dhDistFactor = smoothstep(far * 0.85, dhRenderDistance * 0.88, dhDist);
+			float worldY = feetPlayerPos.y + cameraPosition.y;
+			// Lower valleys hold thicker misty haze; tall alpine peaks stay crisper
+			float altStrat = mix(1.0, 0.52, smoothstep(72.0, 185.0, worldY));
+			float hazeAmt = clamp(dhDistFactor * altStrat * 0.42 * float(DH_HAZE_STRENGTH) * (1.0 - caveDetection), 0.0, 0.62);
+			vec3 dhSkyCol = skyFromTex(feetPlayerPos_normalized, colortex4) / 30.0;
+			vec3 aerialTint = mix(vec3(0.92, 0.98, 1.08), vec3(1.06, 0.90, 0.78), smoothstep(0.24, 0.0, unsigned_WsunVec.y));
+			gl_FragData[0].rgb = mix(gl_FragData[0].rgb, dhSkyCol * aerialTint, hazeAmt);
+		}
+	#endif
 
   	#if defined BorderFog && defined OVERWORLD_SHADER
   	  #ifdef DISTANT_HORIZONS
@@ -1462,6 +1514,20 @@ void main() {
 	#if defined AMBIENT_BIOME_PARTICLES && defined OVERWORLD_SHADER
 		float goldenHourMotes = smoothstep(0.01, 0.10, unsigned_WsunVec.y) * (1.0 - smoothstep(0.24, 0.42, unsigned_WsunVec.y)) * (1.0 - rainStrength * 2.0);
 		gl_FragData[0].rgb += renderBiomeAmbientParticles(feetPlayerPos_normalized, length(feetPlayerPos), cameraPosition, frameTimeCounter, swappedDepth, isSnowBiome, isLushOrSwamp, isCherryOrForest, clamp(unsigned_WsunVec.y * 2.0 + 0.15, 0.0, 1.0), clamp(goldenHourMotes, 0.0, 1.0));
+	#endif
+
+	#if defined DESERT_SANDSTORM_FX && defined OVERWORLD_SHADER
+		gl_FragData[0].rgb += renderDesertSandstormParticles(feetPlayerPos_normalized, length(feetPlayerPos), cameraPosition, frameTimeCounter, swappedDepth, sandStorm, clamp(unsigned_WsunVec.y * 2.0 + 0.15, 0.0, 1.0), caveDetection);
+	#endif
+
+	#if defined DEEP_DARK_ATMOSPHERE && defined OVERWORLD_SHADER
+		gl_FragData[0].rgb += renderDeepDarkSpores(feetPlayerPos_normalized, length(feetPlayerPos), cameraPosition, frameTimeCounter, swappedDepth, caveDetection);
+	#endif
+
+	#if defined UNDERWATER_BUBBLES && defined OVERWORLD_SHADER
+		if (isEyeInWater == 1) {
+			gl_FragData[0].rgb += renderUnderwaterBubbles(feetPlayerPos_normalized, length(feetPlayerPos), cameraPosition, frameTimeCounter, swappedDepth, clamp(unsigned_WsunVec.y * 2.0 + 0.15, 0.0, 1.0));
+		}
 	#endif
 
 	#if defined NETHER_EMBERS && defined NETHER_SHADER

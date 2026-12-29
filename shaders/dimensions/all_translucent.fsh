@@ -750,6 +750,14 @@ if (gl_FragCoord.x * texelSize.x < 1.0  && gl_FragCoord.y * texelSize.y < 1.0 )	
 					foam *= clamp(float(SHORE_FOAM_INTENSITY), 0.0, 2.0) * (1.0 - smoothstep(32.0, 72.0, length(feetPlayerPos)));
 					vec3 foamColor = (Indirect_lighting + Direct_lighting * 1.15) * vec3(0.92, 0.96, 1.0);
 					FinalColor = mix(FinalColor, foamColor, clamp(foam * 0.78, 0.0, 0.85));
+					#if defined BIOLUMINESCENT_SHORE && defined OVERWORLD_SHADER
+						float nightShore = smoothstep(0.02, -0.10, sunElevation) * (1.0 - rainStrength * 0.5);
+						if (nightShore > 0.01 && foam > 0.04) {
+							float bioWave = 0.55 + 0.45 * sin(foamWorldPos.x * 0.45 + foamWorldPos.z * 0.35 - frameTimeCounter * 1.6 + foamNoise2 * 4.5);
+							vec3 bioCol = mix(vec3(0.04, 0.42, 0.95), vec3(0.10, 0.92, 0.88), foamPattern);
+							FinalColor += bioCol * foam * bioWave * nightShore * 0.52 * float(BIOLUM_SHORE_STRENGTH);
+						}
+					#endif
 					gl_FragData[0].a = max(gl_FragData[0].a, foam * 0.72);
 				}
 			}
@@ -842,8 +850,12 @@ if (gl_FragCoord.x * texelSize.x < 1.0  && gl_FragCoord.y * texelSize.y < 1.0 )	
 			*/
 
 			#ifdef SNELLS_WINDOW
-				// snells window looking thing
-				if(isEyeInWater == 1) fresnel = pow(clamp(1.5 + normalDotEye,0.0,1.0), 25.0);
+				// Physically-based 48.6-degree critical angle Snell's Window (total internal reflection outside cone)
+				if (isEyeInWater == 1 && isWater) {
+					float cosThetaUW = clamp(abs(normalDotEye), 0.0, 1.0);
+					float snellTIR = 1.0 - smoothstep(0.61, 0.71, cosThetaUW);
+					fresnel = max(fresnel, snellTIR);
+				}
 			#endif
 
 			fresnel = mix(f0, 1.0, fresnel); 
