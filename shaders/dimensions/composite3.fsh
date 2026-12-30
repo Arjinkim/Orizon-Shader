@@ -366,14 +366,7 @@ void main() {
   // apply block breaking effect.
   if(albedo.a > 0.01 && !isWater && TranslucentShader.a <= 0.0 && !isEntity) color = mix(color*6.0, color, luma(albedo.rgb)) * albedo.rgb;
 
-  float weatherMask = 0.0;
-  bool isWeatherOverlay = false;
-  #ifdef OVERWORLD_SHADER
-    weatherMask = clamp(texture2D(colortex9, texcoord).a, 0.0, 1.0);
-    isWeatherOverlay = (weatherMask > 0.001) && (translucentMasks <= 0.0) && !isWater && (isEyeInWater == 0);
-  #endif
-
-  if (TranslucentShader.a > 0.0 && !isWeatherOverlay){
+  if (TranslucentShader.a > 0.0){
     #ifdef Glass_Tint
       if(!isWater && !isEntity) color *= mix(normalize(albedo.rgb+0.0001)*0.9+0.1, vec3(1.0), max(fog, min(max(0.1-albedo.a,0.0) * 1000.0,1.0))) ;
     #endif
@@ -472,20 +465,19 @@ void main() {
   color *= vl.a * cloudOcc;
   color += vl.rgb;
   bloomyFogMult *= mix(vl.a,vl.a*0.5 + 0.5, rainStrength);
-
-  // Composite falling rain & snow IN FRONT of distant volumetric clouds and sky fog
-  if (isWeatherOverlay && TranslucentShader.a > 0.0) {
-    color *= (1.0 - TranslucentShader.a);
-    color += TranslucentShader.rgb * 10.0;
-  }
   
 ////// --------------- VARIOUS FOG EFFECTS (in front of volumetric fog)
 //////////// blindness, nightvision, liquid fogs and misc fogs
 
-////// --------------- bloomy rain effect
+////// --------------- dedicated weather overlay (rain & snow in front of clouds, fog, water & terrain)
   #ifdef OVERWORLD_SHADER
-    float rainDrops = weatherMask;
-    if(rainDrops > 0.0) bloomyFogMult *= clamp(1.0 - pow(rainDrops*5.0,2),0.0,1.0);
+    vec4 weatherTex = texture2D(colortex9, texcoord);
+    float rainDrops = clamp(weatherTex.a, 0.0, 1.0);
+    if (rainDrops > 0.001 && isEyeInWater == 0) {
+      color *= (1.0 - rainDrops);
+      color += weatherTex.rgb * 4.0;
+      bloomyFogMult *= clamp(1.0 - pow(rainDrops * 5.0, 2.0), 0.0, 1.0);
+    }
   #endif
   
 ////// --------------- lava.

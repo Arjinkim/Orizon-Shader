@@ -394,8 +394,8 @@ void main() {
 		vec3 weatherColor = realisticWeatherAlbedo * weatherLight * 1.35;
 		float weatherAlpha = clamp(TEXTURE.a * mix(0.45, 0.72, rainStrength), 0.0, 0.78);
 
-		gl_FragData[0] = vec4(weatherColor * 0.1, weatherAlpha);
-		gl_FragData[1] = vec4(0.0, 0.0, 0.0, TEXTURE.a); // for bloomy rain and stuff
+		gl_FragData[0] = vec4(0.0); // keep water/glass translucent buffer (colortex2) separate from weather
+		gl_FragData[1] = vec4(clamp(weatherColor * 0.25, 0.0, 1.0), weatherAlpha); // dedicated weather buffer (colortex9)
 	#endif
 
 	#ifndef WEATHER
