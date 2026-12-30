@@ -379,9 +379,9 @@ void main() {
 	/* RENDERTARGETS:0 */
 #endif
 
-	// Use spatially smooth blueNoise/IGN to prevent night sky flickering behind clouds during fast camera pans
+	// Use static spatial IGN & blue noise (no frameCounter temporal jump) so night clouds over Aurora never flicker
 	float noise_1 = max(1.0 - interleaved_gradientNoise(), 0.0015);
-	float noise_2 = blueNoise();
+	float noise_2 = texelFetch2D(noisetex, ivec2(gl_FragCoord.xy) % 512, 0).a;
 	
 	vec2 tc = floor(gl_FragCoord.xy)/VL_RENDER_RESOLUTION*texelSize + texelSize*0.5;
 

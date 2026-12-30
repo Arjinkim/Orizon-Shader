@@ -106,7 +106,7 @@ float stars(vec3 viewPos){
 // Enhanced multi-layer stars with realistic stellar blackbody colors, clusters & twinkling
 vec3 renderEnhancedStars(vec3 viewPos, float time) {
     vec3 sample1 = viewPos * 340.0;
-    float primaryRaw = max(1.0 - StableStarField(sample1, 0.990), 0.0);
+    float primaryRaw = max(1.0 - StableStarField(sample1, 0.983), 0.0);
     float primaryStar = exp(primaryRaw * -20.0);
 
     vec3 cellId = floor(sample1);
@@ -123,24 +123,29 @@ vec3 renderEnhancedStars(vec3 viewPos, float time) {
     starColor = mix(starColor, vec3(1.00, 0.68, 0.35), clamp(tempHash * 2.5 - 1.25, 0.0, 1.0));
 
     // Magnitude variation: brilliant prominent stars + dense star field
-    float magnitude = 0.75 + 1.35 * pow(magHash, 3.2);
+    float magnitude = 0.72 + 1.38 * pow(magHash, 3.0);
 
     // Natural atmospheric scintillation (independent star twinkle)
-    float twinkle = 0.68 + 0.32 * sin(time * (2.2 + magHash * 3.1) + phaseHash * 6.2831853);
+    float twinkle = 0.72 + 0.28 * sin(time * (2.0 + magHash * 2.8) + phaseHash * 6.2831853);
 
-    // Faint unresolved background star cluster haze (milky cosmic dust)
-    float secondaryRaw = max(1.0 - StableStarField(viewPos * 580.0 + vec3(23.1), 0.986), 0.0);
-    float secondaryStar = exp(secondaryRaw * -24.0) * 0.42;
+    // Dense faint background star field
+    float secondaryRaw = max(1.0 - StableStarField(viewPos * 580.0 + vec3(23.1), 0.974), 0.0);
+    float secondaryStar = exp(secondaryRaw * -24.0) * 0.62;
+
+    // Fine pinpoint distant star dust
+    float microRaw = max(1.0 - StableStarField(viewPos * 820.0 + vec3(67.4), 0.982), 0.0);
+    float microStar = exp(microRaw * -26.0) * 0.38;
 
     // Pleiades-like open cluster accent
     vec3 clusterDir = normalize(vec3(0.35, 0.75, 0.55));
     float clusterDist = length(cross(viewPos, clusterDir));
     float clusterMask = exp(-clusterDist * clusterDist * 160.0);
-    float clusterStars = max(1.0 - StableStarField(viewPos * 740.0, 0.981), 0.0);
-    clusterStars = exp(clusterStars * -19.0) * clusterMask * 1.1;
+    float clusterStars = max(1.0 - StableStarField(viewPos * 740.0, 0.978), 0.0);
+    clusterStars = exp(clusterStars * -19.0) * clusterMask * 1.15;
 
     vec3 result = (primaryStar * magnitude * twinkle * starColor * 1.35) 
-                + (secondaryStar * vec3(0.82, 0.90, 1.00))
+                + (secondaryStar * vec3(0.84, 0.91, 1.00))
+                + (microStar * vec3(0.78, 0.88, 1.00))
                 + (clusterStars * vec3(0.72, 0.88, 1.05));
 
     return result;
