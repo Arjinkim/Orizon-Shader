@@ -190,62 +190,62 @@ vec3 renderMilkyWay(vec3 orbitDir) {
 vec3 renderAuroraBorealis(vec3 viewDir, float time, float rain) {
     if (viewDir.y <= 0.015) return vec3(0.0);
 
-    float horizonFade = smoothstep(0.015, 0.14, viewDir.y);
-    float zenithFade  = 1.0 - smoothstep(0.55, 0.90, viewDir.y);
+    float horizonFade = smoothstep(0.015, 0.16, viewDir.y);
+    float zenithFade  = 1.0 - smoothstep(0.58, 0.92, viewDir.y);
     float weatherFade = clamp(1.0 - rain * 1.35, 0.0, 1.0);
-    // Restrict aurora gracefully to the northern hemisphere of the sky so most of the sky stays crisp & starry
-    float northMask   = smoothstep(-0.15, 0.45, -viewDir.z);
+    // Keep aurora graceful and restrained in the northern sky so stars remain crisp
+    float northMask   = smoothstep(-0.10, 0.48, -viewDir.z);
     if (zenithFade <= 0.001 || weatherFade <= 0.001 || northMask <= 0.001) return vec3(0.0);
 
-    float auroraTime = time * 0.12;
+    float auroraTime = time * 0.085;
     vec3 auroraAccum = vec3(0.0);
 
-    // Balanced Nordic palette: crisp emerald base -> aqua -> ethereal violet-purple upper curtains
-    const vec3 cEmerald = vec3(0.06, 0.95, 0.54);
-    const vec3 cTeal    = vec3(0.08, 0.74, 0.80);
-    const vec3 cViolet  = vec3(0.52, 0.20, 0.95);
+    // Silky Nordic emerald-green palette inspired by soft vertical aurora curtains
+    const vec3 cEmeraldBase = vec3(0.10, 0.92, 0.46);
+    const vec3 cSoftMint    = vec3(0.16, 0.78, 0.62);
+    const vec3 cCrownTeal   = vec3(0.18, 0.50, 0.68);
 
-    // Stable screen-space interleaved gradient dither (prevents shimmering/flickering behind clouds when turning camera)
-    float dither = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));
-
-    const int SLICES = 14;
+    // Zero per-pixel dither: 18 overlapping smooth continuous layers = 100% flicker-free under TAA & camera motion
+    const int SLICES = 18;
     for (int i = 0; i < SLICES; i++) {
-        float h = (float(i) + dither) / float(SLICES); // 0 = bright lower edge, 1 = soft fading crown
-        float planeAlt = 0.65 + h * 0.95;
-        vec2 p = viewDir.xz * (planeAlt / max(viewDir.y + 0.12, 0.12));
+        float h = (float(i) + 0.5) / float(SLICES); // 0 = lower curtain base, 1 = soft fading upper rays
+        float planeAlt = 0.62 + h * 1.05;
+        vec2 p = viewDir.xz * (planeAlt / max(viewDir.y + 0.16, 0.16));
         float px = p.x;
         float pz = -p.y; // positive = North
 
-        // Gentle organic drift along the ribbon
-        float w1 = auroraNoise(vec2(px * 0.45 + auroraTime * 0.25, auroraTime * 0.15));
-        float w2 = auroraNoise(vec2(px * 0.38 - auroraTime * 0.20, 4.2 + auroraTime * 0.12));
+        // Slow, fluid ribbon undulation
+        float w1 = auroraNoise(vec2(px * 0.35 + auroraTime * 0.22, auroraTime * 0.12));
+        float w2 = auroraNoise(vec2(px * 0.30 - auroraTime * 0.18, 4.7 + auroraTime * 0.10));
 
-        // 2 distinct, graceful sinuous ribbons (leaves 80%+ of the night sky dark & starry)
-        float curve1 = 1.65 + sin(px * 0.62 + auroraTime * 0.55) * 0.52
-                            + sin(px * 1.28 - auroraTime * 0.35) * 0.20
-                            + (w1 - 0.5) * 0.65;
-        float curve2 = 2.75 + cos(px * 0.50 - auroraTime * 0.45) * 0.58
-                            + (w2 - 0.5) * 0.55;
+        float curve1 = 1.75 + sin(px * 0.52 + auroraTime * 0.45) * 0.58
+                            + sin(px * 1.05 - auroraTime * 0.28) * 0.22
+                            + (w1 - 0.5) * 0.55;
+        float curve2 = 2.95 + cos(px * 0.44 - auroraTime * 0.38) * 0.62
+                            + (w2 - 0.5) * 0.48;
 
         float d1 = abs(pz - curve1);
         float d2 = abs(pz - curve2);
 
-        // Sleek, narrow curtain cross-section
-        float ribbon1 = exp(-d1 * d1 * 16.0);
-        float ribbon2 = exp(-d2 * d2 * 12.0) * 0.62;
+        // Soft, wide-feathered translucent curtains (eliminates hard banding without needing dither)
+        float ribbon1 = exp(-d1 * d1 * 6.5);
+        float ribbon2 = exp(-d2 * d2 * 5.2) * 0.55;
 
-        // Vertical curtain folds & glowing pockets along each ribbon
-        float folds1 = 0.30 + 0.70 * smoothstep(0.22, 0.80, auroraNoise(vec2(px * 2.4 + auroraTime * 0.45, w1 * 2.5)));
-        float folds2 = 0.30 + 0.70 * smoothstep(0.25, 0.82, auroraNoise(vec2(px * 1.9 - auroraTime * 0.35, w2 * 2.5 + 3.1)));
+        // Vertical luminous ray striations rising smoothly along each curtain
+        float ray1 = 0.38 + 0.62 * smoothstep(0.18, 0.86, auroraNoise(vec2(px * 2.8 + auroraTime * 0.32, w1 * 1.8)));
+        float ray2 = 0.35 + 0.65 * smoothstep(0.22, 0.88, auroraNoise(vec2(px * 2.2 - auroraTime * 0.26, w2 * 1.8 + 2.9)));
 
-        // Sharp luminous lower edge fading softly upward into violet rays
-        float vertFade = exp(-h * 2.4) * 1.35 + (1.0 - h) * 0.35;
-        float sliceDensity = (ribbon1 * folds1 + ribbon2 * folds2) * vertFade;
+        // Smooth bell-to-tail vertical profile: soft glowing base, long fading vertical rays upward
+        float baseFade = smoothstep(0.0, 0.18, h);
+        float topFade  = exp(-h * 2.15) * (1.0 - h * 0.55);
+        float vertFade = baseFade * topFade * 1.85;
 
-        vec3 sliceCol = mix(cEmerald, cTeal, smoothstep(0.06, 0.34, h));
-        sliceCol = mix(sliceCol, cViolet, smoothstep(0.28, 0.78, h));
+        float sliceDensity = (ribbon1 * ray1 + ribbon2 * ray2) * vertFade;
 
-        auroraAccum += sliceCol * sliceDensity * (0.14 / float(SLICES));
+        vec3 sliceCol = mix(cEmeraldBase, cSoftMint, smoothstep(0.15, 0.62, h));
+        sliceCol = mix(sliceCol, cCrownTeal, smoothstep(0.58, 1.0, h) * 0.55);
+
+        auroraAccum += sliceCol * sliceDensity * (0.088 / float(SLICES));
     }
 
     return auroraAccum * horizonFade * zenithFade * northMask * weatherFade * float(AURORA_BRIGHTNESS);
