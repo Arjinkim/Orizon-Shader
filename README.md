@@ -2,9 +2,9 @@
 
 # Orizon Shader
 
-**A cinematic, next-generation Minecraft GLSL shaderpack engineered for breathtaking atmospherics, Distant Horizons vistas, and rich visual identity across every dimension.**
+**A cinematic, photorealistic Minecraft GLSL shaderpack engineered for breathtaking atmospherics, 35mm cinema optics, Distant Horizons vistas, and rich visual identity across every dimension.**
 
-[![Minecraft](https://img.shields.io/badge/Minecraft-1.20%20--%2026.3-4CAF50?style=for-the-badge&logo=minecraft&logoColor=white)](https://github.com/Arjinkim/Orizon-Shader)
+[![Minecraft](https://img.shields.io/badge/Minecraft-1.20%20--%2026.4-4CAF50?style=for-the-badge&logo=minecraft&logoColor=white)](https://github.com/Arjinkim/Orizon-Shader)
 [![Iris + Sodium](https://img.shields.io/badge/Iris%20%2B%20Sodium-Recommended-6C63FF?style=for-the-badge)](https://irisshaders.dev/)
 [![OptiFine](https://img.shields.io/badge/OptiFine-Supported-2EA44F?style=for-the-badge)](https://optifine.net/)
 [![Distant Horizons](https://img.shields.io/badge/Distant%20Horizons-Supported-00B4D8?style=for-the-badge)](https://modrinth.com/mod/distanthorizons)
@@ -12,9 +12,9 @@
 
 <br>
 
-<img src="assets/screenshots/morning-valley-mist.jpg" width="100%" alt="Orizon Shader — Morning Mountain Valley Mist & Volumetric Clouds">
+<img src="assets/screenshots/golden-mist-valley-hero.jpg" width="100%" alt="Orizon Shader — Golden Hour Sea of Mist, Volumetric Clouds & Distant Horizons">
 
-*Morning Valley Sea of Mist, Volumetric 3D Clouds & Distant Horizons — captured in-game with Orizon Shader.*
+*Golden Hour Sea of Mist, Black Pro-Mist Diffusion, 3D Volumetric Clouds & Distant Horizons Altitude Haze — captured live in-game with Orizon Shader.*
 
 </div>
 
@@ -22,27 +22,44 @@
 
 ## Screenshot Gallery
 
+### Overworld Atmospherics, Cinema Optics & Distant Horizons
+
 <table>
   <tr>
+    <td width="50%">
+      <img src="assets/screenshots/golden-forest-canopy-rays.jpg" width="100%" alt="Golden Hour Forest Canopy Rays">
+      <p align="center"><b>Golden Hour Forest Canopy</b><br>Crepuscular sunbeams, backlit foliage SSS & warm valley mist</p>
+    </td>
+    <td width="50%">
+      <img src="assets/screenshots/sunrise-twilight-horizon.jpg" width="100%" alt="Twilight-to-Gold Sunrise Panorama">
+      <p align="center"><b>Twilight-to-Gold Sunrise Horizon</b><br>Multi-layer clouds, cool-to-warm sky gradient & Distant Horizons peaks</p>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%">
+      <img src="assets/screenshots/golden-lake-godrays.jpg" width="100%" alt="Misty Forest Lake & God Rays">
+      <p align="center"><b>Misty Forest Lake & Sun Shafts</b><br>Radial god rays, Black Pro-Mist glow & sunlit water ripples</p>
+    </td>
+    <td width="50%">
+      <img src="assets/screenshots/morning-sea-of-mist-dh.jpg" width="100%" alt="Morning Sea of Mist & Alpine Ridge">
+      <p align="center"><b>Morning Sea of Mist</b><br>Billowing valley fog, crisp snow peaks & Distant Horizons aerial perspective</p>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%">
+      <img src="assets/screenshots/alpine-blizzard-peaks.jpg" width="100%" alt="Alpine Snowstorm & Cherry Valley">
+      <p align="center"><b>Alpine Blizzard & Cherry Valley</b><br>Full-screen crisp snowfall over jagged snowy peaks & Distant Horizons mist</p>
+    </td>
     <td width="50%">
       <img src="assets/screenshots/daytime-coastal-vista.jpg" width="100%" alt="Daytime Coastal Vista">
       <p align="center"><b>Daytime Coastal Vista</b><br>Tropical shallow turquoise water, shore foam, sun glitter & Distant Horizons</p>
     </td>
-    <td width="50%">
-      <img src="assets/screenshots/golden-hour-sunrise.jpg" width="100%" alt="Golden Hour Sunrise">
-      <p align="center"><b>Golden Hour Sunrise</b><br>Crepuscular god rays slicing through misty forest canopies</p>
-    </td>
   </tr>
-  <tr>
-    <td width="50%">
-      <img src="assets/screenshots/swamp-sunrise-mist.jpg" width="100%" alt="Swamp Sunrise & Solar Orb">
-      <p align="center"><b>Misty Sunrise & Crisp Solar Orb</b><br>Natural atmospheric scattering & low-lying swamp mist</p>
-    </td>
-    <td width="50%">
-      <img src="assets/screenshots/underwater-godrays.jpg" width="100%" alt="Underwater Sun Shafts">
-      <p align="center"><b>Underwater Sun Shafts & Caustics</b><br>Volumetric sunbeams & shimmering caustics beneath the surface</p>
-    </td>
-  </tr>
+</table>
+
+### Nocturnal Skies, Underwater, Caves & Dimensions
+
+<table>
   <tr>
     <td width="50%">
       <img src="assets/screenshots/night-aurora-meteor.jpg" width="100%" alt="Night Sky, Aurora & Shooting Star">
@@ -55,17 +72,21 @@
   </tr>
   <tr>
     <td width="50%">
-      <img src="assets/screenshots/cave-glowing-ores.jpg" width="100%" alt="Cave Glowing Ores">
-      <p align="center"><b>Deep Caves & Auto-PBR Glowing Ores</b><br>Subtle cave luminescence & mineral speculars for survival mining</p>
+      <img src="assets/screenshots/underwater-godrays.jpg" width="100%" alt="Underwater Sun Shafts">
+      <p align="center"><b>Underwater Sun Shafts, Bubbles & Snell's Window</b><br>Volumetric sunbeams, caustics, rising micro-bubbles & deep ocean grading</p>
     </td>
+    <td width="50%">
+      <img src="assets/screenshots/cave-glowing-ores.jpg" width="100%" alt="Cave Glowing Ores">
+      <p align="center"><b>Deep Caves & Auto-PBR Glowing Ores</b><br>Cave luminescence, Deep Dark atmosphere & mineral speculars for survival mining</p>
+    </td>
+  </tr>
+  <tr>
     <td width="50%">
       <img src="assets/screenshots/nether-crimson-lava.jpg" width="100%" alt="Nether Crimson Fog & Lava Crust">
       <p align="center"><b>The Nether — Flowing Magma Crust</b><br>Biome-adaptive volumetric plumes, cooling volcanic lava crust & Soul Fire LPV</p>
     </td>
-  </tr>
-  <tr>
-    <td colspan="2" align="center">
-      <img src="assets/screenshots/nether-bastion-embers.jpg" width="75%" alt="Nether Bastion & Rising Embers">
+    <td width="50%">
+      <img src="assets/screenshots/nether-bastion-embers.jpg" width="100%" alt="Nether Bastion & Rising Embers">
       <p align="center"><b>Nether Bastion Atmosphere</b><br>Lava sea under-lighting, rising embers & volcanic brick speculars</p>
     </td>
   </tr>
@@ -75,59 +96,69 @@
 
 ## Key Features
 
-### Overworld Daytime & Atmospherics
-* **Dynamic Daily Cloud Rhythm**: Multi-layered 3D volumetric clouds that are thick and lush in the morning, open up into pleasant fair-weather skies by midday/afternoon, and randomly roll in as dramatic all-day overcast weather (~25% of days).
-* **Cloud-Occluded Sun & Ground Cloud Shadows**: Volumetric clouds physically dim and occlude the sun disc while casting drifting shadows across hills, forests, oceans, and Distant Horizons mountains.
-* **Morning Mountain Valley Mist**: Thick, billowing white mist settling in valleys and mountain foothills during mornings and snowy biomes.
-* **Golden Hour God Rays & Dynamic Rainbows**: Radial crepuscular sunbeams at sunrise/sunset, cinematic lens flare, and double rainbows during rain.
-* **Backlit Foliage & Warm Ground Bounce**: Emerald-gold leaf subsurface scattering (SSS) and soft sunlit ground bounce light that gently lifts shaded areas.
-* **Signature Biome Atmospheres**: Enhanced fog palettes and cinematic moods for **Swamp**, **Jungle**, and **Dark Forest** with smooth 12-second transitions, plus drifting biome ambient particles (cherry petals, snowflakes, glowing spores, Golden Hour dust motes).
+### Cinema Pack (35mm Film & Optical Lens Suite)
+* **35mm Film Halation**: Signature Kodak Vision3 / Cinestill 800T warm red-orange emulsion glow bleeding softly around bright light sources and highlights.
+* **Black Pro-Mist Filter Glow**: Dreamy cinema highlight diffusion that softens sunbeams, torches, and skies while preserving deep, crisp shadows.
+* **Anamorphic Horizontal Streaks**: Silky sci-fi horizontal lens streaks sampled from blurred HDR mipmaps across bright light sources.
+* **Edge Chromatic Aberration, 35mm Film Grain & Letterbox**: Subtle optical glass color fringing at screen edges, organic analog grain, vignette, and optional 2.35:1 Cinema Mode.
+
+### Photorealism & Surface Materials
+* **Auto-Generated Micro-Normals**: Procedurally generates crisp 3D surface relief from vanilla and modded textures automatically — no PBR resource pack required.
+* **3-Point Outdoor Sky/Ground Bounce**: Physically separates cool cerulean zenith sky light on top faces, warm horizon light on vertical walls, and sunlit ground bounce under overhangs.
+* **Natural Foliage Waxy Sheen & Backlit Leaf SSS**: Botanical cuticle speculars and true foliage-masked emerald-gold subsurface scattering (leaving snow pure crisp white).
+* **Snow Micro-Crystal Sparkle & Wet Surface Fresnel Sheen**: View-dependent diamond glints across sunlit/moonlit snow, plus rain-darkened porous stone, brick, and wood with grazing damp reflections.
+* **Distant Horizons Altitude Haze & Shadowmaps**: Altitude-stratified aerial perspective that blends far mountain ridges naturally into the sky, with Distant Horizons shadowmaps enabled in `ULTRA` & `CINEMATIC`.
+
+### Overworld Atmospherics & Weather
+* **Dynamic Daily Cloud Rhythm & Ground Cloud Shadows**: Multi-layered 3D volumetric clouds with cloud-occluded sun disc and drifting shadows across terrain, oceans, and Distant Horizons vistas.
+* **Morning Mountain Valley Mist**: Thick, billowing white sea of mist settling across valleys, forests, and mountain foothills during mornings and snowy biomes.
+* **Cold-Biome Sun Pillars & 22° Ice Halo**: Vertical solar/lunar light pillars, prismatic 22-degree circular ice crystal halos, and sundogs (parhelia) in snowy biomes.
+* **Golden Hour God Rays, Lens Flare & Dynamic Rainbows**: Radial crepuscular sunbeams, 3×3 smooth-occluded cinematic lens flare, and double rainbows during or after rain.
+* **Desert Sandstorms & Dedicated Full-Screen Weather**: Wind-driven golden sand grains and amber dust haze during desert storms, plus a dedicated weather buffer so rain and snow render cleanly over skies, clouds, water, and terrain.
+* **Signature Biome Atmospheres**: Enhanced fog moods for **Swamp**, **Jungle**, and **Dark Forest** with smooth 12-second transitions and drifting biome ambient particles.
 
 ### Nocturnal Sky & Celestial Events
 * **Sleek Vertical Aurora Borealis**: 14-slice dithered emerald-to-violet Northern Lights curtains across the northern sky with real-time **water reflections**.
 * **3 Staggered Shooting Star Streams**: Natural downward-streaking meteors with varied color temperatures and smooth burn-out fades.
 * **Milky Way, Blackbody Stars & Lunar Optics**: Subtle galactic band with dark dust rifts, twinkling stars, procedural lunar maria with phase-accurate halos & earthshine, **Lunar Silver Lining** clouds, and optional **Blood Moon / Solar Eclipse** events.
-* **Playable Moonlight & Fireflies**: Balanced silvery-blue moonlight across all moon phases paired with glowing nocturnal fireflies and **Emissive Mob Eyes** (Enderman, Spider, Phantom, Dragon, Warden).
+* **Playable Moonlight & Fireflies**: Balanced silvery-blue moonlight paired with glowing nocturnal fireflies and **Emissive Mob Eyes** (Enderman, Spider, Phantom, Dragon, Warden).
 
-### Water, Weather & Surface Optics
-* **Tropical Shallow Water & Caustics**: Crystal-clear turquoise coastal shallows, crisp sunlit seabed caustics, animated **Shore Foam**, and **Underwater Sun Shafts**.
-* **Day & Night Water Glitter**: Diamond sun sparkles during the day and a shimmering **Silver Moonpath** across ocean waves at night.
-* **Dynamic Weather & Wet Reflections**: Smooth, phase-continuous wind sway for plants and leaves during rain/storms, concentric **Rain Ripples** on water and puddles, wet night reflections, **Cloud Lightning Flashes**, optional **Screen-Space Raindrops**, and **Snowstorm Frost Lens Vignette**.
+### Water & Underwater Optics
+* **Storm-Adaptive Water Waves**: Calm, mirror-like reflective lakes in clear weather that dynamically grow choppier, taller, and faster during rain and thunderstorms.
+* **Tropical Shallow Water, Caustics & Bioluminescent Night Shore**: Crystal-clear turquoise coastal shallows, sunlit seabed caustics, animated **Shore Foam**, and glowing cyan-blue **Bioluminescent Plankton** shimmering along shorelines at night.
+* **Physically-Based 48.6° Snell's Window**: Authentic underwater total internal reflection surrounding a clear sky window when looking up from beneath the surface.
+* **Underwater Sun Shafts, Rising Bubbles & Deep Ocean Grading**: Volumetric underwater rays, drifting micro-bubbles, and depth-driven color transitions from shallow turquoise to deep abyssal navy.
+* **Day & Night Water Glitter**: Diamond sun sparkles by day and a shimmering **Silver Moonpath** at night, plus concentric **Rain Ripples**, **Cloud Lightning Flashes**, optional **Screen-Space Raindrops**, and **Snowstorm Frost Lens Vignette**.
 
 ### Caves, Auto-PBR & Colored Lighting (LPV)
-* **FloodFill Colored Block Lighting (LPV)**: Enabled out of the box for Iris — End Portal Frames cast emerald-mint light onto Stronghold stone bricks, Soul Fire/Lanterns cast vivid cyan, and colored candles & Respawn Anchors illuminate surrounding surfaces.
-* **Dynamic Colored Handheld Lights**: Torches, Soul Lanterns, Sea Lanterns, Glowstone, Blaze Rods, and End Rods cast real-time colored light from your hand.
-* **Auto-PBR Minerals & Architectural Sheen**: Automatic LabPBR smoothness, metallic reflectance, and subtle cave luminescence for ores (Diamond, Emerald, Gold, Iron, Copper, Redstone, Lapis, Quartz, Ancient Debris, Gilded Blackstone), pulsing Magma Blocks, volcanic-glass Obsidian, and subtle glossy stone/Nether bricks.
+* **FloodFill Colored Block Lighting (LPV)**: Enabled out of the box for Iris — End Portal Frames cast emerald-mint light, Soul Fire/Lanterns cast vivid cyan, and colored candles & Respawn Anchors illuminate surrounding surfaces.
+* **Natural Fire & Torch Flicker**: Smooth, organic flame flickering across torches, campfires, lanterns, LPV colored lights, and handheld flames (while keeping steady lights like Sea Lanterns and End Rods rock-solid).
+* **Deep Dark & Sculk Pulse Atmosphere**: Mysterious abyssal indigo-teal cave fog below `Y = 12`, floating bioluminescent deep-cave spores, and traveling pulse waves across Sculk blocks.
+* **Dynamic Colored Handheld Lights & Auto-PBR Minerals**: Real-time colored handheld lighting, metallic reflections and subtle cave luminescence for ores, volcanic-glass Obsidian, and jitter-free deterministic Auto-Exposure for smooth cave transitions.
 
-### The Nether Overhaul
-* **Biome-Adaptive Volumetric Fog**: Plumes, haze, and ceiling smoke automatically shift across Crimson Forest, Warped Forest, Soul Sand Valley, Basalt Deltas, and Nether Wastes.
-* **Animated Flowing Magma Crust**: Procedural cooling volcanic basalt plates and pulsing molten veins across lava seas.
-* **Lava Sea Under-Lighting & Biome Particles**: Warm orange glow bouncing upward onto bridges and cliffs above `Y = 31`, paired with biome-reactive rising embers, Warped cyan spores, and Basalt volcanic ash.
-
-### The End Overhaul
-* **Gargantua Supermassive Black Hole**: Gravitational lensing Einstein arcs, Doppler-beamed accretion disk, and relativistic polar jets.
-* **Giant Planetary Ring & Dimensional Space Rifts**: Sweeping ringed planet with a Cassini gap and pulsing violet-cyan space-time cracks across the End sky.
-* **End Abyss Sea of Mist & Cosmic Sparks**: Thick billowing volumetric fog ocean swirling beneath the End islands (`Y = 18..54`) with weightless floating cosmic motes.
+### The Nether & The End Overhauls
+* **The Nether**: Biome-adaptive volumetric fog across all 5 Nether biomes, **Animated Flowing Magma Crust**, warm lava sea under-lighting above `Y = 31`, and biome-reactive rising embers, Warped spores, and Basalt ash.
+* **The End**: **Gargantua Supermassive Black Hole** with gravitational lensing Einstein arcs and Doppler-beamed accretion disk, **Giant Planetary Ring**, pulsing **Dimensional Space Rifts**, billowing **End Abyss Sea of Mist**, and floating **Cosmic Sparks**.
 
 ---
 
 ## Localization & Profiles
 
-Orizon Shader ships with **100% English (`en_us`) and Thai (`th_th`)** shader menus, one-click **Color Look Presets** (`Cinematic`, `Warm Fantasy`, `Moody Atmospheric`, `Vibrant Crisp`), **Photo/Cinema Mode** (vignette & 2.35:1 letterbox), and five calibrated performance profiles:
+Orizon Shader ships with **100% English (`en_us`) and Thai (`th_th`)** shader menus (including dedicated **Cinema Pack**, **Atmospheric FX**, **Water**, and **Distant Horizons** screens), one-click **Color Look Presets** (`Cinematic`, `Warm Fantasy`, `Moody Atmospheric`, `Vibrant Crisp`), and five calibrated performance profiles:
 
-| Profile | Shadow Map | Shadow Dist | LPV Colored Light | Best For |
-| :--- | :---: | :---: | :---: | :--- |
-| **LOW** | 1024 | 96 blocks | Off | Maximum FPS / integrated or older GPUs |
-| **MEDIUM** | 1024 | 144 blocks | Off | Smooth everyday play with Aurora, Milky Way, Valley Mist & Lava Crust |
-| **HIGH** *(Recommended)* | 2048 | 192 blocks | On (`128³`) | Full Orizon visual experience on RTX 2060 / RX 6600+ |
-| **ULTRA** | 2048 | 256 blocks | On (`128³`) | High-end GPUs with shooting stars, rainbows & extended shadows |
-| **CINEMATIC** | 4096 | 320 blocks | On (`256³`) | Screenshots, showcases, and video recording |
+| Profile | Shadow Map | Shadow Dist | LPV Colored Light | DH Shadows | Best For |
+| :--- | :---: | :---: | :---: | :---: | :--- |
+| **LOW** | 1024 | 96 blocks | Off | Off | Maximum FPS / integrated or older GPUs |
+| **MEDIUM** | 1024 | 144 blocks | Off | Off | Smooth everyday play with Aurora, Valley Mist, Snow Sparkle & Lava Crust |
+| **HIGH** *(Recommended)* | 2048 | 192 blocks | On (`128³`) | Off | Full Orizon Cinema Pack & Photorealism on RTX 2060 / RX 6600+ |
+| **ULTRA** | 2048 | 256 blocks | On (`128³`) | On | High-end GPUs with shooting stars, rainbows & Distant Horizons shadows |
+| **CINEMATIC** | 4096 | 320 blocks | On (`256³`) | On | Screenshots, showcases, and video recording |
 
 ---
 
 ## Installation
 
-1. Install **Minecraft Java Edition** with **Fabric** (or NeoForge), **Sodium**, and **Iris Shaders**.
+1. Install **Minecraft Java Edition** with **Fabric** (or NeoForge), **Sodium**, and **Iris Shaders** *(OptiFine is also supported)*.
 2. *(Optional, Recommended)* Install **Distant Horizons** for seamless extreme view distances.
 3. Download `Orizon-Shader.zip` from the **Releases** page (or click **Code → Download ZIP**).
 4. Place the `.zip` file directly inside your `shaderpacks/` folder:
