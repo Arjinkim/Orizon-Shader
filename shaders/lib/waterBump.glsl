@@ -36,8 +36,16 @@ float getWaterHeightmap(vec2 posxz) {
 	
 	vec2 pos = posxz;
 	float heightSum = 0.0;
-	float movement = frameTimeCounter*0.035 * WATER_WAVE_SPEED;
-	// movement = 0.0;
+	#ifdef WEATHER_ADAPTIVE_WAVES
+		float stormFactor = clamp(rainStrength, 0.0, 1.0);
+		float waveSpeedMult = mix(0.82, 1.75, stormFactor);
+		float waveAmpMult = mix(0.76, 1.62, stormFactor);
+	#else
+		float stormFactor = 0.0;
+		float waveSpeedMult = 1.0;
+		float waveAmpMult = 1.0;
+	#endif
+	float movement = frameTimeCounter * 0.035 * WATER_WAVE_SPEED * waveSpeedMult;
 	
 	float radiance = 2.39996;
 	mat2 rotationMatrix  = mat2(vec2(cos(radiance),  -sin(radiance)),  vec2(sin(radiance),  cos(radiance)));
@@ -55,12 +63,19 @@ float getWaterHeightmap(vec2 posxz) {
 		heightSum += texture2D(noisetex, pos / wave_size[i] + WavesLarge*0.5 + movement).b;
 	}
 
+	#ifdef WEATHER_ADAPTIVE_WAVES
+		if (stormFactor > 0.05) {
+			pos = rotationMatrix * pos;
+			heightSum += 0.42 * stormFactor * texture2D(noisetex, pos / vec2(15.0, 9.0) - movement * 1.55).b;
+		}
+	#endif
+
 	#ifdef HYPER_DETAILED_WAVES
 		pos = rotationMatrix * pos;
 		heightSum += 0.35 * texture2D(noisetex, pos / vec2(14.0, 14.0) - movement * 1.4).b;
 	#endif
 
-	return (heightSum / 60.0) * WavesLarge;
+	return (heightSum / 60.0) * WavesLarge * waveAmpMult;
 }
 
 vec3 getWaveNormal(vec3 posxz, bool isLOD){

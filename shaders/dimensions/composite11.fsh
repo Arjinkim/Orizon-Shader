@@ -11,7 +11,7 @@ const bool colortex5MipmapEnabled = true;
 // uniform sampler2D colortex4;
 uniform sampler2D colortex5;
 uniform sampler2D colortex3;
-// uniform sampler2D colortex6;
+uniform sampler2D colortex6;
 uniform sampler2D colortex7;
 // uniform sampler2D colortex8; // specular
 // uniform sampler2D colortex9; // specular
@@ -168,19 +168,27 @@ void main() {
 	#endif
 
 	#ifdef ANAMORPHIC_STREAKS
-		// Horizontal sci-fi anamorphic lens streaks across bright light sources in HDR bloom buffer
+		// Silky horizontal anamorphic lens streaks sampled from pre-blurred 1/16 bloom mip (colortex6)
+		// High threshold prevents sunlit blocks near cave entrances from bleeding ghost copies onto dark walls
+		vec2 resScale6 = vec2(1920.0, 1080.0) / clampedRes;
+		vec2 mip16Origin = vec2(0.25 * resScale6.x + 2.5 * texelSize.x, 0.0);
+		vec2 mip16Size = vec2(0.125, 0.125) * resScale6;
+		vec2 mip16Min = mip16Origin + texelSize;
+		vec2 mip16Max = mip16Origin + mip16Size - texelSize;
+		vec2 mip16UV = mip16Origin + texcoord * mip16Size;
+
 		vec3 anamAccum = vec3(0.0);
-		float streakStep = 0.014 * bloomScale.x;
-		for (int s = -4; s <= 4; s++) {
+		float streakStep = 0.012 * mip16Size.x;
+		for (int s = -6; s <= 6; s++) {
 			float fs = float(s);
-			vec2 sUV = clamp(bloomUV + vec2(fs * streakStep, 0.0), vec2(0.0005), bloomScale - vec2(0.0005));
-			vec3 sCol = (texture2D(colortex3, sUV).rgb / bloomDiv) * exposure.rgb;
+			vec2 sUV = clamp(mip16UV + vec2(fs * streakStep, 0.0), mip16Min, mip16Max);
+			vec3 sCol = texture2D(colortex6, sUV).rgb * exposure.rgb;
 			float sLuma = dot(sCol, vec3(0.2126, 0.7152, 0.0722));
-			float sHighlight = max(sLuma - 1.10, 0.0) / (1.0 + sLuma * 0.35);
-			float sWeight = exp(-abs(fs) * 0.48);
-			anamAccum += mix(sCol, vec3(0.42, 0.74, 1.22) * sLuma, 0.65) * sHighlight * sWeight;
+			float sHighlight = max(sLuma - 3.6, 0.0) / (1.0 + sLuma * 0.45);
+			float sWeight = exp(-abs(fs) * 0.36);
+			anamAccum += mix(sCol, vec3(0.42, 0.74, 1.22) * sLuma, 0.68) * sHighlight * sWeight;
 		}
-		col += anamAccum * 0.022 * float(ANAMORPHIC_STRENGTH) * vignette;
+		col += anamAccum * 0.0085 * float(ANAMORPHIC_STRENGTH) * vignette;
 	#endif
 	
   	float lum = dot(col, vec3(0.15,0.3,0.55));

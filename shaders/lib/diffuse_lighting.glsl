@@ -64,9 +64,9 @@ vec3 GetHandLight(const in int itemId, const in vec3 playerPos, const in vec3 no
     #ifdef TORCHLIGHT_FLICKER
         bool isSteadyHandLight = (itemId == 1001 || itemId == 1002 || itemId == 1003 || itemId == 1004 || itemId == 1006 || itemId == 1008 || itemId == 1009 || itemId == 1011 || itemId == 1018 || itemId == 1019 || itemId == 1020);
         if (!isSteadyHandLight) {
-            float hf = sin(frameTimeCounter * 6.4) * 0.030
-                     + cos(frameTimeCounter * 10.7 + 1.3) * 0.018
-                     + sin(frameTimeCounter * 16.9 + 2.7) * 0.010;
+            float hf = sin(frameTimeCounter * 3.2) * 0.014
+                     + cos(frameTimeCounter * 5.3 + 1.3) * 0.009
+                     + sin(frameTimeCounter * 7.8 + 2.7) * 0.005;
             handFlicker = 1.0 + hf * float(TORCH_FLICKER_STRENGTH);
         }
     #endif
@@ -102,9 +102,9 @@ vec3 doBlockLightLighting(
         if (blockLuma > 0.001) {
             // Warm flame lights (torches, campfires, lanterns, lava) flicker organically; cool lights stay steady
             float warmFlameMask = smoothstep(0.55, 1.15, blockLight.r / max(blockLight.b, 0.001));
-            float torchFlame = sin(frameTimeCounter * 5.8 + dot(playerPos.xz, vec2(1.7, 2.3))) * 0.036
-                             + cos(frameTimeCounter * 8.9 + playerPos.y * 3.1) * 0.022
-                             + sin(frameTimeCounter * 14.2 + dot(playerPos, vec3(0.5, 0.7, 0.9))) * 0.014;
+            float torchFlame = sin(frameTimeCounter * 3.1 + dot(playerPos.xz, vec2(0.8, 1.1))) * 0.016
+                             + cos(frameTimeCounter * 4.7 + playerPos.y * 1.4) * 0.010
+                             + sin(frameTimeCounter * 7.3 + dot(playerPos, vec3(0.3, 0.4, 0.5))) * 0.006;
             blockLight *= (1.0 + torchFlame * warmFlameMask * float(TORCH_FLICKER_STRENGTH));
         }
     #endif

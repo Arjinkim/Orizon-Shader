@@ -1243,6 +1243,22 @@ void main() {
 			
 			Indirect_lighting += doIndirectLighting(AmbientLightColor * skylight, MinimumLightColor, lightmap.y);
 
+			#ifdef REALISTIC_SKY_BOUNCE
+				// Physically-grounded 3-point outdoor hemispheric shading:
+				// Top faces receive cool cerulean zenith sky, vertical walls get warm-neutral horizon light,
+				// undersides & overhangs receive warm sunlit earth bounce
+				float dayHemiMask = smoothstep(0.02, 0.28, unsigned_WsunVec.y) * (1.0 - rainStrength * 0.65) * lightmap.y;
+				if (dayHemiMask > 0.01) {
+					float upW = clamp(slopednormal.y, 0.0, 1.0);
+					float downW = clamp(-slopednormal.y, 0.0, 1.0);
+					float horizW = clamp(1.0 - abs(slopednormal.y), 0.0, 1.0);
+					vec3 hemiTint = vec3(0.88, 0.96, 1.14) * upW
+					              + vec3(1.04, 1.00, 0.94) * horizW
+					              + vec3(1.12, 0.98, 0.80) * downW;
+					Indirect_lighting *= mix(vec3(1.0), hemiTint, dayHemiMask * 0.38);
+				}
+			#endif
+
 		#endif
 
 		#ifdef NETHER_SHADER

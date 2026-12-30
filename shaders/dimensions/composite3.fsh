@@ -366,7 +366,14 @@ void main() {
   // apply block breaking effect.
   if(albedo.a > 0.01 && !isWater && TranslucentShader.a <= 0.0 && !isEntity) color = mix(color*6.0, color, luma(albedo.rgb)) * albedo.rgb;
 
-  if (TranslucentShader.a > 0.0){
+  float weatherMask = 0.0;
+  bool isWeatherOverlay = false;
+  #ifdef OVERWORLD_SHADER
+    weatherMask = clamp(texture2D(colortex9, texcoord).a, 0.0, 1.0);
+    isWeatherOverlay = (weatherMask > 0.001) && (translucentMasks <= 0.0) && !isWater && (isEyeInWater == 0);
+  #endif
+
+  if (TranslucentShader.a > 0.0 && !isWeatherOverlay){
     #ifdef Glass_Tint
       if(!isWater && !isEntity) color *= mix(normalize(albedo.rgb+0.0001)*0.9+0.1, vec3(1.0), max(fog, min(max(0.1-albedo.a,0.0) * 1000.0,1.0))) ;
     #endif
@@ -465,13 +472,19 @@ void main() {
   color *= vl.a * cloudOcc;
   color += vl.rgb;
   bloomyFogMult *= mix(vl.a,vl.a*0.5 + 0.5, rainStrength);
+
+  // Composite falling rain & snow IN FRONT of distant volumetric clouds and sky fog
+  if (isWeatherOverlay && TranslucentShader.a > 0.0) {
+    color *= (1.0 - TranslucentShader.a);
+    color += TranslucentShader.rgb * 10.0;
+  }
   
 ////// --------------- VARIOUS FOG EFFECTS (in front of volumetric fog)
 //////////// blindness, nightvision, liquid fogs and misc fogs
 
 ////// --------------- bloomy rain effect
   #ifdef OVERWORLD_SHADER
-    float rainDrops =  clamp(texture2D(colortex9,texcoord).a,  0.0,1.0); 
+    float rainDrops = weatherMask;
     if(rainDrops > 0.0) bloomyFogMult *= clamp(1.0 - pow(rainDrops*5.0,2),0.0,1.0);
   #endif
   
@@ -513,9 +526,25 @@ void main() {
               color.rgb += renderGoldenHourGodRays(depthtex0, texcoord, sunScreen, sunElevation, rainStrength, interleaved_gradientNoise());
           #endif
           #ifdef CINEMATIC_LENS_FLARE
-              if (sunScreen.x >= -0.15 && sunScreen.x <= 1.15 && sunScreen.y >= -0.15 && sunScreen.y <= 1.15) {
-                  float sunDepth = texture2D(depthtex0, clamp(sunScreen, 0.0, 1.0)).r;
-                  float sunNotOccluded = sunDepth >= 1.0 ? 1.0 : 0.0;
+              if (sunScreen.x >= -0.10 && sunScreen.x <= 1.10 && sunScreen.y >= -0.10 && sunScreen.y <= 1.10) {
+                  // Smooth 3x3 occlusion kernel (incl. Distant Horizons) prevents binary 0/1 flashing from TAA jitter or waving leaves
+                  float sunOnScreen = smoothstep(-0.08, 0.04, sunScreen.x) * smoothstep(1.08, 0.96, sunScreen.x)
+                                    * smoothstep(-0.08, 0.04, sunScreen.y) * smoothstep(1.08, 0.96, sunScreen.y);
+                  float sunVisibleAccum = 0.0;
+                  vec2 occStep = texelSize * 4.0;
+                  for (int ox = -1; ox <= 1; ox++) {
+                      for (int oy = -1; oy <= 1; oy++) {
+                          vec2 occUV = clamp(sunScreen + vec2(float(ox), float(oy)) * occStep, vec2(0.002), vec2(0.998));
+                          float d0 = texture2D(depthtex0, occUV).r;
+                          bool skyClear = d0 >= 0.9999;
+                          #ifdef DISTANT_HORIZONS
+                              float dDH = texture2D(dhDepthTex, occUV).r;
+                              skyClear = skyClear && (dDH >= 0.9999);
+                          #endif
+                          sunVisibleAccum += skyClear ? 1.0 : 0.0;
+                      }
+                  }
+                  float sunNotOccluded = (sunVisibleAccum / 9.0) * sunOnScreen;
                   float aspect = texelSize.x > 0.0 ? (texelSize.y / texelSize.x) : 1.7777;
                   float daySunMask = smoothstep(0.0, 0.08, sunElevation);
                   float sunVis = sunNotOccluded * daySunMask * clamp(WsunVec.y * 2.0, 0.0, 1.0) * (1.0 - rainStrength * 1.5);
