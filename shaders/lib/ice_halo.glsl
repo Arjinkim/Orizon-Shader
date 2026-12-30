@@ -13,21 +13,19 @@ vec3 renderColdSunPillarAndHalo(
     float rain,
     vec3 directColor
 ) {
-    if (snowBiomeWeight <= 0.02 || rain > 0.92) return vec3(0.0);
+    // Daytime sun only — keep the nocturnal moon clean and natural without a circular ring
+    if (sunElevation <= 0.0 || snowBiomeWeight <= 0.02 || rain > 0.92) return vec3(0.0);
 
     // Only visible above horizon
     float horizonFade = smoothstep(-0.02, 0.06, viewDir.y);
     if (horizonFade <= 0.001) return vec3(0.0);
 
     float weatherVis = 1.0 - smoothstep(0.35, 0.92, rain);
-    float isDay = smoothstep(-0.06, 0.06, sunElevation);
+    float isDay = smoothstep(0.0, 0.08, sunElevation);
 
-    // Optical light color: warm golden-peach at sunrise/sunset, crisp ice-white by day, pale silver-cyan at night
-    vec3 dayTint = mix(vec3(1.18, 0.72, 0.36), vec3(0.95, 0.98, 1.05), smoothstep(0.04, 0.32, sunElevation));
-    vec3 nightTint = vec3(0.62, 0.78, 1.02);
-    vec3 baseCol = mix(nightTint, dayTint, isDay);
-    // Keep lunar halo delicate at night (auto-exposure boosts night scenes heavily)
-    float lightNorm = mix(0.16, clamp(dot(directColor, vec3(0.2126, 0.7152, 0.0722)) * 0.25 + 0.35, 0.25, 1.8), isDay);
+    // Optical light color: warm golden-peach at sunrise/sunset, crisp ice-white by day
+    vec3 baseCol = mix(vec3(1.18, 0.72, 0.36), vec3(0.95, 0.98, 1.05), smoothstep(0.04, 0.32, sunElevation));
+    float lightNorm = clamp(dot(directColor, vec3(0.2126, 0.7152, 0.0722)) * 0.25 + 0.35, 0.25, 1.8) * isDay;
 
     // Angular distance from active light source (sun by day, moon by night)
     float cosTheta = clamp(dot(viewDir, lightDir), -1.0, 1.0);
