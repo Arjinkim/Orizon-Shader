@@ -24,7 +24,7 @@ void computeAutoOrePBR(
 ) {
     // STRICT GUARD: ONLY execute for confirmed Ore, Amethyst, End Mystic, and Polished Brick IDs!
     // Never touch normal stone (0), dirt (0), grass (0), foliage, etc.
-    bool isTargetOre = (blockID >= 600 && blockID <= 615) || (blockID >= 101 && blockID <= 103) || blockID == 215 || blockID == 237 || blockID == 80 || blockID == 81;
+    bool isTargetOre = (blockID >= 600 && blockID <= 617) || (blockID >= 101 && blockID <= 103) || (blockID >= 180 && blockID <= 183) || blockID == 215 || blockID == 237 || blockID == 80 || blockID == 81;
     if (!isTargetOre) return;
 
     // If a LabPBR resource pack already defined specular properties, respect them
@@ -285,6 +285,38 @@ void computeAutoOrePBR(
                 emissive = 0.55 + 0.28 * sin(frameTimeCounter * 2.3 + dot(pBlock, vec3(0.55)));
             #endif
             isOrePixel = true;
+        }
+    }
+    // 616: TRIAL CHAMBERS METALLIC COPPER & OXIDIZED PATINA (polished architectural copper reflections)
+    else if (blockID == 616) {
+        // Subtle per-texel patina micro-variation so floors & ceilings reflect copper bulbs & torches realistically
+        float patinaVar = fract(sin(dot(pBlock, vec3(41.7, 83.2, 19.5))) * 43758.5453);
+        bool isPatinaGreen = (albedo.g > albedo.r * 1.04);
+        // Fresh/cut copper is slightly glossier than weathered/oxidized patina, both clearly reflective
+        roughness = isPatinaGreen ? (0.76 + patinaVar * 0.12) : (0.82 + patinaVar * 0.10);
+        f0 = isPatinaGreen ? 0.86 : 0.93;
+    }
+    // 617: TRIAL SPAWNER & VAULT (metallic bronze/iron cage + glowing amber or ominous-cyan runes)
+    else if (blockID == 617) {
+        roughness = 0.80;
+        f0 = 0.85;
+        bool isWarmRune = (albedo.r > 0.45 && albedo.g > 0.25 && albedo.r > albedo.b * 1.45);
+        bool isOminousRune = (albedo.b > 0.35 && albedo.g > 0.35 && albedo.b > albedo.r * 1.35);
+        if (isWarmRune || isOminousRune) {
+            roughness = 0.92;
+            f0 = 0.40;
+            emissive = 0.72 + 0.26 * sin(frameTimeCounter * 2.4 + dot(pBlock, vec3(0.5)));
+            isOrePixel = true;
+        }
+    }
+    // 180..183: LIT COPPER BULBS (vivid golden-amber glowing cross + metallic copper frame)
+    else if (blockID >= 180 && blockID <= 183) {
+        roughness = 0.84;
+        f0 = 0.90;
+        if (lum > 0.58 && albedo.r > 0.55) {
+            roughness = 0.95;
+            f0 = 0.35;
+            emissive = 1.05;
         }
     }
 
