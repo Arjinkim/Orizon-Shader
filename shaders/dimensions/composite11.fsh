@@ -178,17 +178,17 @@ void main() {
 		vec2 mip16UV = mip16Origin + texcoord * mip16Size;
 
 		vec3 anamAccum = vec3(0.0);
-		float streakStep = 0.012 * mip16Size.x;
-		for (int s = -6; s <= 6; s++) {
+		float streakStep = 0.017 * mip16Size.x;
+		for (int s = -4; s <= 4; s++) {
 			float fs = float(s);
 			vec2 sUV = clamp(mip16UV + vec2(fs * streakStep, 0.0), mip16Min, mip16Max);
 			vec3 sCol = texture2D(colortex6, sUV).rgb * exposure.rgb;
 			float sLuma = dot(sCol, vec3(0.2126, 0.7152, 0.0722));
 			float sHighlight = max(sLuma - 3.6, 0.0) / (1.0 + sLuma * 0.45);
-			float sWeight = exp(-abs(fs) * 0.36);
+			float sWeight = exp(-abs(fs) * 0.48);
 			anamAccum += mix(sCol, vec3(0.42, 0.74, 1.22) * sLuma, 0.68) * sHighlight * sWeight;
 		}
-		col += anamAccum * 0.0085 * float(ANAMORPHIC_STRENGTH) * vignette;
+		col += anamAccum * 0.010 * float(ANAMORPHIC_STRENGTH) * vignette;
 	#endif
 	
   	float lum = dot(col, vec3(0.15,0.3,0.55));

@@ -518,7 +518,7 @@ void main() {
               color.rgb += renderGoldenHourGodRays(depthtex0, texcoord, sunScreen, sunElevation, rainStrength, interleaved_gradientNoise());
           #endif
           #ifdef CINEMATIC_LENS_FLARE
-              if (sunScreen.x >= -0.10 && sunScreen.x <= 1.10 && sunScreen.y >= -0.10 && sunScreen.y <= 1.10) {
+              if (isEyeInWater == 0 && sunElevation > 0.0 && rainStrength < 0.67 && sunScreen.x >= -0.10 && sunScreen.x <= 1.10 && sunScreen.y >= -0.10 && sunScreen.y <= 1.10) {
                   // Smooth 3x3 occlusion kernel (incl. Distant Horizons) prevents binary 0/1 flashing from TAA jitter or waving leaves
                   float sunOnScreen = smoothstep(-0.08, 0.04, sunScreen.x) * smoothstep(1.08, 0.96, sunScreen.x)
                                     * smoothstep(-0.08, 0.04, sunScreen.y) * smoothstep(1.08, 0.96, sunScreen.y);

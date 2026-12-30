@@ -539,38 +539,43 @@ void main() {
 	#endif
 
 	#if defined WORLD && !defined MC_NORMAL_MAP && !defined ENTITIES && !defined HAND && defined AUTO_TEXTURE_NORMALS
-		if (SIGN == 0 && vtexcoordam.p > 1e-5 && vtexcoordam.q > 1e-5) {
-			float autoNormDist = length(fragpos);
-			float distFade = smoothstep(42.0, 5.0, autoNormDist) * (1.0 - Puddle_shape * 0.92);
-			if (distFade > 0.01) {
-				vec2 tileUV = fract(vtexcoord.st);
-				float eps = 1.0 / 32.0;
-				vec2 uvR = fract(tileUV + vec2(eps, 0.0)) * vtexcoordam.pq + vtexcoordam.st;
-				vec2 uvL = fract(tileUV - vec2(eps, 0.0)) * vtexcoordam.pq + vtexcoordam.st;
-				vec2 uvU = fract(tileUV + vec2(0.0, eps)) * vtexcoordam.pq + vtexcoordam.st;
-				vec2 uvD = fract(tileUV - vec2(0.0, eps)) * vtexcoordam.pq + vtexcoordam.st;
+		// Skip signs, foliage canopies (already lit by SSS + waxy sheen), and distant sub-pixel blocks (>26m)
+		bool isAutoNormFoliage = (abs(normalMat.a - 0.55) < 0.01 || abs(normalMat.a - 0.60) < 0.01);
+		if (SIGN == 0 && !isAutoNormFoliage && vtexcoordam.p > 1e-5 && vtexcoordam.q > 1e-5) {
+			float autoNormDistSq = dot(fragpos, fragpos);
+			if (autoNormDistSq < 676.0) { // 26.0^2
+				float autoNormDist = sqrt(autoNormDistSq);
+				float distFade = smoothstep(26.0, 4.0, autoNormDist) * (1.0 - Puddle_shape * 0.92);
+				if (distFade > 0.01) {
+					vec2 tileUV = fract(vtexcoord.st);
+					float eps = 1.0 / 32.0;
+					vec2 uvR = fract(tileUV + vec2(eps, 0.0)) * vtexcoordam.pq + vtexcoordam.st;
+					vec2 uvL = fract(tileUV - vec2(eps, 0.0)) * vtexcoordam.pq + vtexcoordam.st;
+					vec2 uvU = fract(tileUV + vec2(0.0, eps)) * vtexcoordam.pq + vtexcoordam.st;
+					vec2 uvD = fract(tileUV - vec2(0.0, eps)) * vtexcoordam.pq + vtexcoordam.st;
 
-				float hR = dot(texture2DGradARB(texture, uvR, dcdx, dcdy).rgb, vec3(0.299, 0.587, 0.114));
-				float hL = dot(texture2DGradARB(texture, uvL, dcdx, dcdy).rgb, vec3(0.299, 0.587, 0.114));
-				float hU = dot(texture2DGradARB(texture, uvU, dcdx, dcdy).rgb, vec3(0.299, 0.587, 0.114));
-				float hD = dot(texture2DGradARB(texture, uvD, dcdx, dcdy).rgb, vec3(0.299, 0.587, 0.114));
+					float hR = dot(texture2DGradARB(texture, uvR, dcdx, dcdy).rgb, vec3(0.299, 0.587, 0.114));
+					float hL = dot(texture2DGradARB(texture, uvL, dcdx, dcdy).rgb, vec3(0.299, 0.587, 0.114));
+					float hU = dot(texture2DGradARB(texture, uvU, dcdx, dcdy).rgb, vec3(0.299, 0.587, 0.114));
+					float hD = dot(texture2DGradARB(texture, uvD, dcdx, dcdy).rgb, vec3(0.299, 0.587, 0.114));
 
-				vec2 grad = vec2(hL - hR, hD - hU) * 1.45 * float(AUTO_NORMAL_STRENGTH) * distFade;
-				grad = clamp(grad, vec2(-0.45), vec2(0.45));
+					vec2 grad = vec2(hL - hR, hD - hU) * 1.45 * float(AUTO_NORMAL_STRENGTH) * distFade;
+					grad = clamp(grad, vec2(-0.45), vec2(0.45));
 
-				// Build view-space cotangent frame from screen-space derivatives
-				vec3 dp1 = dFdx(fragpos);
-				vec3 dp2 = dFdy(fragpos);
-				vec2 duv1 = dFdx(adjustedTexCoord);
-				vec2 duv2 = dFdy(adjustedTexCoord);
-				vec3 dp2perp = cross(dp2, normal);
-				vec3 dp1perp = cross(normal, dp1);
-				vec3 autoT = dp2perp * duv1.x + dp1perp * duv2.x;
-				vec3 autoB = dp2perp * duv1.y + dp1perp * duv2.y;
-				float maxLenSq = max(dot(autoT, autoT), dot(autoB, autoB));
-				if (maxLenSq > 1e-10) {
-					float invMax = inversesqrt(maxLenSq);
-					normal = normalize(normal + (autoT * grad.x + autoB * grad.y) * invMax);
+					// Build view-space cotangent frame from screen-space derivatives
+					vec3 dp1 = dFdx(fragpos);
+					vec3 dp2 = dFdy(fragpos);
+					vec2 duv1 = dFdx(adjustedTexCoord);
+					vec2 duv2 = dFdy(adjustedTexCoord);
+					vec3 dp2perp = cross(dp2, normal);
+					vec3 dp1perp = cross(normal, dp1);
+					vec3 autoT = dp2perp * duv1.x + dp1perp * duv2.x;
+					vec3 autoB = dp2perp * duv1.y + dp1perp * duv2.y;
+					float maxLenSq = max(dot(autoT, autoT), dot(autoB, autoB));
+					if (maxLenSq > 1e-10) {
+						float invMax = inversesqrt(maxLenSq);
+						normal = normalize(normal + (autoT * grad.x + autoB * grad.y) * invMax);
+					}
 				}
 			}
 		}

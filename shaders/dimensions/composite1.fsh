@@ -1446,27 +1446,30 @@ void main() {
 		#endif
 
 		#if defined SNOW_MICRO_SPARKLE && defined OVERWORLD_SHADER
-			if (!isLeaf && !isGrass && !entities && !hand && !isDHrange && LabSSS > 0.35) {
-				float snowMax = max(albedo.r, max(albedo.g, albedo.b));
-				float snowMin = min(albedo.r, min(albedo.g, albedo.b));
-				float snowSat = snowMax > 0.001 ? (snowMax - snowMin) / snowMax : 1.0;
-				float snowDist = length(feetPlayerPos);
-				if (snowMax > 0.52 && snowSat < 0.16 && snowDist < 42.0 && NdotL > 0.02) {
-					vec3 snowWorld = feetPlayerPos + cameraPosition;
-					vec3 snowCell = floor(snowWorld * 22.0);
-					vec3 h3 = fract(sin(vec3(
-						dot(snowCell, vec3(127.1, 311.7, 74.7)),
-						dot(snowCell, vec3(269.5, 183.3, 246.1)),
-						dot(snowCell, vec3(113.5, 271.9, 124.6))
-					)) * 43758.5453);
-					if (h3.z > 0.80) {
-						vec3 microNorm = normalize(normal + (h3 * 2.0 - 1.0) * 0.65);
-						vec3 halfVec = normalize(WsunVec - feetPlayerPos_normalized);
-						float glint = pow(max(dot(microNorm, halfVec), 0.0), 42.0);
-						float distFade = smoothstep(42.0, 4.0, snowDist) * smoothstep(0.6, 2.2, snowDist);
-						float sparkleVis = glint * distFade * Shadows * cloudShadow * (1.0 - rainStrength * 0.85) * lightmap.y;
-						vec3 sparkleTint = mix(vec3(0.75, 0.90, 1.15), vec3(1.15, 1.08, 0.95), smoothstep(-0.05, 0.15, unsigned_WsunVec.y));
-						gl_FragData[0].rgb += DirectLightColor * sparkleTint * sparkleVis * 2.2 * float(SNOW_SPARKLE_STRENGTH);
+			if (!isLeaf && !isGrass && !entities && !hand && !isDHrange && LabSSS > 0.35 && NdotL > 0.02 && Shadows > 0.01 && lightmap.y > 0.05 && rainStrength < 0.90) {
+				float snowDistSq = dot(feetPlayerPos, feetPlayerPos);
+				if (snowDistSq < 1764.0) { // 42.0^2
+					float snowMax = max(albedo.r, max(albedo.g, albedo.b));
+					float snowMin = min(albedo.r, min(albedo.g, albedo.b));
+					float snowSat = snowMax > 0.001 ? (snowMax - snowMin) / snowMax : 1.0;
+					if (snowMax > 0.52 && snowSat < 0.16) {
+						float snowDist = sqrt(snowDistSq);
+						vec3 snowWorld = feetPlayerPos + cameraPosition;
+						vec3 snowCell = floor(snowWorld * 22.0);
+						vec3 h3 = fract(sin(vec3(
+							dot(snowCell, vec3(127.1, 311.7, 74.7)),
+							dot(snowCell, vec3(269.5, 183.3, 246.1)),
+							dot(snowCell, vec3(113.5, 271.9, 124.6))
+						)) * 43758.5453);
+						if (h3.z > 0.80) {
+							vec3 microNorm = normalize(normal + (h3 * 2.0 - 1.0) * 0.65);
+							vec3 halfVec = normalize(WsunVec - feetPlayerPos_normalized);
+							float glint = pow(max(dot(microNorm, halfVec), 0.0), 42.0);
+							float distFade = smoothstep(42.0, 4.0, snowDist) * smoothstep(0.6, 2.2, snowDist);
+							float sparkleVis = glint * distFade * Shadows * cloudShadow * (1.0 - rainStrength * 0.85) * lightmap.y;
+							vec3 sparkleTint = mix(vec3(0.75, 0.90, 1.15), vec3(1.15, 1.08, 0.95), smoothstep(-0.05, 0.15, unsigned_WsunVec.y));
+							gl_FragData[0].rgb += DirectLightColor * sparkleTint * sparkleVis * 2.2 * float(SNOW_SPARKLE_STRENGTH);
+						}
 					}
 				}
 			}
@@ -1528,16 +1531,22 @@ void main() {
 	#endif
 
 	#if defined AMBIENT_BIOME_PARTICLES && defined OVERWORLD_SHADER
-		float goldenHourMotes = smoothstep(0.01, 0.10, unsigned_WsunVec.y) * (1.0 - smoothstep(0.24, 0.42, unsigned_WsunVec.y)) * (1.0 - rainStrength * 2.0);
-		gl_FragData[0].rgb += renderBiomeAmbientParticles(feetPlayerPos_normalized, length(feetPlayerPos), cameraPosition, frameTimeCounter, swappedDepth, isSnowBiome, isLushOrSwamp, isCherryOrForest, clamp(unsigned_WsunVec.y * 2.0 + 0.15, 0.0, 1.0), clamp(goldenHourMotes, 0.0, 1.0));
+		if (isEyeInWater == 0 && caveDetection < 0.92) {
+			float goldenHourMotes = smoothstep(0.01, 0.10, unsigned_WsunVec.y) * (1.0 - smoothstep(0.24, 0.42, unsigned_WsunVec.y)) * (1.0 - rainStrength * 2.0);
+			gl_FragData[0].rgb += renderBiomeAmbientParticles(feetPlayerPos_normalized, length(feetPlayerPos), cameraPosition, frameTimeCounter, swappedDepth, isSnowBiome, isLushOrSwamp, isCherryOrForest, clamp(unsigned_WsunVec.y * 2.0 + 0.15, 0.0, 1.0), clamp(goldenHourMotes, 0.0, 1.0));
+		}
 	#endif
 
 	#if defined DESERT_SANDSTORM_FX && defined OVERWORLD_SHADER
-		gl_FragData[0].rgb += renderDesertSandstormParticles(feetPlayerPos_normalized, length(feetPlayerPos), cameraPosition, frameTimeCounter, swappedDepth, sandStorm, clamp(unsigned_WsunVec.y * 2.0 + 0.15, 0.0, 1.0), caveDetection);
+		if (isEyeInWater == 0 && sandStorm > 0.03 && caveDetection < 0.92) {
+			gl_FragData[0].rgb += renderDesertSandstormParticles(feetPlayerPos_normalized, length(feetPlayerPos), cameraPosition, frameTimeCounter, swappedDepth, sandStorm, clamp(unsigned_WsunVec.y * 2.0 + 0.15, 0.0, 1.0), caveDetection);
+		}
 	#endif
 
 	#if defined DEEP_DARK_ATMOSPHERE && defined OVERWORLD_SHADER
-		gl_FragData[0].rgb += renderDeepDarkSpores(feetPlayerPos_normalized, length(feetPlayerPos), cameraPosition, frameTimeCounter, swappedDepth, caveDetection);
+		if (isEyeInWater == 0 && caveDetection > 0.04 && cameraPosition.y < 8.0) {
+			gl_FragData[0].rgb += renderDeepDarkSpores(feetPlayerPos_normalized, length(feetPlayerPos), cameraPosition, frameTimeCounter, swappedDepth, caveDetection);
+		}
 	#endif
 
 	#if defined UNDERWATER_BUBBLES && defined OVERWORLD_SHADER
