@@ -379,7 +379,8 @@ void main() {
 	/* RENDERTARGETS:0 */
 #endif
 
-	float noise_1 = max(1.0 - R2_dither(),0.0015);
+	// Use spatially smooth blueNoise/IGN to prevent night sky flickering behind clouds during fast camera pans
+	float noise_1 = max(1.0 - interleaved_gradientNoise(), 0.0015);
 	float noise_2 = blueNoise();
 	
 	vec2 tc = floor(gl_FragCoord.xy)/VL_RENDER_RESOLUTION*texelSize + texelSize*0.5;

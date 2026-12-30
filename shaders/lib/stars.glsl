@@ -205,8 +205,8 @@ vec3 renderAuroraBorealis(vec3 viewDir, float time, float rain) {
     const vec3 cTeal    = vec3(0.08, 0.74, 0.80);
     const vec3 cViolet  = vec3(0.52, 0.20, 0.95);
 
-    // Subtle per-ray dither eliminates any horizontal slice lines near the horizon
-    float dither = hash13(floor(viewDir * 1024.0) + fract(time * 0.1));
+    // Stable screen-space interleaved gradient dither (prevents shimmering/flickering behind clouds when turning camera)
+    float dither = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));
 
     const int SLICES = 14;
     for (int i = 0; i < SLICES; i++) {
