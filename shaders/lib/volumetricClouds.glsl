@@ -519,7 +519,7 @@ vec4 renderClouds(
 		dV_Sun *= lightCol.a;
 	#endif
 	
-	float SdotV = dot(WsunVec, normalize(mat3(gbufferModelViewInverse)*FragPosition + gbufferModelViewInverse[3].xyz));
+	float SdotV = dot(dV_Sun, normalize(mat3(gbufferModelViewInverse)*FragPosition + gbufferModelViewInverse[3].xyz));
 
 	float mieDay = phaseg(SdotV, 0.85) + phaseg(SdotV, 0.75);
 	float mieDayMulti = (phaseg(SdotV, 0.35) + phaseg(-SdotV, 0.35) * 0.5) ;
@@ -575,22 +575,25 @@ vec4 renderClouds(
 	bool altoNotVisible = false;
 	
 
+	// Dampen dither amplitude slightly so cloud raymarch slices stay silky-smooth at night without popping
+	vec2 cloudDither = mix(vec2(0.5), Dither, 0.35);
+
 	#ifdef CloudLayer0
 		vec3 layer0_dV_view = dV_view * (LAYER0_width/max(abs(dV_view.y), 0.001)/fMaxIT_clouds);
-		vec3 layer0_start = layerStartingPosition(layer0_dV_view, cameraPosition, Dither.y, MinHeight, MaxHeight);
+		vec3 layer0_start = layerStartingPosition(layer0_dV_view, cameraPosition, cloudDither.y, MinHeight, MaxHeight);
 
 	#endif
 
 	#ifdef CloudLayer1
 		vec3 layer1_dV_view = dV_view * (LAYER1_width/max(abs(dV_view.y), 0.001)/fMaxIT_clouds);
-		vec3 layer1_start = layerStartingPosition(layer1_dV_view, cameraPosition, Dither.y, MinHeight1, MaxHeight1);
+		vec3 layer1_start = layerStartingPosition(layer1_dV_view, cameraPosition, cloudDither.y, MinHeight1, MaxHeight1);
 	#endif
 	#ifdef CloudLayer2
-		vec3 layer2_start = layerStartingPosition(dV_view_Alto, cameraPosition, Dither.y, Height2, Height2);
+		vec3 layer2_start = layerStartingPosition(dV_view_Alto, cameraPosition, cloudDither.y, Height2, Height2);
 	#endif
 
 	#ifdef CloudLayer0
-		vec4 layer0 = renderLayer(0,dV_view, layer0_start, layer0_dV_view, mult, Dither.x, maxIT_clouds, MinHeight, MaxHeight, dV_Sun, LAYER0_DENSITY, SkyColor, directScattering, directMultiScattering, sunIndirectScattering, distantfog, false, FragPosition, cloudDepth);
+		vec4 layer0 = renderLayer(0,dV_view, layer0_start, layer0_dV_view, mult, cloudDither.x, maxIT_clouds, MinHeight, MaxHeight, dV_Sun, LAYER0_DENSITY, SkyColor, directScattering, directMultiScattering, sunIndirectScattering, distantfog, false, FragPosition, cloudDepth);
 		total_extinction *= layer0.a;
 
 		// stop overdraw.
@@ -602,7 +605,7 @@ vec4 renderClouds(
 	#endif
 
 	#ifdef CloudLayer1
-		vec4 layer1 = renderLayer(1,dV_view, layer1_start, layer1_dV_view, mult, Dither.x, maxIT_clouds, MinHeight1, MaxHeight1, dV_Sun, LAYER1_DENSITY, SkyColor, directScattering, directMultiScattering, sunIndirectScattering, distantfog, notVisible, FragPosition, cloudDepth);
+		vec4 layer1 = renderLayer(1,dV_view, layer1_start, layer1_dV_view, mult, cloudDither.x, maxIT_clouds, MinHeight1, MaxHeight1, dV_Sun, LAYER1_DENSITY, SkyColor, directScattering, directMultiScattering, sunIndirectScattering, distantfog, notVisible, FragPosition, cloudDepth);
 		total_extinction *= layer1.a;
 
 		// stop overdraw.
@@ -610,7 +613,7 @@ vec4 renderClouds(
 	#endif
 
 	#ifdef CloudLayer2
-		vec4 layer2 = renderLayer(2,dV_view,layer2_start, dV_view_Alto, mult_alto, Dither.x, maxIT_clouds, Height2, Height2, dV_Sun, LAYER2_DENSITY, SkyColor, directScattering * (1.0 + rainStrength*3), directMultiScattering* (1.0 + rainStrength*3), sunIndirectScattering, distantfog, altoNotVisible, FragPosition, cloudDepth);
+		vec4 layer2 = renderLayer(2,dV_view,layer2_start, dV_view_Alto, mult_alto, cloudDither.x, maxIT_clouds, Height2, Height2, dV_Sun, LAYER2_DENSITY, SkyColor, directScattering * (1.0 + rainStrength*3), directMultiScattering* (1.0 + rainStrength*3), sunIndirectScattering, distantfog, altoNotVisible, FragPosition, cloudDepth);
 		total_extinction *= layer2.a;
 	#endif
 	

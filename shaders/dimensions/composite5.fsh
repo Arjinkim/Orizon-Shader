@@ -114,7 +114,7 @@ vec3 tonemap(vec3 col){
 	return col/(1+luma(col));
 }
 vec3 invTonemap(vec3 col){
-	return col/(1-luma(col));
+	return col / max(1.0 - luma(col), 1e-4);
 }
 void convertHandDepth(inout float depth) {
     float ndcDepth = depth * 2.0 - 1.0;
@@ -383,8 +383,8 @@ vec4 computeTAA(vec2 texcoord, bool hand){
 	float blendingFactor = BLEND_FACTOR;
 	if(hand) blendingFactor = clamp(length(velocity/texelSize),blendingFactor,1.0);
 	
-	//Increases blending factor when far from AABB, reduces ghosting
-	blendingFactor = min(blendingFactor + luma(min(max(clampedframeHistory - frameHistory,0.0) / frameHistory, 1.0)),1.0);
+	//Increases blending factor when far from AABB, reduces ghosting (guarded against 0/0 NaN on dark night clouds)
+	blendingFactor = clamp(blendingFactor + luma(min(max(clampedframeHistory - frameHistory, 0.0) / max(frameHistory, vec3(1e-4)), 1.0)), BLEND_FACTOR, 1.0);
 	
 	// Blend current pixel with clamped history, apply fast tonemap beforehand to reduce flickering
 	vec3 finalResult = invTonemap(mix(tonemap(clampedframeHistory), tonemap(currentFrame), blendingFactor));
