@@ -229,6 +229,10 @@ vec3 renderDeepDarkSpores(
 
         if (angDist < 0.0052) {
             bool isSoulWisp = (seed > 0.91);
+            // At Trial Chamber elevations (Y = -36..4), mix in warm floating copper dust motes
+            float trialChamberElev = smoothstep(-40.0, -24.0, camPos.y) * (1.0 - smoothstep(-2.0, 8.0, camPos.y));
+            bool isCopperDust = (!isSoulWisp && seed > 0.855 && trialChamberElev > 0.25);
+
             float core = exp(-angDist * angDist * (isSoulWisp ? 420000.0 : 550000.0)) * (isSoulWisp ? 2.1 : 1.7);
             float halo = exp(-angDist * (isSoulWisp ? 580.0 : 750.0)) * (isSoulWisp ? 0.42 : 0.28);
             float pulse = 0.48 + 0.52 * sin(time * (isSoulWisp ? 2.2 : 1.6) + px * 6.28318);
@@ -238,7 +242,9 @@ vec3 renderDeepDarkSpores(
 
             vec3 sporeCol = isSoulWisp
                 ? vec3(0.42, 0.90, 1.15) * pulse
-                : mix(vec3(0.06, 0.72, 0.82), vec3(0.18, 0.96, 0.88), py) * pulse;
+                : (isCopperDust
+                    ? vec3(1.05, 0.72, 0.36) * (0.62 + 0.38 * pulse) * 0.82
+                    : mix(vec3(0.06, 0.72, 0.82), vec3(0.18, 0.96, 0.88), py) * pulse);
             accum += sporeCol * (core + halo) * nearFade * farFade * depthFactor;
         }
     }

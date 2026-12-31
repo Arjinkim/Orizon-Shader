@@ -24,7 +24,7 @@ void computeAutoOrePBR(
 ) {
     // STRICT GUARD: ONLY execute for confirmed Ore, Amethyst, End Mystic, and Polished Brick IDs!
     // Never touch normal stone (0), dirt (0), grass (0), foliage, etc.
-    bool isTargetOre = (blockID >= 600 && blockID <= 619) || (blockID >= 101 && blockID <= 103) || (blockID >= 180 && blockID <= 183) || blockID == 215 || blockID == 237 || blockID == 80 || blockID == 81;
+    bool isTargetOre = (blockID >= 600 && blockID <= 620) || (blockID >= 101 && blockID <= 103) || (blockID >= 180 && blockID <= 183) || blockID == 215 || blockID == 237 || blockID == 80 || blockID == 81;
     if (!isTargetOre) return;
 
     // If a LabPBR resource pack already defined specular properties, respect them
@@ -292,25 +292,45 @@ void computeAutoOrePBR(
             }
         }
     }
-    // 616: TRIAL CHAMBERS METALLIC COPPER & OXIDIZED PATINA (polished architectural copper reflections)
+    // 616: TRIAL CHAMBERS 4-STAGE METALLIC COPPER & PATINA PBR
     else if (blockID == 616) {
-        // Subtle per-texel patina micro-variation so floors & ceilings reflect copper bulbs & torches realistically
         float patinaVar = fract(sin(dot(pBlock, vec3(41.7, 83.2, 19.5))) * 43758.5453);
-        bool isPatinaGreen = (albedo.g > albedo.r * 1.04);
-        // Fresh/cut copper is slightly glossier than weathered/oxidized patina, both clearly reflective
-        roughness = isPatinaGreen ? (0.76 + patinaVar * 0.12) : (0.82 + patinaVar * 0.10);
-        f0 = isPatinaGreen ? 0.86 : 0.93;
+        if (albedo.r > albedo.g * 1.25 && albedo.r > albedo.b * 1.35) {
+            // Stage 1: Fresh Cut/Chiseled Copper — bright polished metallic reflection
+            roughness = 0.86 + patinaVar * 0.08;
+            f0 = 0.95;
+        } else if (albedo.r > albedo.g * 1.04) {
+            // Stage 2: Exposed Copper — warm satin-metallic bronze
+            roughness = 0.76 + patinaVar * 0.10;
+            f0 = 0.90;
+        } else if (albedo.r > 0.28) {
+            // Stage 3: Weathered Copper — aged semi-matte patina
+            roughness = 0.70 + patinaVar * 0.12;
+            f0 = 0.84;
+        } else {
+            // Stage 4: Oxidized Emerald Copper — deep jade-bronze architectural sheen
+            roughness = 0.80 + patinaVar * 0.10;
+            f0 = 0.88;
+        }
     }
-    // 617: TRIAL SPAWNER & VAULT (metallic bronze/iron cage + glowing amber or ominous-cyan runes)
+    // 617: TRIAL SPAWNER & VAULT (distinct Normal amber pulse vs fierce Ominous cyan pulse)
     else if (blockID == 617) {
-        roughness = 0.80;
-        f0 = 0.85;
+        roughness = 0.82;
+        f0 = 0.86;
         bool isWarmRune = (albedo.r > 0.45 && albedo.g > 0.25 && albedo.r > albedo.b * 1.45);
         bool isOminousRune = (albedo.b > 0.35 && albedo.g > 0.35 && albedo.b > albedo.r * 1.35);
-        if (isWarmRune || isOminousRune) {
+        if (isOminousRune) {
+            // Ominous Trial Spawner / Vault: faster, sharper electric-cyan boss pulse
+            float ominousPulse = pow(0.5 + 0.5 * sin(frameTimeCounter * 3.8 + dot(pBlock, vec3(0.6))), 1.6);
+            roughness = 0.95;
+            f0 = 0.45;
+            emissive = 0.86 + 0.44 * ominousPulse;
+            isOrePixel = true;
+        } else if (isWarmRune) {
+            // Normal Trial Spawner / Vault: warm steady golden-amber glow
             roughness = 0.92;
             f0 = 0.40;
-            emissive = 0.72 + 0.26 * sin(frameTimeCounter * 2.4 + dot(pBlock, vec3(0.5)));
+            emissive = 0.72 + 0.24 * sin(frameTimeCounter * 2.1 + dot(pBlock, vec3(0.45)));
             isOrePixel = true;
         }
     }
@@ -350,6 +370,12 @@ void computeAutoOrePBR(
             f0 = 0.14;
             emissive = (0.32 + 0.26 * shriekPulse) * shriekDistFade;
         }
+    }
+    // 620: IRON CHAINS, IRON BARS & HEAVY CORE (forged dark-iron specular rims catching Copper Bulb light)
+    else if (blockID == 620) {
+        float ironVar = fract(sin(dot(pBlock, vec3(53.1, 29.7, 91.3))) * 43758.5453);
+        roughness = 0.78 + ironVar * 0.10;
+        f0 = 0.91;
     }
 
     #ifdef ORE_CRYSTAL_FACET_SPARKLE
