@@ -270,21 +270,27 @@ void computeAutoOrePBR(
             }
         }
     }
-    // 615 & 237: ENCHANTING TABLE & SCULK FAMILY (volcanic obsidian + diamond glint + pulsing sculk-cyan veins)
+    // 615 & 237: ENCHANTING TABLE & SCULK FAMILY (subtle atmospheric bioluminescence, distance-faded to prevent visual noise)
     else if (blockID == 615 || blockID == 237) {
-        roughness = 0.78;
-        f0 = 0.18;
-        bool isSculkCyan = (albedo.b > 0.22 && albedo.g > 0.24 && albedo.b > albedo.r * 1.32);
+        roughness = 0.62;
+        f0 = 0.12;
+        // Only target the brightest cyan-aqua accents (not every teal speck on regular sculk)
+        bool isSculkCyan = (albedo.b > 0.42 && albedo.g > 0.40 && albedo.b > albedo.r * 1.65);
         if (isSculkCyan) {
-            roughness = 0.94;
-            f0 = 0.44;
-            #ifdef DEEP_DARK_ATMOSPHERE
-                float sculkWave = 0.5 + 0.5 * sin(frameTimeCounter * 2.1 - length(worldPos.xz) * 0.42 + worldPos.y * 0.35);
-                emissive = 0.42 + 0.48 * pow(sculkWave, 2.2) * float(DEEP_DARK_FOG_STRENGTH);
-            #else
-                emissive = 0.55 + 0.28 * sin(frameTimeCounter * 2.3 + dot(pBlock, vec3(0.55)));
-            #endif
-            isOrePixel = true;
+            roughness = 0.86;
+            f0 = 0.28;
+            float sculkDistFade = smoothstep(26.0, 5.0, length(worldPos - cameraPosition));
+            if (blockID == 237) {
+                // Active sculk sensor remains clearly visible for gameplay feedback
+                emissive = 0.36 + 0.16 * sin(frameTimeCounter * 2.6 + dot(pBlock, vec3(0.4)));
+            } else {
+                #ifdef DEEP_DARK_ATMOSPHERE
+                    float sculkWave = 0.5 + 0.5 * sin(frameTimeCounter * 1.4 - length(worldPos.xz) * 0.22 + worldPos.y * 0.18);
+                    emissive = (0.07 + 0.09 * pow(sculkWave, 2.0) * float(DEEP_DARK_FOG_STRENGTH)) * sculkDistFade;
+                #else
+                    emissive = 0.10 * sculkDistFade;
+                #endif
+            }
         }
     }
     // 616: TRIAL CHAMBERS METALLIC COPPER & OXIDIZED PATINA (polished architectural copper reflections)
