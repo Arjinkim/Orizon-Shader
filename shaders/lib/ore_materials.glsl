@@ -197,11 +197,10 @@ void computeAutoOrePBR(
         }
         #endif
     }
-    // 612: STRONGHOLD STONE BRICKS & POLISHED ARCHITECTURAL BLOCKS (subtle glossy specular reflections)
+    // 612: STRONGHOLD STONE BRICKS & POLISHED ARCHITECTURAL BLOCKS (matte-satin stone without noisy cave SSR speckles)
     else if (blockID == 612) {
-        // Subtle architectural sheen so stone bricks softly reflect glowing portals & light sources
-        roughness = 0.68;
-        f0 = 0.10;
+        roughness = 0.34;
+        f0 = 0.04;
     }
     // 613: END PORTAL FRAME (crisp glowing emerald eyes, bright mint pixel trims & mirror gloss)
     else if (blockID == 613) {
@@ -270,15 +269,15 @@ void computeAutoOrePBR(
             }
         }
     }
-    // 615 & 237: ENCHANTING TABLE & SCULK FAMILY (subtle atmospheric bioluminescence, distance-faded to prevent visual noise)
+    // 615 & 237: ENCHANTING TABLE & SCULK FAMILY (matte organic sculk + subtle bioluminescent cyan hearts)
     else if (blockID == 615 || blockID == 237) {
-        roughness = 0.62;
-        f0 = 0.12;
+        roughness = 0.18;
+        f0 = 0.03;
         // Only target the brightest cyan-aqua accents (not every teal speck on regular sculk)
         bool isSculkCyan = (albedo.b > 0.42 && albedo.g > 0.40 && albedo.b > albedo.r * 1.65);
         if (isSculkCyan) {
-            roughness = 0.86;
-            f0 = 0.28;
+            roughness = 0.48;
+            f0 = 0.06;
             float sculkDistFade = smoothstep(26.0, 5.0, length(worldPos - cameraPosition));
             if (blockID == 237) {
                 // Active sculk sensor remains clearly visible for gameplay feedback

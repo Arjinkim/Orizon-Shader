@@ -255,7 +255,9 @@ void DoSpecularReflections(
 	// --------------- SCREENSPACE REFLECTIONS
 	// apply screenspace reflections to the final color and mask out background reflections.
 	#ifdef Screen_Space_Reflections
-		if(hasReflections){
+		// Only trace SSR on genuinely glossy surfaces (smoothness > 0.50 -> Roughness < 0.25) or metals;
+		// prevents matte cave walls from casting fake screen-space lava patches that vanish off-screen
+		if(hasReflections && (Roughness < 0.25 || F0 > 229.5/255.0)){
 			#ifdef Dynamic_SSR_quality
 				float SSR_Quality = lerp(reflection_quality, 6.0, RayContribution); // Scale quality with ray contribution
 			#else
@@ -264,7 +266,7 @@ void DoSpecularReflections(
 
 			float reflectLength = 0.0;
 			vec3 RaytracePos = rayTraceSpeculars(mat3(gbufferModelView) * L, FragPos,  Noise.y, float(SSR_Quality), Hand, reflectLength);
-			// Enforce roughness-based mip LOD floor so rough stone/deepslate walls sample smooth blurred reflections instead of 1-pixel fireflies
+			// Enforce roughness-based mip LOD floor so satin surfaces sample smooth blurred reflections
 			float LOD = clamp(max(pow(reflectLength, pow(1.0-sqrt(Roughness),5.0) * 3.0) * 6.0, sqrt(Roughness) * 5.2), 0.0, 6.0);
 			
 			if(Roughness <= 0.0) LOD = 0.0;
@@ -276,11 +278,14 @@ void DoSpecularReflections(
 		
 				if (previousPosition.x > 0.0 && previousPosition.y > 0.0 && previousPosition.x < 1.0 && previousPosition.y < 1.0) {
 					vec3 ssrCol = texture2DLod(colortex5, previousPosition.xy, LOD).rgb * Metals;
-					// Soft-compress extreme HDR fireflies (e.g. lava falls) on rough surfaces to prevent speckled orange noise
-					float ssrLuma = dot(ssrCol, vec3(0.2126, 0.7152, 0.0722));
-					float roughLimit = mix(65000.0, 2.2, smoothstep(0.02, 0.22, Roughness));
-					if (ssrLuma > roughLimit) {
-						ssrCol *= (roughLimit + log(1.0 + ssrLuma - roughLimit) * 0.35) / max(ssrLuma, 1e-5);
+					// Compress extreme HDR fireflies relative to local surface brightness on non-mirror dielectrics
+					if (F0 <= 229.5/255.0 && Roughness > 0.02) {
+						float ssrLuma = dot(ssrCol, vec3(0.2126, 0.7152, 0.0722));
+						float localLuma = dot(Output, vec3(0.2126, 0.7152, 0.0722));
+						float roughLimit = mix(65000.0, max(localLuma * 4.0 + 0.08, 0.08), smoothstep(0.02, 0.18, Roughness));
+						if (ssrLuma > roughLimit) {
+							ssrCol *= roughLimit / max(ssrLuma, 1e-5);
+						}
 					}
 					SS_Reflections.a = 1.0;
 					SS_Reflections.rgb = ssrCol;
