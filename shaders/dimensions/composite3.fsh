@@ -398,15 +398,16 @@ void main() {
           vec3 deepDarkFogCol = vec3(0.010, 0.042, 0.068) * abyssPulse;
           cavefogCol = mix(cavefogCol, deepDarkFogCol, clamp(deepDarkDepth * 0.78 * float(DEEP_DARK_FOG_STRENGTH), 0.0, 0.92));
 
-          // Low-lying Ancient City floor mist drifting softly along walkways & bridges (Y = -58..-32)
+          // Soft volumetric-integrated Ancient City low mist (no hard horizontal cutoff, gentle additive scatter)
           if (cameraPosition.y < -15.0 && z < 1.0) {
             vec3 mistWorldPos = p3 + cameraPosition;
-            float floorBand = smoothstep(-28.0, -47.0, mistWorldPos.y) * smoothstep(-62.0, -51.0, mistWorldPos.y);
-            float mistDist = 1.0 - exp(-linearDistance * 0.032);
-            float mistDrift = 0.72 + 0.28 * sin(mistWorldPos.x * 0.09 + frameTimeCounter * 0.35) * cos(mistWorldPos.z * 0.09 - frameTimeCounter * 0.28);
-            float floorMistAmt = clamp(floorBand * mistDist * mistDrift * caveDetection * 0.42 * float(DEEP_DARK_FOG_STRENGTH), 0.0, 0.48);
-            vec3 floorMistCol = vec3(0.016, 0.068, 0.098) * abyssPulse;
-            color.rgb = mix(color.rgb, floorMistCol, floorMistAmt);
+            float avgRayY = mix(cameraPosition.y, mistWorldPos.y, 0.55);
+            float heightFalloff = exp(-max(avgRayY + 50.0, 0.0) * 0.055);
+            float mistDist = (1.0 - exp(-linearDistance * 0.018)) * smoothstep(3.0, 18.0, linearDistance);
+            float mistDrift = 0.78 + 0.22 * sin(mistWorldPos.x * 0.07 + frameTimeCounter * 0.30) * cos(mistWorldPos.z * 0.07 - frameTimeCounter * 0.24);
+            float floorMistAmt = clamp(heightFalloff * mistDist * mistDrift * caveDetection * float(DEEP_DARK_FOG_STRENGTH), 0.0, 1.0);
+            vec3 floorMistCol = vec3(0.0020, 0.0085, 0.0135) * abyssPulse;
+            color.rgb += floorMistCol * floorMistAmt;
           }
         }
       #endif
