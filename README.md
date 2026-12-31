@@ -111,21 +111,27 @@
   </tr>
   <tr>
     <td width="50%">
-      <img src="assets/screenshots/underwater-godrays.jpg" width="100%" alt="Underwater Sun Shafts">
-      <p align="center"><b>Underwater Sun Shafts & Optics</b><br>Volumetric sunbeams, crisp caustics, rising micro-bubbles & 48.6° Snell's Window</p>
+      <img src="assets/screenshots/trial-chambers-copper.jpg" width="100%" alt="Trial Chambers Polished Metallic Copper & Tuff Bricks">
+      <p align="center"><b>Trial Chambers Overhaul</b><br>Brushed metallic copper reflections, 3D micro-normal Tuff bricks, glowing bulbs & LPV hallway haze</p>
     </td>
     <td width="50%">
       <img src="assets/screenshots/cave-glowing-ores.jpg" width="100%" alt="Cave Glowing Ores">
-      <p align="center"><b>Deep Caves & Auto-PBR Ores</b><br>Subtle cave luminescence, crystal facet reflections & flicker-free cave Auto-Exposure</p>
+      <p align="center"><b>Deep Caves, Ancient Cities & Auto-PBR Ores</b><br>Subtle cave luminescence, Reinforced Deepslate portal resonance & flicker-free Auto-Exposure</p>
     </td>
   </tr>
   <tr>
     <td width="50%">
+      <img src="assets/screenshots/underwater-godrays.jpg" width="100%" alt="Underwater Sun Shafts">
+      <p align="center"><b>Underwater Sun Shafts & Optics</b><br>Volumetric sunbeams, crisp caustics, rising micro-bubbles & 48.6° Snell's Window</p>
+    </td>
+    <td width="50%">
       <img src="assets/screenshots/nether-crimson-lava.jpg" width="100%" alt="Nether Crimson Fog & Lava Crust">
       <p align="center"><b>The Nether — Flowing Magma Crust</b><br>Cooling volcanic basalt plates, pulsing molten veins & biome-adaptive volumetric plumes</p>
     </td>
-    <td width="50%">
-      <img src="assets/screenshots/nether-bastion-embers.jpg" width="100%" alt="Nether Bastion & Rising Embers">
+  </tr>
+  <tr>
+    <td colspan="2" align="center">
+      <img src="assets/screenshots/nether-bastion-embers.jpg" width="75%" alt="Nether Bastion & Rising Embers">
       <p align="center"><b>Nether Bastion Atmosphere</b><br>Warm lava sea under-lighting, rising glowing embers & glossy Nether brick speculars</p>
     </td>
   </tr>

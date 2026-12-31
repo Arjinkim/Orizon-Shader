@@ -321,7 +321,7 @@ void computeAutoOrePBR(
         if (lum > 0.58 && albedo.r > 0.55) {
             roughness = 0.95;
             f0 = 0.35;
-            emissive = 1.05;
+            emissive = 1.38;
         }
     }
     // 618: REINFORCED DEEPSLATE (Ancient City central portal frame — sleek ancient stone + mystic sleeping resonance)
