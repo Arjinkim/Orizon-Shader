@@ -264,7 +264,8 @@ void DoSpecularReflections(
 
 			float reflectLength = 0.0;
 			vec3 RaytracePos = rayTraceSpeculars(mat3(gbufferModelView) * L, FragPos,  Noise.y, float(SSR_Quality), Hand, reflectLength);
-			float LOD = clamp(pow(reflectLength, pow(1.0-sqrt(Roughness),5.0) * 3.0) * 6.0, 0.0, 6.0); // use higher LOD as the reflection goes on, to blur it. this helps denoise a little.
+			// Enforce roughness-based mip LOD floor so rough stone/deepslate walls sample smooth blurred reflections instead of 1-pixel fireflies
+			float LOD = clamp(max(pow(reflectLength, pow(1.0-sqrt(Roughness),5.0) * 3.0) * 6.0, sqrt(Roughness) * 5.2), 0.0, 6.0);
 			
 			if(Roughness <= 0.0) LOD = 0.0;
 
@@ -273,13 +274,21 @@ void DoSpecularReflections(
 				previousPosition = mat3(gbufferPreviousModelView) * previousPosition + gbufferPreviousModelView[3].xyz;
 				previousPosition.xy = projMAD(gbufferPreviousProjection, previousPosition).xy / -previousPosition.z * 0.5 + 0.5;
 		
-				if (previousPosition.x > 0.0 && previousPosition.y > 0.0 && previousPosition.x < 1.0 && previousPosition.x < 1.0) {
+				if (previousPosition.x > 0.0 && previousPosition.y > 0.0 && previousPosition.x < 1.0 && previousPosition.y < 1.0) {
+					vec3 ssrCol = texture2DLod(colortex5, previousPosition.xy, LOD).rgb * Metals;
+					// Soft-compress extreme HDR fireflies (e.g. lava falls) on rough surfaces to prevent speckled orange noise
+					float ssrLuma = dot(ssrCol, vec3(0.2126, 0.7152, 0.0722));
+					float roughLimit = mix(65000.0, 2.2, smoothstep(0.02, 0.22, Roughness));
+					if (ssrLuma > roughLimit) {
+						ssrCol *= (roughLimit + log(1.0 + ssrLuma - roughLimit) * 0.35) / max(ssrLuma, 1e-5);
+					}
 					SS_Reflections.a = 1.0;
-					SS_Reflections.rgb = texture2DLod(colortex5, previousPosition.xy, LOD).rgb * Metals;
+					SS_Reflections.rgb = ssrCol;
 				}
 			}
-			// make sure it takes the fresnel into account for SSR.
-			SS_Reflections.rgb = lerp(Output, SS_Reflections.rgb, RayContribution);
+			// Attenuate SSR on rough dielectrics (stone/deepslate) while keeping metals (copper/gold) & puddles mirror-crisp
+			float ssrContribution = (F0 > 229.5/255.0) ? RayContribution : RayContribution * pow(clamp(1.0 - Roughness, 0.0, 1.0), 1.8);
+			SS_Reflections.rgb = lerp(Output, SS_Reflections.rgb, ssrContribution);
 		
 			// occlude the background with the SSR and write to the final color.
 			Final_Reflection = lerp(Final_Reflection, SS_Reflections.rgb, SS_Reflections.a);
