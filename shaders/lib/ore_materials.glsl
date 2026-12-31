@@ -24,7 +24,7 @@ void computeAutoOrePBR(
 ) {
     // STRICT GUARD: ONLY execute for confirmed Ore, Amethyst, End Mystic, and Polished Brick IDs!
     // Never touch normal stone (0), dirt (0), grass (0), foliage, etc.
-    bool isTargetOre = (blockID >= 600 && blockID <= 617) || (blockID >= 101 && blockID <= 103) || (blockID >= 180 && blockID <= 183) || blockID == 215 || blockID == 237 || blockID == 80 || blockID == 81;
+    bool isTargetOre = (blockID >= 600 && blockID <= 618) || (blockID >= 101 && blockID <= 103) || (blockID >= 180 && blockID <= 183) || blockID == 215 || blockID == 237 || blockID == 80 || blockID == 81;
     if (!isTargetOre) return;
 
     // If a LabPBR resource pack already defined specular properties, respect them
@@ -323,6 +323,20 @@ void computeAutoOrePBR(
             f0 = 0.35;
             emissive = 1.05;
         }
+    }
+    // 618: REINFORCED DEEPSLATE (Ancient City central portal frame — sleek ancient stone + mystic sleeping resonance)
+    else if (blockID == 618) {
+        roughness = 0.42;
+        f0 = 0.08;
+        #ifdef DEEP_DARK_ATMOSPHERE
+            // Subtle bioluminescent teal-cyan resonance inside the bright carved inner bone/frame motifs
+            if (lum > 0.34 && sat < 0.28) {
+                float portalPulse = 0.5 + 0.5 * sin(frameTimeCounter * 1.15 - worldPos.y * 0.32 + length(worldPos.xz) * 0.12);
+                emissive = (0.12 + 0.14 * pow(portalPulse, 2.0)) * float(DEEP_DARK_FOG_STRENGTH);
+                roughness = 0.72;
+                f0 = 0.18;
+            }
+        #endif
     }
 
     #ifdef ORE_CRYSTAL_FACET_SPARKLE

@@ -9,7 +9,7 @@ const ivec3 workGroups = ivec3(6, 6, 1);
     #include "/lib/lpv_blocks.glsl"
 
     const vec3 LightColor_Amethyst = vec3(0.464, 0.227, 0.788);
-    const vec3 LightColor_Candles = vec3(1.0, 0.4, 0.1);
+    const vec3 LightColor_Candles = vec3(1.0, 0.52, 0.16);
     const vec3 LightColor_CopperBulb = vec3(1.0, 0.72, 0.28);
     const vec3 LightColor_LightBlock = vec3(1.0);
     const vec3 LightColor_RedstoneTorch = vec3(0.939, 0.305, 0.164);

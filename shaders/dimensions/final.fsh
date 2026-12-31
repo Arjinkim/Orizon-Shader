@@ -18,6 +18,7 @@ uniform float rainStrength;
 uniform float sunElevation;
 uniform float isDesertBiome;
 uniform float snowStorm;
+uniform float darknessFactor;
 uniform ivec2 eyeBrightnessSmooth;
 
 #include "/lib/color_transforms.glsl"
@@ -145,6 +146,17 @@ void main() {
     float caB = texture2D(colortex7, clamp(texcoord - caShift, vec2(0.001), vec2(0.999))).b;
     vec3 caCol = vec3(caR, COLOR.g, caB);
     COLOR = mix(COLOR, caCol, clamp(caEdge * 2.2, 0.0, 0.85));
+  #endif
+
+  #if defined DEEP_DARK_ATMOSPHERE && defined OVERWORLD_SHADER
+    // Warden / Sculk Shrieker Darkness effect: atmospheric pulsing abyssal cyan-indigo vignette at screen edges
+    if (darknessFactor > 0.01) {
+      vec2 darkUV = texcoord * 2.0 - 1.0;
+      float darkEdge = smoothstep(0.32, 1.45, dot(darkUV, darkUV));
+      float heartbeat = 0.58 + 0.42 * pow(0.5 + 0.5 * sin(frameTimeCounter * 3.2), 2.0);
+      vec3 wardenTint = vec3(0.02, 0.16, 0.24);
+      COLOR = mix(COLOR, COLOR * 0.55 + wardenTint * 0.35, clamp(darkEdge * darknessFactor * heartbeat * 0.65 * float(DEEP_DARK_FOG_STRENGTH), 0.0, 0.65));
+    }
   #endif
 
   #ifdef PHOTO_MODE_VIGNETTE

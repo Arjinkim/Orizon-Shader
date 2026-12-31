@@ -100,12 +100,19 @@ vec3 doBlockLightLighting(
     #ifdef TORCHLIGHT_FLICKER
         float blockLuma = dot(blockLight, vec3(0.2126, 0.7152, 0.0722));
         if (blockLuma > 0.001) {
-            // Warm flame lights (torches, campfires, lanterns, lava) flicker organically; cool lights stay steady
+            // Warm flame lights (torches, campfires, candles, lava) flicker organically
             float warmFlameMask = smoothstep(0.55, 1.15, blockLight.r / max(blockLight.b, 0.001));
             float torchFlame = sin(frameTimeCounter * 3.1 + dot(playerPos.xz, vec2(0.8, 1.1))) * 0.016
                              + cos(frameTimeCounter * 4.7 + playerPos.y * 1.4) * 0.010
                              + sin(frameTimeCounter * 7.3 + dot(playerPos, vec3(0.3, 0.4, 0.5))) * 0.006;
-            blockLight *= (1.0 + torchFlame * warmFlameMask * float(TORCH_FLICKER_STRENGTH));
+
+            // Spectral Soul Fire / Soul Lanterns (vivid cyan-blue) get a slower, ghostly wave shimmer
+            float soulFlameMask = smoothstep(1.35, 2.20, (blockLight.b + blockLight.g * 0.6) / max(blockLight.r, 0.001));
+            float soulShimmer = sin(frameTimeCounter * 2.1 + dot(playerPos.xz, vec2(0.5, 0.7))) * 0.022
+                              + cos(frameTimeCounter * 3.4 - playerPos.y * 0.9) * 0.012;
+
+            float totalFlicker = (torchFlame * warmFlameMask + soulShimmer * soulFlameMask) * float(TORCH_FLICKER_STRENGTH);
+            blockLight *= (1.0 + totalFlicker);
         }
     #endif
 
