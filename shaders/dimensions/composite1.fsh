@@ -1289,13 +1289,17 @@ void main() {
 		#ifdef IS_LPV_ENABLED
 			vec3 normalOffset = vec3(0.0);
 
-			if (any(greaterThan(abs(FlatNormals), vec3(1.0e-6))))
-				normalOffset = 0.5*viewToWorld(FlatNormals);
+			if (any(greaterThan(abs(FlatNormals), vec3(1.0e-6)))) {
+				// Keep LPV sample cleanly outside the solid wall voxel (0.62 along flat face normal)
+				// so jagged cave walls & micro-normals never poke into neighboring solid 0-light voxels
+				vec3 worldFlatN = normalize(viewToWorld(FlatNormals));
+				normalOffset = 0.62 * worldFlatN;
 
-			#if LPV_NORMAL_STRENGTH > 0
-				vec3 texNormalOffset = -normalOffset + slopednormal;
-				normalOffset = mix(normalOffset, texNormalOffset, (LPV_NORMAL_STRENGTH*0.01));
-			#endif
+				#if LPV_NORMAL_STRENGTH > 0
+					vec3 tangentShift = slopednormal - worldFlatN * dot(slopednormal, worldFlatN);
+					normalOffset += tangentShift * (0.14 * (float(LPV_NORMAL_STRENGTH) * 0.01));
+				#endif
+			}
 
 			vec3 lpvPos = GetLpvPosition(feetPlayerPos) + normalOffset;
 		#else

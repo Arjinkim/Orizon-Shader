@@ -3,8 +3,8 @@ const float LpvBlockBrightness = 1.0;
 
 
 float lpvCurve(float values) {
-    // return values;
-    return pow(1.0 - sqrt(1.0-values), 2.0);
+    float v = clamp(values, 0.0, 0.9999);
+    return pow(1.0 - sqrt(1.0 - v), 2.0);
 }
 
 vec4 SampleLpvLinear(const in vec3 lpvPos) {
