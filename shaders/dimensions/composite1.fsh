@@ -1349,6 +1349,17 @@ void main() {
 			if(!hand) Indirect_lighting = ApplySSRT(Indirect_lighting, blockLightColor, MinimumLightColor, viewPos, normal, vec3(bnoise, noise_2), lightmap.y, isGrass, isDHrange);
 		#endif
 
+		#if defined DEEP_DARK_ATMOSPHERE && defined OVERWORLD_SHADER
+			// Subtle cool abyssal rim lighting on exposed Ancient City pillars & arches below Y=-15
+			if (!hand && !isDHrange && caveDetection > 0.15 && cameraPosition.y < -15.0) {
+				float deepRimDepth = smoothstep(-15.0, -40.0, cameraPosition.y);
+				float rimDistFade = smoothstep(52.0, 5.0, length(feetPlayerPos));
+				float rimFresnel = pow(1.0 - clamp(abs(dot(slopednormal, -feetPlayerPos_normalized)), 0.0, 1.0), 3.2);
+				float upBias = 0.45 + 0.55 * clamp(slopednormal.y * 0.5 + 0.5, 0.0, 1.0);
+				Indirect_lighting += vec3(0.012, 0.036, 0.056) * rimFresnel * upBias * deepRimDepth * rimDistFade * caveDetection * SSAO_SSS.x * float(DEEP_DARK_FOG_STRENGTH);
+			}
+		#endif
+
 		#if defined END_SHADER
 			Direct_lighting *= AO;
 		#endif

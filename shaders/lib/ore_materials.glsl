@@ -24,7 +24,7 @@ void computeAutoOrePBR(
 ) {
     // STRICT GUARD: ONLY execute for confirmed Ore, Amethyst, End Mystic, and Polished Brick IDs!
     // Never touch normal stone (0), dirt (0), grass (0), foliage, etc.
-    bool isTargetOre = (blockID >= 600 && blockID <= 618) || (blockID >= 101 && blockID <= 103) || (blockID >= 180 && blockID <= 183) || blockID == 215 || blockID == 237 || blockID == 80 || blockID == 81;
+    bool isTargetOre = (blockID >= 600 && blockID <= 619) || (blockID >= 101 && blockID <= 103) || (blockID >= 180 && blockID <= 183) || blockID == 215 || blockID == 237 || blockID == 80 || blockID == 81;
     if (!isTargetOre) return;
 
     // If a LabPBR resource pack already defined specular properties, respect them
@@ -337,6 +337,19 @@ void computeAutoOrePBR(
                 f0 = 0.18;
             }
         #endif
+    }
+    // 619: SCULK SHRIEKER (distinctive slow cyan-teal danger pulse on the inner acoustic core for atmosphere & survival clarity)
+    else if (blockID == 619) {
+        roughness = 0.28;
+        f0 = 0.05;
+        bool isShriekerCore = (albedo.b > 0.30 && albedo.g > 0.30 && albedo.b > albedo.r * 1.45);
+        if (isShriekerCore) {
+            float shriekDistFade = smoothstep(38.0, 8.0, length(worldPos - cameraPosition));
+            float shriekPulse = pow(0.5 + 0.5 * sin(frameTimeCounter * 1.85 + dot(pBlock, vec3(0.3))), 2.0);
+            roughness = 0.62;
+            f0 = 0.14;
+            emissive = (0.32 + 0.26 * shriekPulse) * shriekDistFade;
+        }
     }
 
     #ifdef ORE_CRYSTAL_FACET_SPARKLE

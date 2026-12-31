@@ -228,14 +228,17 @@ vec3 renderDeepDarkSpores(
         float angDist = length(perp) / projT;
 
         if (angDist < 0.0052) {
-            float core = exp(-angDist * angDist * 550000.0) * 1.8;
-            float halo = exp(-angDist * 750.0) * 0.32;
-            float pulse = 0.45 + 0.55 * sin(time * 1.7 + px * 6.28318);
+            bool isSoulWisp = (seed > 0.91);
+            float core = exp(-angDist * angDist * (isSoulWisp ? 420000.0 : 550000.0)) * (isSoulWisp ? 2.1 : 1.7);
+            float halo = exp(-angDist * (isSoulWisp ? 580.0 : 750.0)) * (isSoulWisp ? 0.42 : 0.28);
+            float pulse = 0.48 + 0.52 * sin(time * (isSoulWisp ? 2.2 : 1.6) + px * 6.28318);
 
             float nearFade = smoothstep(2.0, 4.2, projT);
             float farFade = clamp(1.0 - projT / 22.0, 0.0, 1.0);
 
-            vec3 sporeCol = mix(vec3(0.06, 0.72, 0.82), vec3(0.18, 0.96, 0.88), py) * pulse;
+            vec3 sporeCol = isSoulWisp
+                ? vec3(0.42, 0.90, 1.15) * pulse
+                : mix(vec3(0.06, 0.72, 0.82), vec3(0.18, 0.96, 0.88), py) * pulse;
             accum += sporeCol * (core + halo) * nearFade * farFade * depthFactor;
         }
     }
