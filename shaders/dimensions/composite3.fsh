@@ -1,6 +1,9 @@
 #include "/lib/settings.glsl"
 #include "/lib/lens_flare.glsl"
 #include "/lib/god_rays.glsl"
+#ifdef OVERWORLD_SHADER
+  #include "/lib/rainbow.glsl"
+#endif
 
 flat varying vec3 zMults;
 
@@ -63,6 +66,9 @@ uniform int isEyeInWater;
 uniform ivec2 eyeBrightnessSmooth;
 uniform ivec2 eyeBrightness;
 uniform float rainStrength;
+uniform float lingeringWetness;
+uniform float isDesertBiome;
+uniform float isSnowBiome;
 uniform float blindness;
 uniform float darknessFactor;
 uniform float darknessLightFactor;
@@ -477,6 +483,24 @@ void main() {
   color *= vl.a * cloudOcc;
   color += vl.rgb;
   bloomyFogMult *= mix(vl.a,vl.a*0.5 + 0.5, rainStrength);
+
+////// --------------- atmospheric rainbow (in front of clouds & distant mist, behind close terrain & rain)
+  #if defined OVERWORLD_SHADER && defined DYNAMIC_RAINBOWS
+    if (isEyeInWater == 0) {
+      float rainbowDepthFade = swappedDepth >= 1.0 ? 1.0 : smoothstep(45.0, 220.0, linearDistance);
+      float rainbowOpenAir = (1.0 - caveDetection) * lightleakfix;
+      applyDynamicRainbow(
+        color,
+        np3,
+        WsunVec,
+        rainStrength,
+        lingeringWetness,
+        isDesertBiome,
+        isSnowBiome,
+        rainbowDepthFade * rainbowOpenAir
+      );
+    }
+  #endif
   
 ////// --------------- VARIOUS FOG EFFECTS (in front of volumetric fog)
 //////////// blindness, nightvision, liquid fogs and misc fogs

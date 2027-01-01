@@ -165,7 +165,6 @@ vec3 toScreenSpace(vec3 p) {
 #include "/lib/Shadows.glsl"
 #include "/lib/stars.glsl"
 #include "/lib/fireflies.glsl"
-#include "/lib/rainbow.glsl"
 #include "/lib/ice_halo.glsl"
 #include "/lib/nether_embers.glsl"
 #include "/lib/end_nebula.glsl"
@@ -993,9 +992,6 @@ void main() {
 				#endif
 				#ifdef SHOOTING_STARS
 					Background += renderShootingStars(feetPlayerPos_normalized, frameTimeCounter) * nightVisibility * (1.0 - rainStrength);
-				#endif
-				#ifdef DYNAMIC_RAINBOWS
-					Background += renderDynamicRainbow(feetPlayerPos_normalized, WsunVec, rainStrength, frameTimeCounter);
 				#endif
 				#ifdef COLD_SUN_PILLARS
 					Background += renderColdSunPillarAndHalo(feetPlayerPos_normalized, WsunVec, unsigned_WsunVec.y, isSnowBiome, rainStrength, DirectLightColor);

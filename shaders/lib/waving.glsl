@@ -12,8 +12,9 @@
 vec3 calcMovePlants(in vec3 pos) {
     float rainVal = clamp(rainStrength, 0.0, 1.0);
     float thunderVal = clamp(thunderStrength, 0.0, 1.0);
-    float rainFactor = smoothstep(0.02, 0.55, rainVal);
-    float stormFactor = max(smoothstep(0.65, 0.98, rainVal), thunderVal);
+    float rainFactor = smoothstep(0.02, 0.60, rainVal);
+    // Storm wind/turbulence only activates during Thunder, not normal Rain
+    float stormFactor = smoothstep(0.05, 0.85, thunderVal);
 
     float weatherMult = mix(1.0, float(WAVY_RAIN_MULTIPLIER), rainFactor);
     weatherMult = mix(weatherMult, float(WAVY_STORM_MULTIPLIER), stormFactor);
@@ -31,8 +32,8 @@ vec3 calcMovePlants(in vec3 pos) {
                     + sin(windCoord * 0.65 - t * 5.6) * 0.35;
     float flutter   = sin(dot(pos, vec3(1.2, 0.9, 1.4)) * 2.5 - t * 7.2);
 
-    float baseDisp = mix(calmWave, rainWave, rainFactor * 0.65);
-    float plantDisp = (baseDisp + flutter * (0.06 + 0.16 * stormFactor)) * weatherMult;
+    float baseDisp = mix(calmWave, rainWave, clamp(rainFactor * 0.35 + stormFactor * 0.45, 0.0, 0.80));
+    float plantDisp = (baseDisp + flutter * (0.05 + 0.03 * rainFactor + 0.16 * stormFactor)) * weatherMult;
     vec2 xzOffset = windDir * plantDisp * 0.16 * float(WAVY_STRENGTH);
     float yOffset = -length(xzOffset) * 0.28;
 
@@ -43,8 +44,9 @@ vec3 calcMovePlants(in vec3 pos) {
 vec3 calcMoveLeaves(in vec3 pos) {
     float rainVal = clamp(rainStrength, 0.0, 1.0);
     float thunderVal = clamp(thunderStrength, 0.0, 1.0);
-    float rainFactor = smoothstep(0.02, 0.55, rainVal);
-    float stormFactor = max(smoothstep(0.65, 0.98, rainVal), thunderVal);
+    float rainFactor = smoothstep(0.02, 0.60, rainVal);
+    // Storm wind/turbulence only activates during Thunder, not normal Rain
+    float stormFactor = smoothstep(0.05, 0.85, thunderVal);
 
     float weatherMult = mix(1.0, float(WAVY_RAIN_MULTIPLIER), rainFactor);
     weatherMult = mix(weatherMult, float(WAVY_STORM_MULTIPLIER), stormFactor);
@@ -58,11 +60,11 @@ vec3 calcMoveLeaves(in vec3 pos) {
     float windCoord = dot(pos.xz, windDir);
     float crossCoord = dot(pos.xz, crossWind);
 
-    // 1. Macro canopy wind sway (blend gentle calm sway with faster rain sway smoothly)
+    // 1. Macro canopy wind sway (gentle breezy sway in normal rain, faster strong sway in thunder)
     float gust = 0.85 + 0.25 * sin(windCoord * 0.08 - t * 0.65);
     float calmSway = sin(windCoord * 0.05 - t * 1.40) * gust;
     float fastSway = sin(windCoord * 0.07 - t * 2.75) * gust;
-    float primarySway = mix(calmSway, fastSway, rainFactor * 0.60);
+    float primarySway = mix(calmSway, fastSway, clamp(rainFactor * 0.32 + stormFactor * 0.48, 0.0, 0.80));
 
     float crossSway = cos(crossCoord * 0.07 - t * 1.10 + 1.2) * 0.35;
     float verticalBob = -abs(primarySway + crossSway) * 0.15;
@@ -79,7 +81,7 @@ vec3 calcMoveLeaves(in vec3 pos) {
     vec3 phase3 = pos.yxz * 3.6 + pos.zxy * 1.5;
 
     vec3 flutter1 = sin(t * vec3(2.8, 3.4, 3.1) + phase1) * 0.045;
-    vec3 flutter2 = cos(t * vec3(5.2, 6.1, 5.6) + phase2) * (0.025 + 0.022 * rainFactor);
+    vec3 flutter2 = cos(t * vec3(5.2, 6.1, 5.6) + phase2) * (0.022 + 0.012 * rainFactor + 0.018 * stormFactor);
     vec3 flutter3 = sin(t * vec3(8.5, 9.6, 8.2) + phase3) * (0.012 + 0.032 * stormFactor);
 
     vec3 microFlutter = flutter1 + flutter2 + flutter3;

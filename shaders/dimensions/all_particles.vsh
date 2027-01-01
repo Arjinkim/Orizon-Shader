@@ -37,6 +37,7 @@ uniform vec2 texelSize;
 uniform int framemod8;
 uniform float frameTimeCounter;
 uniform float rainStrength;
+uniform float thunderStrength;
 uniform vec3 cameraPosition;
 uniform mat4 gbufferModelViewInverse;
 uniform mat4 gbufferModelView;
@@ -109,9 +110,10 @@ void main() {
 		vec3 worldpos = mat3(gbufferModelViewInverse) * position + gbufferModelViewInverse[3].xyz + cameraPosition;
 		bool istopv = worldpos.y > cameraPosition.y + 5.0 && lmtexcoord.w > 0.94;
 
-		// Dynamic wind-driven rain slant with gust oscillation
-		float gustWave = 1.0 + 0.45 * sin(frameTimeCounter * 1.7 + worldpos.x * 0.12 + worldpos.z * 0.12);
-		vec2 rainWindSlant = vec2(0.85, 0.52) * (1.8 + 2.2 * clamp(rainStrength, 0.0, 1.0)) * gustWave;
+		// Dynamic wind-driven rain slant: moderate breeze in normal rain, strong gusts in thunder
+		float stormWind = clamp(thunderStrength, 0.0, 1.0);
+		float gustWave = 1.0 + (0.22 + 0.30 * stormWind) * sin(frameTimeCounter * 1.7 + worldpos.x * 0.12 + worldpos.z * 0.12);
+		vec2 rainWindSlant = vec2(0.85, 0.52) * (1.0 + 0.9 * clamp(rainStrength, 0.0, 1.0) + 2.1 * stormWind) * gustWave;
 
 		if(!istopv){
 			worldpos.xyz -= cameraPosition;
